@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GOAT NSI</title>
+<meta name="description" content="GOAT NSI : des animations interactives pour comprendre Python en NSI.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5a2ee0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GOAT NSI">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#5a2ee0,#1d0f47);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--deep:#22124f;--lime:#c8f53a;--sun:#ffd23f;--pink:#ff8fc7;--page:light-dark(#f4f0ff,#140a33)}
+*{box-sizing:border-box}
+body{margin:0;font:400 17px/1.5 Nunito,system-ui,sans-serif;background:var(--page);color:var(--ink)}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--bg);color:#fff;padding-top:max(env(safe-area-inset-top),28px);padding-bottom:56px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -10% -60px;height:120px;background:var(--page);border-radius:50% 50% 0 0}
+.hero{display:flex;align-items:center;gap:clamp(14px,3vw,28px);position:relative;z-index:1}
+.hero img{width:clamp(84px,16vw,132px);height:auto;border-radius:26%;box-shadow:0 10px 0 rgba(0,0,0,.18);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+h1{font:800 clamp(40px,8vw,76px)/.95 "Baloo 2",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--lime)}
+.tag{margin:8px 0 0;font-size:clamp(16px,2.4vw,20px);font-weight:700;opacity:.92;max-width:34ch}
+.inst{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+button,.btn{font:800 16px Nunito,system-ui,sans-serif;border:0;border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;touch-action:manipulation}
+.go{background:var(--lime);color:var(--deep);box-shadow:0 4px 0 #6f8f12}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #6f8f12}
+.hint{font-size:14px;font-weight:700;opacity:.9;margin:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+main{padding-bottom:max(env(safe-area-inset-bottom),40px)}
+h2{font:800 clamp(24px,4vw,32px)/1.1 "Baloo 2",system-ui,sans-serif;margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--panel);border-radius:24px;padding:18px;color:inherit;text-decoration:none;box-shadow:0 8px 0 light-dark(#ddd2ff,#0c0524);transition:transform .15s}
+a.card:hover{transform:translateY(-4px)}
+a.card:active{transform:translateY(2px)}
+.thumb{height:130px;border-radius:16px;display:grid;place-items:center;overflow:hidden}
+.card h3{font:800 24px/1.1 "Baloo 2",system-ui,sans-serif;margin:0}
+.card p{margin:0;color:var(--mute);font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.pill{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:light-dark(#efe8ff,#3a2a7a);color:var(--ink)}
+.pill.star{background:var(--sun);color:var(--deep)}
+.card.soon{opacity:.62;box-shadow:none;border:3px dashed light-dark(#cfc2ff,#4a3a8a);background:transparent}
+.card.soon .thumb{background:light-dark(#e9e2ff,#2a1a63)}
+.cta{font-weight:800;color:var(--ink)}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin-top:36px}
+@media(prefers-reduced-motion:reduce){.hero img{animation:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="hero">
+   <img src="/icons/goat.svg" alt="" width="132" height="132">
+   <div>
+    <h1>GOAT <span>NSI</span></h1>
+    <p class="tag">Python expliqué en animations : tu touches, tu devines, tu vois ce que fait la machine.</p>
+   </div>
+  </div>
+  <div class="inst">
+   <button type="button" class="go" id="install" hidden>Installer l'appli ⬇</button>
+   <p class="hint" id="ios" hidden>Sur iPhone : touche Partager ⎋, puis « Sur l'écran d'accueil ».</p>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <h2>Les missions</h2>
+  <div class="grid">
+   <a class="card" href="/variables/">
+    <div class="thumb" style="background:#5a2ee0" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="Nunito,sans-serif" font-weight="800">
+      <rect x="20" y="96" width="200" height="8" rx="3" fill="#c8a06a"/>
+      <g transform="translate(40 40)"><rect width="70" height="56" rx="8" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><circle cx="35" cy="26" r="16" fill="#ffd23f"/><text x="35" y="32" text-anchor="middle" font-size="16" fill="#22124f">50</text><rect x="14" y="46" width="42" height="18" rx="9" fill="#fff" stroke="#22124f" stroke-width="2"/><text x="35" y="60" text-anchor="middle" font-size="12" fill="#22124f">pv</text></g>
+      <g transform="translate(130 40)"><rect width="70" height="56" rx="8" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><circle cx="35" cy="26" r="16" fill="#ff8fc7"/><text x="35" y="32" text-anchor="middle" font-size="12" fill="#22124f">"Lina"</text><rect x="10" y="46" width="50" height="18" rx="9" fill="#fff" stroke="#22124f" stroke-width="2"/><text x="35" y="60" text-anchor="middle" font-size="12" fill="#22124f">nom</text></g>
+      <text x="120" y="24" text-anchor="middle" font-size="18" fill="#c8f53a" font-family="monospace">pv = 50</text></g></svg>
+    </div>
+    <h3>Les variables, ce sont des boîtes</h3>
+    <p>Ranger, remplacer, photocopier, calculer, échanger. Avec défis, glisser-déposer et atelier libre.</p>
+    <div class="meta"><span class="pill">Débutant</span><span class="pill">7 chapitres</span><span class="pill star" id="st-vars" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+
+   <a class="card" href="/boucle-for/">
+    <div class="thumb" style="background:#191b24" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700">
+      <text x="16" y="34" font-size="17" fill="#ff6a3d">for</text><text x="54" y="34" font-size="17" fill="#f1ecdf">i in range(4):</text>
+      <g fill="#ffc94a"><circle cx="40" cy="80" r="14"/><circle cx="90" cy="80" r="14"/><circle cx="140" cy="80" r="14" opacity=".45"/><circle cx="190" cy="80" r="14" opacity=".2"/></g>
+      <g font-size="14" fill="#191b24" text-anchor="middle"><text x="40" y="85">0</text><text x="90" y="85">1</text><text x="140" y="85">2</text><text x="190" y="85">3</text></g>
+      <path d="M60 104 h40" stroke="#5fd38d" stroke-width="4" stroke-linecap="round"/></g></svg>
+    </div>
+    <h3>La boucle for, pas à pas</h3>
+    <p>Avance ligne par ligne, devine la valeur de la variable avant chaque tour, et trouve le bug.</p>
+    <div class="meta"><span class="pill">Débutant</span><span class="pill">3 programmes</span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+
+   <div class="card soon">
+    <div class="thumb" aria-hidden="true"><svg viewBox="0 0 240 120" width="200" height="100"><text x="120" y="70" text-anchor="middle" font-size="40" font-family="monospace" fill="#8f84bd">if ?</text></svg></div>
+    <h3>Les conditions</h3>
+    <p>if, elif, else : les embranchements du donjon.</p>
+    <div class="meta"><span class="pill">Bientôt</span></div>
+   </div>
+
+   <div class="card soon">
+    <div class="thumb" aria-hidden="true"><svg viewBox="0 0 240 120" width="200" height="100"><text x="120" y="70" text-anchor="middle" font-size="36" font-family="monospace" fill="#8f84bd">[ 3, 7 ]</text></svg></div>
+    <h3>Les listes</h3>
+    <p>Une étagère de cases numérotées à partir de 0.</p>
+    <div class="meta"><span class="pill">Bientôt</span></div>
+   </div>
+  </div>
+
+  <footer>GOAT NSI · Spécialité NSI · Progression gardée sur ton appareil, rien n'est envoyé.</footer>
+ </div>
+</main>
+
+<script>
+// étoiles gagnées dans la mission « variables » (enregistrées par la page elle-même)
+try{const d=JSON.parse(localStorage.getItem("vars-boites")||"null");
+ if(d){const n=(d.stars||[]).filter(Boolean).length+(d.dstars||[]).filter(Boolean).length,t=(d.stars||[]).length+(d.dstars||[]).length;
+  if(n){const e=document.getElementById("st-vars");e.textContent=`★ ${n} / ${t}`;e.hidden=false}}}catch(e){}
+
+// installation de l'appli
+let deferred=null;const ib=document.getElementById("install");
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;ib.hidden=false});
+ib.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;ib.hidden=true};
+addEventListener("appinstalled",()=>{ib.hidden=true});
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)document.getElementById("ios").hidden=false;
+
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("/sw.js");
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+// GOAT NSI : fonctionne hors connexion.
+// Quand tu modifies une page, augmente le numéro de version pour que les téléphones la rechargent.
+const VERSION = "goat-nsi-v1";
+const PAGES = [
+  "/",
+  "/variables/",
+  "/boucle-for/",
+  "/manifest.webmanifest",
+  "/icons/goat.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/apple-touch-icon.png"
+];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(PAGES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Réseau d'abord (pour avoir la dernière version), sinon le cache (hors connexion).
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  e.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res.ok && (new URL(req.url).origin === location.origin || req.url.startsWith("https://fonts."))) {
+          const copy = res.clone();
+          caches.open(VERSION).then(c => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then(r => r || caches.match("/")))
+  );
+});

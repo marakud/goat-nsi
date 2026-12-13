@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les variables en boîtes</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5a2ee0">
+<style>.goatback{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:4px 12px 4px 6px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:800 14px system-ui,sans-serif;text-decoration:none}.goatback img{width:24px;height:24px;border-radius:7px}.goatback:focus-visible{outline:3px solid #c8f53a;outline-offset:2px}</style>
+<meta name="claude:search" content="Animation interactive qui explique les variables en Python avec des boîtes en carton étiquetées. On exécute des lignes de code et on voit les valeurs voler dans les boîtes, partir à la poubelle, être photocopiées ou passer dans une machine à calculer. Contient des prédictions, des défis notés en étoiles, un puzzle d'échange et un atelier libre où l'on tape son propre code. Style jeu éducatif coloré.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#5a2ee0,#1d0f47);--panel:light-dark(#ffffff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--wall:light-dark(#efe8ff,#24164f);--plank:light-dark(#b98a55,#8a6236);--lime:#c8f53a;--sun:#ffd23f;--pink:#ff8cc6;--deep:#22124f;--ok:#1f9d55;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{color:#fff;padding-top:clamp(18px,3vw,34px);padding-bottom:14px}
+h1{font:800 clamp(32px,5vw,50px)/1.05 "Baloo 2",Nunito,sans-serif;margin:0}
+header p{margin:4px 0 0;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{font:800 16px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:0;cursor:pointer;background:var(--panel);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+nav button{background:rgba(255,255,255,.14);color:#fff}
+nav button[aria-current=true]{background:var(--lime);color:var(--deep)}
+button.go{background:var(--lime);color:var(--deep);box-shadow:0 4px 0 #6f8f12}
+button.go:active{transform:translateY(2px);box-shadow:0 2px 0 #6f8f12}
+button.soft{background:light-dark(#efe8ff,#3a2a7a);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+main{padding-bottom:40px}
+.lesson{background:var(--panel);border-radius:22px;padding:clamp(16px,2.5vw,26px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:start}
+.lesson h2{font:800 clamp(24px,3.2vw,34px)/1.1 "Baloo 2",sans-serif;margin:0;grid-column:1/-1}
+.lesson p{margin:6px 0 0;max-width:68ch}
+.memo{background:var(--sun);color:var(--deep);border-radius:16px;padding:12px 16px;font-weight:700;max-width:330px;transform:rotate(1.5deg);box-shadow:0 6px 0 rgba(0,0,0,.15)}
+@media(max-width:760px){.lesson{grid-template-columns:minmax(0,1fr)}.memo{max-width:none}}
+code,.mono{font-family:"JetBrains Mono",monospace;font-size:.92em}
+.work{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:18px;margin-top:18px}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.stagecol{order:-1}}
+.panel{background:var(--panel);border-radius:22px;padding:16px}
+.panel h3{font:800 20px/1.2 "Baloo 2",sans-serif;margin:0 0 8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{min-height:40px;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--deep);color:#fff}
+.lines{background:#1b1240;border-radius:14px;padding:10px 0;color:#efe9ff}
+.l{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px;padding:6px 12px 6px 6px;font:700 17px "JetBrains Mono",monospace;align-items:center;overflow-x:auto;white-space:pre}
+.l i{font-style:normal;text-align:center;color:#7d70b3}
+.l.done{color:#8f84bd}.l.done i::before{content:"✓";color:var(--lime)}
+.l.cur{background:#3b2a85;color:#fff}.l.cur i::before{content:"▶";color:var(--lime)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.say{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;margin-top:14px}
+.bub{background:light-dark(#f3efff,#3a2a7a);border-radius:4px 18px 18px 18px;padding:12px 14px;min-height:60px}
+.bub .q{font-weight:800}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.opts button{background:var(--panel);border:3px solid light-dark(#d7cdfa,#5a4aa0);border-radius:14px;font-family:"JetBrains Mono",monospace}
+.opts button.ok{border-color:var(--ok);background:#d9f7e6;color:#0f5132}
+.opts button.ko{border-color:var(--bad);background:#ffe1e1;color:#7a1518}
+.fb{font-weight:800;margin-top:8px}.fb.ok{color:var(--ok)}.fb.ko{color:var(--bad)}
+.stage{position:relative;background:var(--wall);border-radius:22px;min-height:430px;overflow:hidden;display:flex;flex-direction:column}
+.shelf{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:22px 26px;padding:26px 16px 18px;position:relative;min-height:200px;border-bottom:12px solid var(--plank)}
+.empty{color:var(--mute);font-weight:700;align-self:center;text-align:center;margin-top:50px}
+.box{display:grid;justify-items:center}
+.slot{width:110px;height:78px;background:#d9a066;border:3px solid #9d6a35;border-top:0;border-radius:0 0 12px 12px;display:grid;place-items:center;position:relative;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08)}
+.slot::before,.slot::after{content:"";position:absolute;top:-14px;width:52px;height:16px;background:#c88d52;border:3px solid #9d6a35;border-radius:4px}
+.slot::before{left:-6px;transform:rotate(-14deg)}.slot::after{right:-6px;transform:rotate(14deg)}
+.lab{background:#fff;color:var(--deep);border:3px solid var(--deep);padding:1px 10px;border-radius:8px;font:700 16px "JetBrains Mono",monospace;transform:rotate(-3deg);margin-top:-14px;position:relative;z-index:1;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.tok{min-width:54px;height:46px;padding:0 12px;border-radius:23px;display:inline-grid;place-items:center;font:700 18px "JetBrains Mono",monospace;color:var(--deep);box-shadow:0 4px 0 rgba(0,0,0,.25);white-space:nowrap;z-index:5}
+.tok.n{background:var(--sun)}.tok.s{background:var(--pink)}
+.free{position:absolute;translate:-50% -50%}
+.floor{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px}
+.src{display:grid;justify-items:center;gap:4px;font-weight:800;font-size:14px;color:var(--mute)}
+.src b{display:grid;place-items:center;width:74px;height:56px;border-radius:14px;background:var(--deep);color:var(--lime);font:800 26px "Baloo 2",sans-serif}
+.mach{display:grid;justify-items:center;gap:4px;font-weight:800;font-size:14px;color:var(--mute)}
+.mrow{display:flex;align-items:center;gap:6px;background:var(--deep);padding:10px 12px;border-radius:18px;color:#fff;transition:box-shadow .3s}
+.mrow.on{box-shadow:0 0 0 4px var(--lime),0 0 30px var(--lime)}
+.ms{width:58px;height:48px;border:2px dashed rgba(255,255,255,.35);border-radius:24px}
+.mop{font:800 26px "Baloo 2",sans-serif;width:22px;text-align:center;color:var(--lime)}
+.bin{display:grid;justify-items:center;gap:4px;font-weight:800;font-size:14px;color:var(--mute)}
+.shake{animation:sh .45s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.atelier{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.atelier input{flex:1 1 180px;font:700 17px "JetBrains Mono",monospace;min-height:48px;padding:0 14px;border-radius:14px;border:3px solid var(--deep);background:#fff;color:var(--deep)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:38px;font:700 14px "JetBrains Mono",monospace}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cards button{font-family:"JetBrains Mono",monospace;background:var(--sun);color:var(--deep);border-radius:12px}
+.stars{color:#fff;font-weight:800;margin-left:auto;align-self:center;font-size:18px}
+.toprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.conf{position:fixed;width:10px;height:14px;border-radius:2px;z-index:50;pointer-events:none}
+.small{font-size:14px;color:var(--mute);margin-top:8px}
+button{touch-action:manipulation}
+.goal{background:var(--sun);color:var(--deep);border-radius:14px;padding:10px 14px;font-weight:800;margin-bottom:10px}
+.blank{min-width:58px;min-height:36px;padding:0 10px;margin:2px 0;border:2px dashed var(--lime);border-radius:10px;background:rgba(200,245,58,.08);color:#fff;font:700 16px "JetBrains Mono",monospace;vertical-align:middle;box-shadow:none}
+.blank.wide{min-width:min(220px,100%)}
+.blank.f{border-style:solid;border-color:var(--sun);background:var(--sun);color:var(--deep)}
+.blank.over{background:rgba(200,245,58,.45);transform:scale(1.08)}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:12px;border-radius:14px;background:light-dark(#efe8ff,#3a2a7a)}
+.pc{font:700 17px "JetBrains Mono",monospace;border-radius:12px;background:var(--sun);color:var(--deep);touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:grab}
+.pc.op{background:var(--lime);min-width:48px}.pc.nm{background:#fff;border:3px solid var(--deep)}.pc.st{background:var(--pink)}.pc.ln{background:#1b1240;color:#fff}
+.pc.sel{outline:4px solid var(--lime);outline-offset:2px;transform:scale(1.08)}
+.ghost{position:fixed;z-index:60;pointer-events:none;translate:-50% -50%;scale:1.15;box-shadow:0 12px 24px rgba(0,0,0,.35);margin:0}
+.lesson details{grid-column:1}
+.lesson summary{cursor:pointer;font-weight:800;color:var(--mute);min-height:40px;display:flex;align-items:center}
+.lesson details[open] summary{display:none}
+.hd{display:flex;gap:6px;margin-left:auto}
+.hd button{min-height:40px;font-size:14px;background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:600px){
+ body{font-size:16px}
+ header{padding-top:12px;padding-bottom:10px}
+ h1{font-size:26px}
+ header p{display:none}
+ nav{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px calc(-1*max(4vw,16px)) 0;padding:0 max(4vw,16px) 4px;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav button{flex:none;scroll-snap-align:start}
+ .hd button{min-height:36px;padding:0 10px;font-size:13px}
+ .stars{font-size:15px}
+ .lesson{padding:14px 16px;gap:8px;border-radius:18px}
+ .lesson h2{font-size:22px}
+ .memo{transform:none;font-size:15px;padding:10px 12px}
+ .work{margin-top:12px;gap:12px}
+ .stagecol{position:sticky;top:0;z-index:4;margin-inline:calc(-1*max(4vw,16px)) ;padding:6px max(4vw,16px);background:var(--bg)}
+ .stage{min-height:0;height:min(40svh,300px);border-radius:16px}
+ .shelf{min-height:0;padding:20px 8px 8px;gap:16px 14px;overflow-y:auto;border-bottom-width:8px}
+ .empty{margin-top:10px;font-size:14px}
+ .slot{width:82px;height:56px}
+ .slot::before,.slot::after{width:38px;height:12px;top:-11px}
+ .lab{font-size:13px;padding:0 7px;max-width:100px}
+ .tok{min-width:42px;height:36px;padding:0 9px;font-size:15px}
+ .floor{padding:8px 8px 10px;gap:4px;flex-wrap:nowrap}
+ .src,.mach,.bin{font-size:11px}
+ .src b{width:48px;height:38px;font-size:19px;border-radius:10px}
+ .mrow{gap:3px;padding:6px 7px;border-radius:14px}
+ .ms{width:40px;height:34px}
+ .mop{font-size:19px;width:14px}
+ #bin{width:40px;height:42px}
+ .panel{padding:14px;border-radius:18px}
+ .l{font-size:15px;padding:5px 10px 5px 4px}
+ .say{grid-template-columns:40px minmax(0,1fr);gap:8px}
+ .say svg{width:40px;height:40px}
+ .ctl button,.atelier button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.mrow{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <a class="goatback" href="/"><img src="/icons/goat.svg" alt="">GOAT NSI</a>
+  <div class="toprow"><h1>Les variables, ce sont des boîtes !</h1><span class="stars" id="stars"></span><div class="hd"><button type="button" id="snd" aria-pressed="true">Son : oui</button><button type="button" id="spd" aria-pressed="false">Vitesse : normale</button></div></div>
+  <p>Clique sur « Exécuter » et regarde ce que fait Python, ligne par ligne.</p>
+  <nav id="nav" aria-label="Chapitres"></nav>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap">
+  <section class="lesson" id="lesson"></section>
+  <div class="work">
+   <section class="panel" aria-label="Code">
+    <div id="left"></div>
+    <div class="say"><svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#ffd23f"/><path d="M8 30 Q26 -6 44 30 Q40 16 26 15 Q12 16 8 30Z" fill="#6b3d1f"/><circle cx="26" cy="30" r="13" fill="#f0c9a0"/><circle cx="21" cy="29" r="2" fill="#22124f"/><circle cx="31" cy="29" r="2" fill="#22124f"/><path d="M21 35 Q26 39 31 35" stroke="#22124f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+     <div class="bub" id="bub" aria-live="polite"></div></div>
+   </section>
+   <section class="stagecol">
+    <div class="stage" id="stage" aria-label="Étagère de boîtes">
+     <div class="shelf" id="shelf"></div>
+     <div class="floor">
+      <div class="src"><b id="src">123</b>Valeurs neuves</div>
+      <div class="mach"><div class="mrow" id="mrow"><div class="ms" id="mL"></div><div class="mop" id="mOp">?</div><div class="ms" id="mR"></div><div class="mop">→</div><div class="ms" id="mRes"></div></div>Machine à calculer</div>
+      <div class="bin"><svg id="bin" width="62" height="64" viewBox="0 0 62 64" aria-hidden="true"><rect x="6" y="8" width="50" height="8" rx="3" fill="#6d5fb0"/><rect x="24" y="2" width="14" height="8" rx="3" fill="#6d5fb0"/><path d="M10 18 H52 L48 62 H14 Z" fill="#8a7cd0"/><path d="M22 26 V54 M31 26 V54 M40 26 V54" stroke="#5a4aa0" stroke-width="4" stroke-linecap="round"/></svg>Poubelle</div>
+     </div>
+    </div>
+   </section>
+  </div>
+ </div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let SPD=1,SOUND=true,ac=null,busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms*SPD));
+
+const CH=[
+ {t:"La boîte",h:"Une variable, c'est une boîte avec une étiquette",
+  p:["Imagine une étagère pleine de boîtes en carton. Sur chaque boîte, on colle une <b>étiquette</b> : c'est le <b>nom</b> de la variable. Dedans, on range une <b>valeur</b>.","Clique sur <b>Exécuter</b> : à chaque ligne, Python fabrique une boîte, colle l'étiquette et range la valeur."],
+  memo:"Le signe = ne veut pas dire « égal » ! Il veut dire « range dans la boîte ». Lis-le comme une flèche : pv ← 100.",
+  progs:[{lines:[{c:"pv = 100"},{c:"pieces = 25"},{c:'nom = "Lina"'}],end:"Trois boîtes, trois étiquettes, trois valeurs. Tu as vu ? \"Lina\" est entre guillemets : c'est du texte, pas un nombre."}]},
+ {t:"Remplacer",h:"Une boîte ne garde qu'une seule chose",
+  p:["Que se passe-t-il si on range une nouvelle valeur dans une boîte qui est déjà pleine ?","L'ancienne valeur est <b>jetée</b> : elle est perdue pour toujours. Une variable ne se souvient pas de son passé."],
+  memo:"Ranger une nouvelle valeur efface l'ancienne. Une variable contient toujours UNE seule valeur.",
+  progs:[{lines:[{c:"pv = 100"},{c:"pv = 80"},{c:"pv = 35",ask:{q:"Après cette ligne, que contiendra la boîte pv ?",o:["100","80","35","100, 80 et 35"],a:2}}],end:"pv contient seulement 35. Le 100 et le 80 sont à la poubelle."}]},
+ {t:"Photocopier",h:"Lire une boîte, c'est faire une photocopie",
+  p:["Quand on écrit <code>vie = pv</code>, Python ouvre la boîte <code>pv</code>, <b>photocopie</b> ce qu'il y a dedans, et range la copie dans <code>vie</code>.","La boîte <code>pv</code> n'est pas vidée : elle garde sa valeur. Et les deux boîtes vivent ensuite leur vie chacune de leur côté."],
+  memo:"À droite du =, un nom de variable veut dire : « prends une copie de ce qu'il y a dans cette boîte ».",
+  progs:[{lines:[{c:"pv = 80"},{c:"vie = pv"},{c:"pv = 0",ask:{q:"pv va passer à 0. Et vie, que contiendra-t-elle après ?",o:["80","0","vide"],a:0}}],end:"vie a gardé sa photocopie de 80, même si pv a changé ensuite."}]},
+ {t:"Calculer",h:"La machine à calculer",
+  p:["À droite du <code>=</code>, on peut écrire un calcul. Python envoie des copies des valeurs dans la <b>machine</b>, calcule, puis range le résultat dans la boîte de gauche.","Le plus étonnant : <code>pv = pv - degats</code>. En maths, c'est impossible ! En Python, c'est normal : on calcule <b>d'abord la droite</b> avec l'ancienne valeur, <b>puis</b> on range le résultat à gauche."],
+  memo:"Python lit toujours le = de droite à gauche : d'abord le calcul, ensuite le rangement.",
+  progs:[{lines:[{c:"pv = 80"},{c:"degats = 30"},{c:"pv = pv - degats",ask:{q:"Que contiendra pv après cette ligne ?",o:["50","80","30","Erreur : pv ne peut pas être égal à pv - degats"],a:0}},{c:"pv = pv + 5"}],end:"pv vaut 55 : 80 − 30 = 50, puis 50 + 5 = 55."}]},
+ {t:"Échanger",h:"Le casse-tête : échanger deux boîtes",
+  p:["Lina tient une potion dans la main gauche et une épée dans la main droite. Elle veut les échanger. Essaie d'abord la méthode qui paraît évidente…","Puis la vraie méthode : il faut une <b>troisième boîte</b> pour poser une valeur le temps de l'échange, comme quand on échange deux verres avec un troisième verre vide."],
+  memo:"Pour échanger deux variables, on utilise une boîte temporaire : tmp = a, puis a = b, puis b = tmp.",
+  progs:[{n:"Essai 1 : sans boîte en plus",lines:[{c:'gauche = "potion"'},{c:'droite = "épée"'},{c:"gauche = droite"},{c:"droite = gauche",ask:{q:"Que contiendra droite après cette ligne ?",o:['"potion"','"épée"'],a:1}}],end:"Raté ! Les deux mains tiennent une épée. La potion a été jetée à la ligne 3, avant qu'on la recopie."},
+         {n:"Essai 2 : avec une 3e boîte",lines:[{c:'gauche = "potion"'},{c:'droite = "épée"'},{c:"tmp = gauche"},{c:"gauche = droite"},{c:"droite = tmp"}],end:"Réussi ! La boîte tmp a gardé une copie de la potion pendant l'échange."}]},
+ {t:"Défis",defis:true,h:"Les défis : gagne tes étoiles",
+  p:["Pour chaque défi, lis le code et devine le résultat avant de voir l'animation. Une bonne réponse du premier coup rapporte une étoile."],
+  memo:"Astuce : dessine les boîtes sur ton cahier et fais l'animation toi-même, ligne par ligne."},
+ {t:"Glisser-déposer",dnd:true,h:"Complète le code en glissant les pièces",
+  p:["Fais glisser les pièces dans les cases vides du code pour atteindre l'objectif. Puis clique sur <b>Tester</b> : Python exécute ton code ligne par ligne, et tu vois tout de suite si ça marche.","Il y a souvent plusieurs bonnes réponses. Et si ça rate, l'animation te montre où ça coince : corrige et reteste autant de fois que tu veux."],
+  memo:"Sur téléphone, tu peux aussi toucher une pièce, puis toucher la case vide. Touche une case remplie pour la vider."},
+ {t:"Ton atelier",sandbox:true,h:"Ton atelier : invente tes propres boîtes",
+  p:["Tape une ligne de code et appuie sur Entrée. Tu peux créer des boîtes, les remplacer, les copier, calculer avec + − *, et même essayer de provoquer des erreurs pour voir ce que Python répond."],
+  memo:"Essaie par exemple :  a = 5  puis  b = a * 2  puis  a = a + b"}
+];
+const DEF=[
+ {code:["a = 4","b = a","a = 10"],q:"Que contient b à la fin ?",o:["4","10","14"],a:0,why:"b a reçu une photocopie de 4. Changer a ensuite ne change pas b."},
+ {code:["x = 3","x = x + 2","x = x * 2"],q:"Que contient x à la fin ?",o:["5","7","10","12"],a:2,why:"3 + 2 = 5, puis 5 × 2 = 10. Chaque ligne repart de la dernière valeur."},
+ {code:["pv = 100","degats = 25","pv = pv - degats","pv = pv - degats"],q:"Que contient pv à la fin ?",o:["75","50","25","100"],a:1,why:"Lina prend deux coups de 25 : 100 − 25 − 25 = 50."},
+ {code:["score = 7","bonus = score","score = score + bonus"],q:"Que contient score à la fin ?",o:["7","14","21"],a:1,why:"bonus est une copie de 7, donc score = 7 + 7 = 14."},
+ {code:["x = 5","x = x + 1"],q:"Que fait la ligne  x = x + 1  ?",o:["Rien : en maths x ne peut pas être égal à x + 1","Elle ajoute 1 au contenu de la boîte x","Elle crée une deuxième boîte x"],a:1,why:"Python calcule d'abord x + 1 = 6, puis range 6 dans la boîte x."},
+ {order:true,pre:["a = 3","b = 7"],cards:["b = tmp","a = b","tmp = a"],q:"Puzzle : remets les 3 cartes dans le bon ordre pour échanger a et b (à la fin, a doit valoir 7 et b doit valoir 3).",why:"Il faut d'abord sauver a dans tmp, sinon sa valeur est jetée."}
+];
+const KW=new Set("and as assert break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield print input".split(" "));
+
+const V=n=>vars.get(n)?.val;
+const DND=[
+ {t:"La bourse",goal:"Objectif : à la fin, bourse doit contenir 15 pièces.",lines:[["bourse = ",null],["bourse = bourse + ",null]],tok:["10","5","3","20"],ok:()=>V("bourse")===15,why:"Plusieurs réponses marchent : 10 puis 5, ou 5 puis 10. L'important, c'est que la machine trouve 15."},
+ {t:"Le soin raté",goal:"Objectif : Lina reçoit un coup et finit avec pv = 60.",lines:[["pv = 80"],["degats = ",null],["pv = pv ",null," degats"]],tok:["20","30","40","+","-","*"],ok:()=>V("pv")===60,why:"80 − 20 = 60 : il fallait 20 dégâts et le signe −."},
+ {t:"Les étiquettes",goal:"Objectif : à la fin, pv et vie contiennent toutes les deux 100.",lines:[[null," = 100"],["vie = ",null]],tok:["pv","vie","100",'"pv"'],ok:()=>V("pv")===100&&V("vie")===100,why:"vie = pv fait une photocopie de 100. Attention : \"pv\" entre guillemets, c'est le TEXTE pv, pas la boîte !"},
+ {t:"Le cri de guerre",goal:'Objectif : à la fin, cri contient "Ha!!!".',lines:[["cri = ",null],["cri = cri + ",null]],tok:['"Ha"','"!!!"',"cri","3"],ok:()=>V("cri")==="Ha!!!",why:"Avec du texte, + colle les morceaux bout à bout. Mais \"Ha\" + 3 est impossible : on ne colle pas un nombre à du texte."},
+ {t:"Le score doublé",goal:"Objectif : à la fin, score vaut 20 et bonus vaut 10.",lines:[["score = ",null],["bonus = ",null],["score = score ",null," bonus"]],tok:["10","2","score","+","*"],ok:()=>V("score")===20&&V("bonus")===10,why:"Par exemple : score = 10, bonus = score (photocopie de 10), puis 10 + 10 = 20."},
+ {t:"L'échange",goal:"Objectif : échanger les contenus. À la fin, a vaut 7 et b vaut 3.",pre:["a = 3","b = 7"],lines:[["tmp = ",null],["a = ",null],["b = ",null]],tok:["a","b","tmp"],ok:()=>V("a")===7&&V("b")===3,why:"tmp = a sauve le 3, a = b copie le 7, puis b = tmp récupère le 3."},
+ {t:"Le bon ordre",goal:"Objectif : remets les lignes dans l'ordre. Lina prend deux coups et finit avec pv = 60.",once:true,lines:[[null],[null],[null],[null]],tok:["pv = pv - degats","degats = 20","pv = 100","pv = pv - degats"],ok:()=>V("pv")===60&&V("degats")===20,why:"Une boîte doit exister avant qu'on la lise : pv et degats d'abord, les calculs ensuite."}
+];
+let dk=0,dst=DND.map(()=>[]),dstars=new Array(DND.length).fill(null),selT=null,dragged=false;
+let ci=0,pi=0,li=0,asked=new Set(),vars=new Map(),di=0,stars=new Array(DEF.length).fill(null),pick=[];
+
+/* --- son --- */
+function blip(f=520,d=.09,type="triangle"){if(!SOUND)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.6,ac.currentTime+d);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.05);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d+.06)}catch(e){}}
+
+/* --- scène --- */
+const stage=$("stage"),shelf=$("shelf");
+function pos(el){const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}}
+function fmt(v){return typeof v==="string"?`"${v}"`:String(v)}
+function mkTok(v){const t=document.createElement("div");t.className="tok "+(typeof v==="string"?"s":"n");t.textContent=fmt(v);return t}
+function put(t,p){t.classList.add("free");stage.append(t);t.style.left=p.x+"px";t.style.top=p.y+"px"}
+function undock(t){const p=pos(t);put(t,p)}
+function dock(t,slot){t.classList.remove("free");t.style.left=t.style.top="";slot.innerHTML="";slot.append(t)}
+async function fly(t,to,{arc=90,dur=650,spin=0,shrink=false}={}){
+ const fx=parseFloat(t.style.left),fy=parseFloat(t.style.top),dx=to.x-fx,dy=to.y-fy;
+ if(!RM){const a=t.animate([{transform:"translate(0,0) rotate(0) scale(1)"},{transform:`translate(${dx/2}px,${dy/2-arc}px) rotate(${spin/2}deg) scale(1.18)`},{transform:`translate(${dx}px,${dy}px) rotate(${spin}deg) scale(${shrink?.3:1})`}],{duration:dur*SPD,easing:"ease-in-out",fill:"forwards"});await a.finished;a.cancel()}
+ t.style.left=to.x+"px";t.style.top=to.y+"px";
+}
+async function pop(el,from=.2){if(RM)return;await el.animate([{transform:`scale(${from})`},{transform:"scale(1.15)"},{transform:"scale(1)"}],{duration:380*SPD,easing:"ease-out"}).finished}
+function clearStage(){vars=new Map();shelf.innerHTML='<p class="empty">L\'étagère est vide.<br>Aucune variable pour l\'instant.</p>';stage.querySelectorAll(".free").forEach(t=>t.remove());["mL","mR","mRes"].forEach(i=>$(i).innerHTML="");$("mOp").textContent="?"}
+async function ensureBox(n){
+ if(vars.has(n))return false;
+ shelf.querySelector(".empty")?.remove();
+ const b=document.createElement("div");b.className="box";b.innerHTML=`<div class="slot"></div><div class="lab">${esc(n)}</div>`;
+ shelf.append(b);shelf.scrollTop=b.offsetTop-12;vars.set(n,{box:b,slot:b.querySelector(".slot"),tok:null,val:undefined});blip(330,.12,"sine");
+ await pop(b);await sleep(150);return true;
+}
+function fail(msg){stage.classList.remove("shake");void stage.offsetWidth;if(!RM)stage.classList.add("shake");blip(160,.25,"sawtooth");return{ok:false,say:msg}}
+function parseAtom(s){
+ if(/^\d+$/.test(s))return{k:"num",v:+s};
+ if(/^"[^"]*"$|^'[^']*'$/.test(s))return{k:"str",v:s.slice(1,-1)};
+ if(/^[\p{L}_][\p{L}\p{N}_]*$/u.test(s))return{k:"var",n:s};
+ return null;
+}
+async function bring(at,dest){
+ let t;
+ if(at.k==="var"){const v=vars.get(at.n);t=mkTok(v.val);put(t,pos(v.tok||v.slot));blip(700,.06);
+  if(!RM)await t.animate([{filter:"brightness(1)",transform:"scale(1)"},{filter:"brightness(1.8)",transform:"scale(1.3)"},{filter:"brightness(1)",transform:"scale(1)"}],{duration:420*SPD}).finished;}
+ else{t=mkTok(at.v);put(t,pos($("src")));blip(600,.06);await pop(t);}
+ if(dest)await fly(t,dest,{arc:70});
+ return t;
+}
+async function run(line){
+ const s=line.trim();
+ if(!s)return{ok:false,say:"Écris une ligne, par exemple  x = 5"};
+ const m=s.match(/^([^=]+?)\s*=\s*([^=].*)$/);
+ if(s.includes("=="))return fail("Le double == sert à COMPARER deux valeurs (vrai ou faux), pas à ranger. Pour ranger, un seul = :  x = 3");
+ if(!m)return fail("Il manque le signe = pour ranger une valeur. Exemple :  x = 5");
+ const tg=m[1].trim(),rhs=m[2].trim();
+ if(/^\d+$/.test(tg))return fail(`On ne peut pas coller une étiquette sur le nombre ${tg} ! Le nom de la boîte va toujours à GAUCHE du =, la valeur à droite. Essaie :  x = ${tg}`);
+ if(!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(tg))return fail(`« ${tg} » ne peut pas être un nom de boîte : un nom n'a ni espace ni symbole, et ne commence pas par un chiffre. Essaie avec un tiret bas : mon_nom.`);
+ if(KW.has(tg))return fail(`« ${tg} » est un mot réservé de Python : on ne peut pas l'utiliser comme étiquette.`);
+ const parts=rhs.match(/"[^"]*"|'[^']*'|\d+|[\p{L}_][\p{L}\p{N}_]*|[+\-*]|\S/gu)||[];
+ let A,B,op=null;
+ if(parts.length===1)A=parseAtom(parts[0]);
+ else if(parts.length===3&&/^[+\-*]$/.test(parts[1])){A=parseAtom(parts[0]);B=parseAtom(parts[2]);op=parts[1];if(!B)A=null}
+ if(!A)return fail("Ici, je sais faire des calculs simples : une valeur, une boîte, ou deux choses avec + − ou *. Exemple :  b = a + 2");
+ for(const at of [A,B])if(at&&at.k==="var"&&!vars.has(at.n))return fail(`Oups ! La boîte « ${at.n} » n'existe pas encore. Python affiche une erreur NameError. Il faut d'abord y ranger une valeur.`);
+ const val=at=>at.k==="var"?vars.get(at.n).val:at.v;
+ let res;
+ if(op){const a=val(A),b=val(B);
+  if(typeof a==="number"&&typeof b==="number")res=op==="+"?a+b:op==="-"?a-b:a*b;
+  else if(typeof a==="string"&&typeof b==="string"&&op==="+")res=a+b;
+  else if(op==="*"&&(typeof a==="string")!==(typeof b==="string"))res=(typeof a==="string"?a:b).repeat(Math.max(0,typeof a==="number"?a:b));
+  else return fail(`Python ne sait pas faire ${fmt(a)} ${op} ${fmt(b)} : on ne mélange pas du texte et des nombres comme ça. Erreur TypeError !`);}
+ else res=val(A);
+ const fresh=await ensureBox(tg);
+ const box=vars.get(tg),old=box.tok?box.val:undefined;
+ let tok;
+ if(op){
+  const ta=await bring(A,pos($("mL")));
+  $("mOp").textContent=op==="-"?"−":op==="*"?"×":"+";
+  const tb=await bring(B,pos($("mR")));
+  $("mrow").classList.add("on");blip(440,.2,"square");await sleep(450);
+  const rp=pos($("mRes"));
+  await Promise.all([fly(ta,rp,{arc:20,dur:350,shrink:true}),fly(tb,rp,{arc:20,dur:350,shrink:true})]);
+  ta.remove();tb.remove();tok=mkTok(res);put(tok,rp);blip(880,.1);await pop(tok);
+  $("mrow").classList.remove("on");await sleep(200);
+ } else tok=await bring(A,null);
+ if(box.tok){const o=box.tok;undock(o);box.tok=null;blip(220,.18,"sawtooth");
+  await fly(o,pos($("bin")),{arc:120,spin:540,dur:750,shrink:true});o.remove();}
+ await fly(tok,pos(box.slot),{arc:110});dock(tok,box.slot);box.tok=tok;box.val=res;blip(990,.08,"sine");
+ await pop(box.slot,.85);
+ $("mOp").textContent="?";
+ let say;
+ const lab=`« ${tg} »`;
+ if(op){say=`La machine calcule ${fmt(val(A)===undefined?"":(A.k==="var"&&A.n===tg?old:val(A)))} ${op==="-"?"−":op==="*"?"×":"+"} ${fmt(B.k==="var"&&B.n===tg?old:val(B))} = ${fmt(res)}, puis ${fmt(res)} est rangé dans ${lab}.`;
+  if((A.k==="var"&&A.n===tg)||(B.k==="var"&&B.n===tg))say+=` Ce n'est pas une équation de maths : Python a calculé la droite avec l'ancienne valeur (${fmt(old)}), puis a rangé le résultat à gauche.`;}
+ else if(A.k==="var")say=`On photocopie le contenu de « ${A.n} » (${fmt(res)}) et on range la copie dans ${lab}. La boîte « ${A.n} » garde son ${fmt(res)} !`;
+ else say=fresh?`On crée une boîte, on colle l'étiquette ${lab} et on range ${fmt(res)} dedans.`:`On range ${fmt(res)} dans ${lab}.`;
+ if(old!==undefined)say+=` L'ancienne valeur ${fmt(old)} est partie à la poubelle : une boîte ne garde qu'une seule valeur.`;
+ return{ok:true,say};
+}
+
+/* --- confettis --- */
+function boom(){if(RM)return;const r=stage.getBoundingClientRect();const cs=["#c8f53a","#ffd23f","#ff8cc6","#5a2ee0","#3ad6ff"];
+ for(let i=0;i<46;i++){const d=document.createElement("div");d.className="conf";d.style.background=cs[i%5];d.style.left=r.left+r.width/2+"px";d.style.top=r.top+r.height/3+"px";document.body.append(d);
+  const a=Math.random()*Math.PI*2,v=120+Math.random()*220;
+  d.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+160}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:"cubic-bezier(.2,.7,.4,1)"}).finished.then(()=>d.remove())}
+ [660,880,1100].forEach((f,i)=>setTimeout(()=>blip(f,.1,"sine"),i*90));}
+
+/* --- interface --- */
+const bub=$("bub");
+function say(html){bub.innerHTML=html}
+function renderNav(){$("nav").innerHTML=CH.map((c,i)=>`<button type="button" data-i="${i}" aria-current="${i===ci}">${esc(c.t)}</button>`).join("");
+ const n=stars.filter(Boolean).length+dstars.filter(Boolean).length;$("stars").textContent=`★ ${n} / ${DEF.length+DND.length}`;save();
+ const cb=$("nav").querySelector("[aria-current=true]");if(cb)$("nav").scrollLeft=cb.offsetLeft-24;}
+const PHONE=matchMedia("(max-width:600px)");
+function renderLesson(){const c=CH[ci];$("lesson").innerHTML=`<h2>${esc(c.h)}</h2><details ${PHONE.matches?"":"open"}><summary>Lire l'explication ▾</summary>${c.p.map(x=>`<p>${x}</p>`).join("")}</details><div class="memo">${esc(c.memo)}</div>`}
+function save(){try{localStorage.setItem("vars-boites",JSON.stringify({stars,dstars,ci}))}catch(e){}}
+function loadCh(i){ci=i;pi=0;renderNav();renderLesson();
+ const c=CH[i];if(c.defis)return loadDefi(di);if(c.dnd)return loadDnd(dk);if(c.sandbox)return loadSandbox();loadProg(0)}
+function loadProg(p){pi=p;li=0;asked=new Set();clearStage();renderProg();
+ say("Clique sur <b>Exécuter la ligne</b> pour lancer la première ligne.")}
+function renderProg(){
+ const c=CH[ci],pr=c.progs[pi];
+ $("left").innerHTML=(c.progs.length>1?`<div class="tabs">${c.progs.map((x,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===pi}">${esc(x.n)}</button>`).join("")}</div>`:"")+
+ `<h3>Le code</h3><div class="lines">${pr.lines.map((l,i)=>`<div class="l${i<li?" done":i===li?" cur":""}"><i></i><span>${esc(l.c)}</span></div>`).join("")}</div>
+ <div class="ctl"><button type="button" class="go" id="exe" ${li>=pr.lines.length?"disabled":""}>Exécuter la ligne ▶</button><button type="button" class="soft" id="again">Rejouer</button>${li>=pr.lines.length&&ci<CH.length-1?`<button type="button" class="soft" id="nextch">Chapitre suivant →</button>`:""}</div>`;
+ $("exe").onclick=step;$("again").onclick=()=>{if(!busy)loadProg(pi)};
+ if($("nextch"))$("nextch").onclick=()=>loadCh(ci+1);
+ $("left").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{if(!busy)loadProg(+b.dataset.p)});
+}
+async function exec(c){busy=true;$("exe")&&($("exe").disabled=true);const r=await run(c);busy=false;return r}
+async function step(){
+ const pr=CH[ci].progs[pi],l=pr.lines[li];if(!l||busy)return;
+ if(l.ask&&!asked.has(li)){askQ(l.ask,async()=>{asked.add(li);await doLine()});return}
+ await doLine();
+}
+async function doLine(){const pr=CH[ci].progs[pi],l=pr.lines[li];const keep=bub.querySelector(".fb")?.outerHTML||"";
+ const r=await exec(l.c);li++;renderProg();
+ say(keep+`<p>${esc(r.say)}</p>`+(li>=pr.lines.length?`<p class="fb ok">${esc(pr.end)}</p>`:""));
+ if(li>=pr.lines.length&&!keep.includes("ko"))boom();
+}
+function askQ(a,then){
+ say(`<p class="q">${esc(a.q)}</p><div class="opts">${a.o.map((o,i)=>`<button type="button" data-o="${i}">${esc(o)}</button>`).join("")}</div>`);
+ bub.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
+  const k=+b.dataset.o,ok=k===a.a;
+  bub.querySelectorAll("[data-o]").forEach(x=>{x.disabled=true;if(+x.dataset.o===a.a)x.classList.add("ok")});
+  if(!ok)b.classList.add("ko");
+  bub.insertAdjacentHTML("beforeend",`<p class="fb ${ok?"ok":"ko"}">${ok?"Bien vu ! Regarde l'animation pour vérifier.":"Pas tout à fait… Regarde bien l'animation."}</p>`);
+  if(ok)blip(880,.12,"sine");else blip(180,.2,"sawtooth");
+  setTimeout(then,RM?0:900);
+ });
+}
+
+/* --- défis --- */
+function loadDefi(k){di=k;clearStage();pick=[];const d=DEF[k];
+ const nav=`<div class="tabs">${DEF.map((x,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===k}">Défi ${i+1}${stars[i]?" ★":""}</button>`).join("")}</div>`;
+ if(d.order){
+  $("left").innerHTML=nav+`<h3>Le puzzle de l'échange</h3><div class="lines">${d.pre.map(c=>`<div class="l done"><i></i><span>${esc(c)}</span></div>`).join("")}<div id="built"></div></div>
+  <p class="small">Clique les cartes dans l'ordre où tu veux les exécuter :</p><div class="cards" id="cards"></div>
+  <div class="ctl"><button type="button" class="go" id="test" disabled>Tester mon programme ▶</button><button type="button" class="soft" id="undo">Effacer</button></div>`;
+  const draw=()=>{$("built").innerHTML=pick.map(c=>`<div class="l cur"><i></i><span>${esc(c)}</span></div>`).join("");
+   $("cards").innerHTML=d.cards.map((c,i)=>pick.includes(c)?"":`<button type="button" data-c="${i}">${esc(c)}</button>`).join("");
+   $("cards").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{pick.push(d.cards[+b.dataset.c]);blip(500,.05);draw()});
+   $("test").disabled=pick.length<3};
+  draw();$("undo").onclick=()=>{if(busy)return;pick=[];clearStage();draw()};
+  $("test").onclick=async()=>{if(busy)return;clearStage();busy=true;$("test").disabled=true;let last;
+   for(const c of [...d.pre,...pick]){last=await run(c);say(`<p class="mono">${esc(c)}</p><p>${esc(last.say)}</p>`);if(!last.ok)break}
+   busy=false;$("test").disabled=false;
+   const ok=vars.get("a")?.val===7&&vars.get("b")?.val===3;
+   if(ok){if(stars[k]===null)stars[k]=true;boom()}else if(stars[k]===null)stars[k]=false;
+   say(`<p class="fb ${ok?"ok":"ko"}">${ok?"Échange réussi ! a vaut 7 et b vaut 3.":"Raté : regarde les boîtes, une valeur a été perdue. Clique sur Effacer et réessaie."}</p><p>${esc(d.why)}</p>`);
+   renderNav();};
+  say(esc(d.q));
+ } else {
+  $("left").innerHTML=nav+`<h3>Défi ${k+1}</h3><div class="lines">${d.code.map(c=>`<div class="l"><i></i><span>${esc(c)}</span></div>`).join("")}</div>
+  <div class="ctl">${k<DEF.length-1?`<button type="button" class="soft" id="nd">Défi suivant →</button>`:""}</div>`;
+  if($("nd"))$("nd").onclick=()=>{if(!busy)loadDefi(k+1)};
+  askQ({q:d.q,o:d.o,a:d.a},async()=>{
+   const ok=!!bub.querySelector(".fb.ok");if(stars[k]===null)stars[k]=ok;renderNav();
+   busy=true;const rows=$("left").querySelectorAll(".l");
+   for(let i=0;i<d.code.length;i++){rows.forEach((r,j)=>r.className="l"+(j<i?" done":j===i?" cur":""));await run(d.code[i])}
+   rows.forEach(r=>r.className="l done");busy=false;
+   bub.insertAdjacentHTML("beforeend",`<p>${esc(d.why)}</p>`);if(ok)boom();
+  });
+ }
+ $("left").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{if(!busy)loadDefi(+b.dataset.d)});
+}
+
+/* --- glisser-déposer --- */
+const kind=t=>/^\d+$/.test(t)?"":/^["']/.test(t)?"st":/^[+\-*]$/.test(t)?"op":t.includes(" = ")?"ln":"nm";
+function loadDnd(k){dk=k;selT=null;clearStage();renderDnd();say(esc(DND[k].goal)+"<br>Glisse une pièce dans une case vide, ou touche une pièce puis une case.")}
+function renderDnd(){
+ const e=DND[dk],st=dst[dk];let bi=0;
+ const nav=`<div class="tabs">${DND.map((x,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===dk}">${i+1}. ${esc(x.t)}${dstars[i]?" ★":""}</button>`).join("")}</div>`;
+ const blank=()=>{const i=bi++,t=st[i];return`<button type="button" class="blank${t!=null?" f":""}${e.once?" wide":""}" data-b="${i}" aria-label="Case vide ${i+1}">${t!=null?esc(e.tok[t]):"&nbsp;"}</button>`};
+ $("left").innerHTML=nav+`<div class="goal">${esc(e.goal)}</div><div class="lines">${(e.pre||[]).map(c=>`<div class="l done"><i></i><span>${esc(c)}</span></div>`).join("")}${e.lines.map(ps=>`<div class="l"><i></i><span>${ps.map(p=>p===null?blank():esc(p)).join("")}</span></div>`).join("")}</div>
+ <div class="pal" aria-label="Pièces à placer">${e.tok.map((t,i)=>e.once&&st.includes(i)?"":`<button type="button" class="pc ${kind(t)}${selT===i?" sel":""}" data-t="${i}">${esc(t)}</button>`).join("")||'<span class="small" style="margin:0">Toutes les pièces sont placées.</span>'}</div>
+ <div class="ctl"><button type="button" class="go" id="dtest">Tester ▶</button><button type="button" class="soft" id="dclr">Tout effacer</button>${dk<DND.length-1?`<button type="button" class="soft" id="dnext">Exercice suivant →</button>`:""}</div>`;
+ $("left").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(!busy)loadDnd(+b.dataset.k)});
+ $("dclr").onclick=()=>{if(busy)return;dst[dk]=[];selT=null;clearStage();renderDnd()};
+ if($("dnext"))$("dnext").onclick=()=>{if(!busy)loadDnd(dk+1)};
+ $("dtest").onclick=testDnd;
+ $("left").querySelectorAll(".blank").forEach(b=>b.onclick=()=>{if(busy)return;const i=+b.dataset.b;
+  if(selT!=null){fill(i,selT);selT=null}else if(dst[dk][i]!=null){dst[dk][i]=null;blip(300,.06);renderDnd()}
+  else say("Choisis d'abord une pièce en dessous, puis touche cette case.")});
+ $("left").querySelectorAll(".pc").forEach(c=>{const t=+c.dataset.t;
+  c.onclick=()=>{if(dragged){dragged=false;return}if(busy)return;selT=selT===t?null:t;blip(500,.04);renderDnd();if(selT!=null)say("Touche maintenant une case vide du code.")};
+  c.onpointerdown=ev=>{if(busy||ev.button>0)return;const sx=ev.clientX,sy=ev.clientY;let g=null,over=null;
+   try{c.setPointerCapture(ev.pointerId)}catch(x){}
+   c.onpointermove=m=>{if(!g&&Math.hypot(m.clientX-sx,m.clientY-sy)>6){g=c.cloneNode(true);g.classList.add("ghost");g.classList.remove("sel");document.body.append(g);blip(600,.04)}
+    if(!g)return;g.style.left=m.clientX+"px";g.style.top=m.clientY+"px";
+    const b=document.elementFromPoint(m.clientX,m.clientY)?.closest(".blank");if(b!==over){over?.classList.remove("over");over=b;over?.classList.add("over")}};
+   const end=u=>{c.onpointermove=c.onpointerup=c.onpointercancel=null;if(g){g.remove();dragged=true;setTimeout(()=>dragged=false,350);if(over&&u.type==="pointerup")fill(+over.dataset.b,t)}};
+   c.onpointerup=end;c.onpointercancel=end;};
+ });
+}
+function fill(i,t){const st=dst[dk];if(DND[dk].once){const j=st.indexOf(t);if(j>=0)st[j]=null}st[i]=t;blip(760,.07,"sine");renderDnd();
+ const b=$("left").querySelector(`[data-b="${i}"]`);if(b)pop(b,.6)}
+async function testDnd(){
+ if(busy)return;const e=DND[dk],st=dst[dk];
+ const n=e.lines.flat().filter(p=>p===null).length;
+ if(st.filter(x=>x!=null).length<n){say('<p class="fb ko">Il reste des cases vides ! Remplis toutes les cases avant de tester.</p>');blip(180,.2,"sawtooth");return}
+ let bi=0;const code=[...(e.pre||[]),...e.lines.map(ps=>ps.map(p=>p===null?e.tok[st[bi++]]:p).join(""))];
+ clearStage();busy=true;const rows=$("left").querySelectorAll(".lines .l");let r={ok:true};
+ for(let i=0;i<code.length;i++){rows.forEach((x,j)=>x.classList.toggle("cur",j===i));r=await run(code[i]);say(`<p class="mono">${esc(code[i])}</p><p class="${r.ok?"":"fb ko"}">${esc(r.say)}</p>`);if(!r.ok)break}
+ rows.forEach(x=>x.classList.remove("cur"));busy=false;
+ if(!r.ok){bub.insertAdjacentHTML("beforeend",`<p class="fb ko">Ton code s'arrête sur une erreur. Corrige la case et reteste !</p>`);return}
+ const ok=e.ok();
+ const etat=[...vars].map(([k,v])=>`${k} = ${fmt(v.val)}`).join(" ; ");
+ if(ok){dstars[dk]=true;renderNav();renderDnd();boom();say(`<p class="fb ok">Objectif atteint ! ★</p><p>${esc(e.why)}</p>`)}
+ else say(`<p class="fb ko">Pas encore… À la fin : ${esc(etat)}.</p><p>${esc(e.goal)} Change une pièce et reteste.</p>`);
+}
+
+/* --- atelier --- */
+function loadSandbox(){clearStage();
+ const ex=["a = 5","b = a * 2","a = a + b","nom = \"Lina\"","cri = nom + \"!!!\"","5 = x","z = y + 1","mot = \"ha\" * 3"];
+ $("left").innerHTML=`<h3>Ton code</h3><div class="lines" id="hist"><div class="l"><i></i><span style="color:#8f84bd">Tes lignes apparaîtront ici</span></div></div>
+ <form class="atelier" id="fa"><input id="inp" type="text" autocomplete="off" spellcheck="false" placeholder="x = 5" aria-label="Ligne de code"><button class="go" type="submit">Exécuter ▶</button></form>
+ <p class="small">Idées à essayer (clique pour les copier dans la case) :</p><div class="chips">${ex.map(e=>`<button type="button" class="soft">${esc(e)}</button>`).join("")}</div>
+ <div class="ctl"><button type="button" class="soft" id="wipe">Vider l'étagère</button></div>`;
+ const hist=[];
+ $("left").querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("inp").value=b.textContent;$("inp").focus()});
+ $("wipe").onclick=()=>{if(busy)return;hist.length=0;clearStage();$("hist").innerHTML='<div class="l"><i></i><span style="color:#8f84bd">Tes lignes apparaîtront ici</span></div>';say("Étagère vidée. À toi de jouer !")};
+ $("fa").addEventListener("submit",async e=>{e.preventDefault();if(busy)return;const c=$("inp").value;busy=true;const r=await run(c);busy=false;
+  if(r.ok){hist.push(c.trim());$("inp").value="";$("hist").innerHTML=hist.map(h=>`<div class="l done"><i></i><span>${esc(h)}</span></div>`).join("")}
+  say(`<p class="${r.ok?"":"fb ko"}">${esc(r.say)}</p>`);$("inp").focus()});
+ say("Tape une ligne comme <code>x = 5</code> puis appuie sur Entrée.");
+}
+
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!busy)loadCh(+b.dataset.i)});
+$("snd").onclick=()=>{SOUND=!SOUND;$("snd").textContent="Son : "+(SOUND?"oui":"non");$("snd").setAttribute("aria-pressed",SOUND)};
+$("spd").onclick=()=>{SPD=SPD===1?.45:SPD===.45?1.8:1;$("spd").textContent="Vitesse : "+(SPD===1?"normale":SPD<1?"rapide":"lente");$("spd").setAttribute("aria-pressed",SPD!==1)};
+let start=0;
+try{const sv=JSON.parse(localStorage.getItem("vars-boites")||"null");if(sv){if(Array.isArray(sv.stars)&&sv.stars.length===DEF.length)stars=sv.stars;if(Array.isArray(sv.dstars)&&sv.dstars.length===DND.length)dstars=sv.dstars;if(sv.ci>=0&&sv.ci<CH.length)start=sv.ci}}catch(e){}
+loadCh(start);
+}
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("/sw.js")</script>
+</body>
+</html>

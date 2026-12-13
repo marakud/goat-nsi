@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#5a2ee0"/>
+  <!-- cornes -->
+  <path d="M206 176 C180 120 150 96 104 92" fill="none" stroke="#3a1c9e" stroke-width="34" stroke-linecap="round"/>
+  <path d="M306 176 C332 120 362 96 408 92" fill="none" stroke="#3a1c9e" stroke-width="34" stroke-linecap="round"/>
+  <path d="M206 176 C180 120 150 96 104 92" fill="none" stroke="#c9b8ff" stroke-width="16" stroke-linecap="round"/>
+  <path d="M306 176 C332 120 362 96 408 92" fill="none" stroke="#c9b8ff" stroke-width="16" stroke-linecap="round"/>
+  <!-- oreilles -->
+  <ellipse cx="146" cy="232" rx="54" ry="24" fill="#e9dcc2" transform="rotate(20 146 232)"/>
+  <ellipse cx="366" cy="232" rx="54" ry="24" fill="#e9dcc2" transform="rotate(-20 366 232)"/>
+  <!-- tête -->
+  <ellipse cx="256" cy="250" rx="86" ry="100" fill="#f7f0e1"/>
+  <ellipse cx="256" cy="330" rx="56" ry="48" fill="#eadcc0"/>
+  <!-- yeux -->
+  <circle cx="222" cy="236" r="15" fill="#22124f"/>
+  <circle cx="290" cy="236" r="15" fill="#22124f"/>
+  <circle cx="227" cy="231" r="5" fill="#fff"/>
+  <circle cx="295" cy="231" r="5" fill="#fff"/>
+  <!-- naseaux -->
+  <ellipse cx="240" cy="330" rx="7" ry="5" fill="#8a6b4a"/>
+  <ellipse cx="272" cy="330" rx="7" ry="5" fill="#8a6b4a"/>
+  <!-- barbiche -->
+  <path d="M234 372 L278 372 L256 446 Z" fill="#f7f0e1"/>
+  <!-- couronne -->
+  <path d="M210 142 L214 92 L236 118 L256 82 L276 118 L298 92 L302 142 Z" fill="#c8f53a" stroke="#22124f" stroke-width="6" stroke-linejoin="round"/>
+</svg>
