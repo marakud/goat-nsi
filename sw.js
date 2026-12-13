@@ -1,10 +1,10 @@
 // GOAT NSI : fonctionne hors connexion.
 // Quand tu modifies une page, augmente le numéro de version pour que les téléphones la rechargent.
-const VERSION = "goat-nsi-v1";
+const VERSION = "goat-nsi-v2";
 const PAGES = [
   "/",
   "/variables/",
-  "/boucle-for/",
+  "/boucle-for/","/conditions/","/listes/","/tuples/","/dictionnaires/","/fonctions/","/conversion/","/engine/boites.css","/engine/boites.js",
   "/manifest.webmanifest",
   "/icons/goat.svg",
   "/icons/icon-192.png",

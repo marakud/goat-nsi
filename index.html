@@ -84,37 +84,80 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
     </div>
     <h3>Les variables, ce sont des boîtes</h3>
     <p>Ranger, remplacer, photocopier, calculer, échanger. Avec défis, glisser-déposer et atelier libre.</p>
-    <div class="meta"><span class="pill">Débutant</span><span class="pill">7 chapitres</span><span class="pill star" id="st-vars" hidden></span></div>
+    <div class="meta"><span class="pill">Débutant</span><span class="pill">7 chapitres</span><span class="pill star" data-key="vars-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
 
    <a class="card" href="/boucle-for/">
-    <div class="thumb" style="background:#191b24" aria-hidden="true">
-     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700">
-      <text x="16" y="34" font-size="17" fill="#ff6a3d">for</text><text x="54" y="34" font-size="17" fill="#f1ecdf">i in range(4):</text>
-      <g fill="#ffc94a"><circle cx="40" cy="80" r="14"/><circle cx="90" cy="80" r="14"/><circle cx="140" cy="80" r="14" opacity=".45"/><circle cx="190" cy="80" r="14" opacity=".2"/></g>
-      <g font-size="14" fill="#191b24" text-anchor="middle"><text x="40" y="85">0</text><text x="90" y="85">1</text><text x="140" y="85">2</text><text x="190" y="85">3</text></g>
-      <path d="M60 104 h40" stroke="#5fd38d" stroke-width="4" stroke-linecap="round"/></g></svg>
+    <div class="thumb" style="background:#0d7a6b" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><text x="120" y="30" text-anchor="middle" font-size="17" fill="#fff">for p in [5, 8, 2]:</text><rect x="22" y="58" width="196" height="40" rx="20" fill="#fff" opacity=".9"/><g fill="#ffd23f" stroke="#c8f53a" stroke-width="0"><circle cx="60" cy="78" r="15" stroke-width="4"/><circle cx="120" cy="78" r="15"/><circle cx="180" cy="78" r="15"/></g><g font-size="14" fill="#22124f" text-anchor="middle"><text x="60" y="83">5</text><text x="120" y="83">8</text><text x="180" y="83">2</text></g></g></svg>
     </div>
-    <h3>La boucle for, pas à pas</h3>
-    <p>Avance ligne par ligne, devine la valeur de la variable avant chaque tour, et trouve le bug.</p>
-    <div class="meta"><span class="pill">Débutant</span><span class="pill">3 programmes</span></div>
+    <h3>La boucle for, le tapis roulant</h3>
+    <p>Les valeurs arrivent une par une sur le tapis : range, accumulateur, bloc décalé, bugs classiques.</p>
+    <div class="meta"><span class="pill">Débutant</span><span class="pill">7 chapitres</span><span class="pill star" data-key="for-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
 
-   <div class="card soon">
-    <div class="thumb" aria-hidden="true"><svg viewBox="0 0 240 120" width="200" height="100"><text x="120" y="70" text-anchor="middle" font-size="40" font-family="monospace" fill="#8f84bd">if ?</text></svg></div>
-    <h3>Les conditions</h3>
-    <p>if, elif, else : les embranchements du donjon.</p>
-    <div class="meta"><span class="pill">Bientôt</span></div>
-   </div>
+   <a class="card" href="/conditions/">
+    <div class="thumb" style="background:#d9661f" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><text x="120" y="30" text-anchor="middle" font-size="18" fill="#fff">if pv &lt; 30:</text><rect x="30" y="52" width="80" height="44" rx="12" fill="#c8f53a"/><text x="70" y="80" text-anchor="middle" font-size="16" fill="#22124f">True</text><rect x="130" y="52" width="80" height="44" rx="12" fill="#fff" opacity=".35"/><text x="170" y="80" text-anchor="middle" font-size="16" fill="#fff">False</text></g></svg>
+    </div>
+    <h3>Les conditions : if, elif, else</h3>
+    <p>Python teste, puis entre dans le bloc ou le saute. Avec and, or, not et le piège du =.</p>
+    <div class="meta"><span class="pill">Débutant</span><span class="pill">7 chapitres</span><span class="pill star" data-key="if-boites" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
 
-   <div class="card soon">
-    <div class="thumb" aria-hidden="true"><svg viewBox="0 0 240 120" width="200" height="100"><text x="120" y="70" text-anchor="middle" font-size="36" font-family="monospace" fill="#8f84bd">[ 3, 7 ]</text></svg></div>
-    <h3>Les listes</h3>
-    <p>Une étagère de cases numérotées à partir de 0.</p>
-    <div class="meta"><span class="pill">Bientôt</span></div>
-   </div>
+   <a class="card" href="/listes/">
+    <div class="thumb" style="background:#2364d2" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><g fill="#d9a066" stroke="#8a5a2b" stroke-width="3"><rect x="30" y="34" width="42" height="46" rx="8"/><rect x="76" y="34" width="42" height="46" rx="8"/><rect x="122" y="34" width="42" height="46" rx="8"/><rect x="168" y="34" width="42" height="46" rx="8"/></g><g fill="#ffd23f"><circle cx="51" cy="56" r="13"/><circle cx="97" cy="56" r="13"/><circle cx="143" cy="56" r="13"/><circle cx="189" cy="56" r="13"/></g><g font-size="13" fill="#22124f" text-anchor="middle"><text x="51" y="61">5</text><text x="97" y="61">8</text><text x="143" y="61">2</text><text x="189" y="61">9</text></g><g font-size="13" fill="#fff" text-anchor="middle"><text x="51" y="100">0</text><text x="97" y="100">1</text><text x="143" y="100">2</text><text x="189" y="100">3</text></g></g></svg>
+    </div>
+    <h3>Les listes : la boîte à cases</h3>
+    <p>Indices à partir de 0, append, pop, parcours… et le piège des deux étiquettes.</p>
+    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">6 chapitres</span><span class="pill star" data-key="listes-boites" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+
+   <a class="card" href="/tuples/">
+    <div class="thumb" style="background:#4a5a78" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><rect x="50" y="30" width="140" height="56" rx="14" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><circle cx="95" cy="58" r="15" fill="#ffd23f"/><circle cx="145" cy="58" r="15" fill="#ffd23f"/><g font-size="14" fill="#22124f" text-anchor="middle"><text x="95" y="63">3</text><text x="145" y="63">7</text></g><text x="196" y="40" font-size="26">🔒</text><text x="120" y="110" text-anchor="middle" font-size="16" fill="#fff">x, y = pos</text></g></svg>
+    </div>
+    <h3>Les tuples : la boîte scellée</h3>
+    <p>Comme une liste, mais impossible à modifier. Déballage et échange a, b = b, a.</p>
+    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">5 chapitres</span><span class="pill star" data-key="tuples-boites" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+
+   <a class="card" href="/dictionnaires/">
+    <div class="thumb" style="background:#b0287a" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><g fill="#d9a066" stroke="#8a5a2b" stroke-width="3"><rect x="40" y="26" width="160" height="34" rx="8"/><rect x="40" y="66" width="160" height="34" rx="8"/></g><g font-size="14"><text x="54" y="48" fill="#fff">"or"</text><text x="54" y="88" fill="#fff">"clé"</text></g><circle cx="170" cy="43" r="13" fill="#ffd23f"/><circle cx="170" cy="83" r="13" fill="#ffd23f"/><g font-size="13" fill="#22124f" text-anchor="middle"><text x="170" y="48">50</text><text x="170" y="88">1</text></g></g></svg>
+    </div>
+    <h3>Les dictionnaires : les tiroirs</h3>
+    <p>Des valeurs rangées sous des clés : ajouter, tester avec in, parcourir avec items(), compter.</p>
+    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">5 chapitres</span><span class="pill star" data-key="dico-boites" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+
+   <a class="card" href="/fonctions/">
+    <div class="thumb" style="background:#2a8a3e" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><rect x="24" y="24" width="110" height="72" rx="12" fill="#fff"/><text x="79" y="48" text-anchor="middle" font-size="12" fill="#2a8a3e">recette</text><text x="79" y="72" text-anchor="middle" font-size="14" fill="#22124f">soigner(pv)</text><path d="M142 60 h30" stroke="#c8f53a" stroke-width="5" stroke-linecap="round"/><circle cx="196" cy="60" r="22" fill="#ffd23f"/><text x="196" y="66" text-anchor="middle" font-size="16" fill="#22124f">80</text></g></svg>
+    </div>
+    <h3>Les fonctions : recette et atelier</h3>
+    <p>def, paramètres, return, variables locales : chaque appel ouvre un atelier tout neuf.</p>
+    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">6 chapitres</span><span class="pill star" data-key="fonctions-boites" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+
+   <a class="card" href="/conversion/">
+    <div class="thumb" style="background:#7a3fc8" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><g><circle cx="27" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="54" cy="50" r="11" fill="#fff" opacity="0.35"/><circle cx="81" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="108" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="135" cy="50" r="11" fill="#fff" opacity="0.35"/><circle cx="162" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="189" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="216" cy="50" r="11" fill="#fff" opacity="0.35"/></g><text x="120" y="98" text-anchor="middle" font-size="20" fill="#fff">182 = 0xB6</text></g></svg>
+    </div>
+    <h3>Binaire, hexa, décimal</h3>
+    <p>Allume les bits, suis les divisions par 2, coupe l'octet en deux pour l'hexa. 12 défis.</p>
+    <div class="meta"><span class="pill">Débutant</span><span class="pill">6 chapitres</span><span class="pill star" data-key="conv-boites" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+
   </div>
 
   <footer>GOAT NSI · Spécialité NSI · Progression gardée sur ton appareil, rien n'est envoyé.</footer>
@@ -122,10 +165,9 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 </main>
 
 <script>
-// étoiles gagnées dans la mission « variables » (enregistrées par la page elle-même)
-try{const d=JSON.parse(localStorage.getItem("vars-boites")||"null");
- if(d){const n=(d.stars||[]).filter(Boolean).length+(d.dstars||[]).filter(Boolean).length,t=(d.stars||[]).length+(d.dstars||[]).length;
-  if(n){const e=document.getElementById("st-vars");e.textContent=`★ ${n} / ${t}`;e.hidden=false}}}catch(e){}
+// étoiles gagnées dans chaque mission (enregistrées par les pages elles-mêmes)
+document.querySelectorAll("[data-key]").forEach(e=>{try{const d=JSON.parse(localStorage.getItem(e.dataset.key)||"null");
+ if(d){const a=(d.stars||[]).concat(d.dstars||[]),n=a.filter(Boolean).length;if(n){e.textContent=`★ ${n} / ${a.length}`;e.hidden=false}}}catch(x){}});
 
 // installation de l'appli
 let deferred=null;const ib=document.getElementById("install");

@@ -7,7 +7,13 @@ s'installe comme une appli et fonctionne hors connexion après la première visi
 | Mission | Dossier |
 |---|---|
 | Les variables, ce sont des boîtes | `variables/` |
-| La boucle for, pas à pas | `boucle-for/` |
+| La boucle for, le tapis roulant | `boucle-for/` |
+| Les conditions : if, elif, else | `conditions/` |
+| Les listes : la boîte à cases | `listes/` |
+| Les tuples : la boîte scellée | `tuples/` |
+| Les dictionnaires : les tiroirs | `dictionnaires/` |
+| Les fonctions : recette et atelier | `fonctions/` |
+| Binaire, hexa, décimal | `conversion/` |
 
 C'est un site statique : du HTML, du CSS et du JavaScript, sans compilation ni dépendance.
 
@@ -45,14 +51,23 @@ git push -u origin main
 
 Ensuite, chaque `git push` met le site à jour automatiquement.
 
-## Ajouter une mission
+## Ajouter ou modifier une mission
 
-1. Créer un dossier, par exemple `listes/`, avec son `index.html`.
-2. Copier dans son `<head>` les lignes `manifest`, `icon` et `theme-color` d'une autre mission,
-   et en haut de la page le lien `<a class="goatback" href="/">`.
-3. Ajouter une carte dans `index.html` (accueil).
-4. Ajouter `"/listes/"` dans la liste `PAGES` de `sw.js` et **augmenter `VERSION`**
-   (par exemple `goat-nsi-v2`), sinon les téléphones garderont l'ancienne version.
+Les missions « boîtes » (for, conditions, listes, tuples, dictionnaires, fonctions) partagent le même moteur :
+`engine/boites.js` (un petit Python animé) et `engine/boites.css`.
+Chaque mission n'est qu'un fichier de contenu, `mission.js` : chapitres, programmes, questions, défis,
+exercices de glisser-déposer et exemples de l'atelier.
+
+1. Créer un dossier, par exemple `boucle-while/`, et y écrire `mission.js` en copiant celui d'une autre mission.
+2. Fabriquer la page : `python engine/page.py boucle-while` (crée `boucle-while/index.html`).
+   Après chaque modification de `mission.js`, relancer cette commande.
+3. Ajouter une carte dans `index.html` (accueil), avec `data-key` = la clé `key` de la mission pour afficher les étoiles.
+4. Ajouter `"/boucle-while/"` dans la liste `PAGES` de `sw.js` et **augmenter `VERSION`**
+   (par exemple `goat-nsi-v3`), sinon les téléphones garderont l'ancienne version.
+
+Ce que le moteur comprend : nombres entiers, textes, booléens, None, `+ - * // %`, comparaisons, `and or not`, `in`,
+`if/elif/else`, `for`, `while`, `def/return`, listes, tuples, dictionnaires, `len range str int abs max min sum sorted list tuple bin hex`,
+`append pop copy keys values items get upper lower`. Les erreurs sont expliquées en français.
 
 ## Données des élèves
 
