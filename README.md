@@ -14,6 +14,7 @@ s'installe comme une appli et fonctionne hors connexion après la première visi
 | Les dictionnaires : les tiroirs | `dictionnaires/` |
 | Les fonctions : recette et atelier | `fonctions/` |
 | Binaire, hexa, décimal | `conversion/` |
+| Le parcours (mini-leçons, vies, XP, série de jours) | `parcours/` |
 
 C'est un site statique : du HTML, du CSS et du JavaScript, sans compilation ni dépendance.
 
@@ -63,13 +64,23 @@ exercices de glisser-déposer et exemples de l'atelier.
    Après chaque modification de `mission.js`, relancer cette commande.
 3. Ajouter une carte dans `index.html` (accueil), avec `data-key` = la clé `key` de la mission pour afficher les étoiles.
 4. Ajouter `"/boucle-while/"` dans la liste `PAGES` de `sw.js` et **augmenter `VERSION`**
-   (par exemple `goat-nsi-v3`), sinon les téléphones garderont l'ancienne version.
+   (par exemple `goat-nsi-v4`), sinon les téléphones garderont l'ancienne version.
 
 Ce que le moteur comprend : nombres entiers, textes, booléens, None, `+ - * // %`, comparaisons, `and or not`, `in`,
 `if/elif/else`, `for`, `while`, `def/return`, listes, tuples, dictionnaires, `len range str int abs max min sum sorted list tuple bin hex`,
 `append pop copy keys values items get upper lower`. Les erreurs sont expliquées en français.
 
+## Le parcours
+
+`parcours/` propose des leçons de 2 minutes : 7 exercices, 3 vies, des XP, un objectif de 20 XP par jour,
+une série de jours et une révision des exercices ratés. Tout le contenu est dans `parcours/lecons.js`
+(une étape = un thème, une leçon = une liste d'exercices). Six types d'exercices : `qcm`, `trous`, `ordre`,
+`bug`, `saisie`, `paires` ; le format est décrit en haut du fichier. Pour les `qcm`, la première option est la bonne.
+
+Pour ouvrir une étape marquée « bientôt », remplacer `soon: true, lessons: []` par ses leçons.
+Après une modification, augmenter `VERSION` dans `sw.js`.
+
 ## Données des élèves
 
-Aucune donnée n'est envoyée : la progression (étoiles, chapitre) reste dans le navigateur de l'élève (`localStorage`).
+Aucune donnée n'est envoyée : la progression (étoiles, chapitre, XP du parcours) reste dans le navigateur de l'élève (`localStorage`).
 Les polices viennent de Google Fonts.
