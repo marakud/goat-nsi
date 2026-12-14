@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="/engine/commun.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Binaire, hexadécimal, décimal · GOAT NSI</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -78,7 +79,7 @@
 "use strict";
 const $ = id => document.getElementById(id), KEY = "conv-boites";
 const W = [128, 64, 32, 16, 8, 4, 2, 1], HX = "0123456789ABCDEF";
-const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const RM = window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : matchMedia("(prefers-reduced-motion: reduce)").matches;
 let SOUND = true, ac = null, ci = 0, timer = null;
 function blip(f = 520, d = .09, type = "triangle") {
   if (!SOUND) return;

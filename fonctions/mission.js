@@ -1,5 +1,5 @@
 window.MISSION = {
- key: "fonctions-boites", title: "Les fonctions : la recette et l'atelier", bg: ["#2a8a3e", "#0b2a12"], theme: "#2a8a3e",
+ key: "fonctions-boites", title: "Les fonctions : la recette et l'atelier", bg: ["#237a35", "#0b2a12"], theme: "#237a35",
  subtitle: "Une fonction est une recette : on l'écrit une fois avec def, puis on l'appelle autant de fois qu'on veut.",
  chapters: [
   {t: "La recette", h: "def : écrire une recette",

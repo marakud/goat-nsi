@@ -14,7 +14,10 @@ s'installe comme une appli et fonctionne hors connexion après la première visi
 | Les dictionnaires : les tiroirs | `dictionnaires/` |
 | Les fonctions : recette et atelier | `fonctions/` |
 | Binaire, hexa, décimal | `conversion/` |
-| Le parcours (mini-leçons, vies, XP, série de jours) | `parcours/` |
+| Le parcours (8 étapes, 24 leçons, 168 exercices, vies, XP, série, défi du jour, badges) | `parcours/` |
+| Mon bilan (progression de l'élève, image ou texte à envoyer) | `bilan/` |
+| Espace prof (liens directs vers chaque leçon, QR codes) | `prof/` |
+| Rejouer le code (animation ouverte par « Voir l'animation ») | `anim/` |
 
 C'est un site statique : du HTML, du CSS et du JavaScript, sans compilation ni dépendance.
 
@@ -97,3 +100,31 @@ Après une modification, augmenter `VERSION` dans `sw.js`.
 
 Aucune donnée n'est envoyée : la progression (étoiles, chapitre, XP du parcours) reste dans le navigateur de l'élève (`localStorage`).
 Les polices viennent de Google Fonts.
+
+## Le parcours
+
+Le contenu est dans `parcours/lecons.js` (le mode d'emploi est en tête du fichier).
+Après une correction, vérifier les réponses : chaque exercice marqué `run: 1` doit afficher exactement la première option.
+
+- **Voir l'animation** : après chaque réponse, le code de l'exercice s'ouvre dans `/anim/#code=…` et se joue pas à pas.
+  Cette page autorise `print` (option `print: true` de `anim/mission.js`) et montre ce qui s'affiche dans un « Écran ».
+  Les autres missions refusent toujours `print`, comme avant.
+- **Liens de séance** : `/parcours/?lecon=listes-2` ouvre directement la leçon 2 de l'étape « listes »
+  (identifiants : `var`, `for`, `if`, `listes`, `tuples`, `dico`, `fonc`, `conv`). `/parcours/?defi` ouvre le défi du jour.
+  La page `/prof/` liste tous ces liens, avec un bouton pour copier et un QR code à projeter.
+- **Défi du jour** : 3 exercices tirés (selon la date) parmi les leçons déjà terminées, +10 XP, une fois par jour.
+- **Badges** : définis dans `engine/badges.js`. Si une étape gagne ou perd des leçons, mettre à jour le nombre de leçons
+  dans la liste `UNITS` de ce fichier.
+
+## Fichier commun à toutes les pages
+
+`engine/commun.js` est chargé dans le `<head>` de chaque page (et ajouté tout seul par `engine/page.py`). Il gère :
+
+- les **réglages** (bouton ⚙️) : taille du texte, clair/sombre, animations réduites, intro au démarrage ;
+- le **service worker** et le bandeau **« Nouvelle version de GOAT NSI »**, qui s'affiche quand un téléphone
+  reçoit une mise à jour pendant que l'appli est ouverte. Il faut toujours augmenter `VERSION` dans `sw.js`.
+
+Une nouvelle page doit charger `<script src="/engine/commun.js"></script>` juste après `<meta charset="utf-8">`,
+et être ajoutée à `PAGES` dans `sw.js`.
+
+`engine/qrcode.js` est la bibliothèque qrcode-generator de Kazuhiko Arase (licence MIT).

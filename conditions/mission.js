@@ -1,5 +1,5 @@
 window.MISSION = {
- key: "if-boites", title: "Les conditions : if, elif, else", bg: ["#d9661f", "#3a1c08"], theme: "#d9661f",
+ key: "if-boites", title: "Les conditions : if, elif, else", bg: ["#b4501a", "#3a1c08"], theme: "#b4501a",
  subtitle: "Python teste une condition : VRAI, il entre dans le bloc ; FAUX, il le saute.",
  chapters: [
   {t: "Vrai ou faux", h: "Une comparaison donne True ou False",

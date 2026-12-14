@@ -12,6 +12,7 @@ HEAD = """<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="/engine/commun.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · GOAT NSI</title>
 <link rel="manifest" href="/manifest.webmanifest">

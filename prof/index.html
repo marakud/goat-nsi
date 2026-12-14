@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espace prof · GOAT NSI</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5a2ee0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--deep:#22124f;--lime:#c8f53a;--violet:#5a2ee0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:800 15px Nunito,system-ui,sans-serif;border:0;cursor:pointer;color:inherit;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif}
+.home img{width:34px;height:34px;border-radius:10px}
+h1{font:800 clamp(28px,7vw,38px)/1.05 "Baloo 2",sans-serif;margin:22px 0 6px}
+.lead{margin:0 0 6px;font-weight:700;color:var(--mute)}
+.card{background:var(--panel);border-radius:22px;box-shadow:0 5px 0 var(--line);padding:14px 16px;margin:16px 0}
+.card h2{font:800 22px/1.15 "Baloo 2",sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.card h2 i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:2px solid var(--soft)}
+.ln:first-of-type{border-top:0}
+.ln b{display:block;font-weight:800;line-height:1.25}
+.ln code{display:block;font:500 13px "JetBrains Mono",monospace;color:var(--mute);overflow-wrap:anywhere}
+.ln button{min-height:42px;padding:6px 12px;border-radius:12px;background:var(--soft);white-space:nowrap}
+.ln button.q{background:var(--violet);color:#fff}
+ul.tips{margin:6px 0 0;padding-left:20px;font-weight:700}
+ul.tips li{margin:4px 0}
+dialog{border:0;border-radius:24px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:#22124f;text-align:center}
+dialog::backdrop{background:rgba(20,10,51,.75)}
+dialog h2{font:800 26px/1.1 "Baloo 2",sans-serif;margin:0 0 6px}
+#qr{width:min(440px,100%);aspect-ratio:1;margin:8px auto;display:block;image-rendering:pixelated}
+#qurl{font:700 15px "JetBrains Mono",monospace;overflow-wrap:anywhere;margin:4px 0 12px}
+dialog button{min-height:48px;padding:8px 20px;border-radius:14px;background:#c8f53a;color:#22124f;font-size:17px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#22124f;color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;z-index:9}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+</style>
+</head>
+<body>
+<div class="top"><div class="col"><a class="home" href="/?nointro"><img src="/icons/goat.svg" alt="">GOAT NSI</a></div></div>
+<main class="col">
+ <h1>🧑‍🏫 Espace prof</h1>
+ <p class="lead">Des liens qui ouvrent directement une leçon précise : toute la classe arrive au même endroit. Affiche le QR code au tableau, ou colle le lien dans l'ENT.</p>
+ <section class="card"><h2>Comment l'utiliser</h2>
+  <ul class="tips">
+   <li>Le lien d'une leçon l'ouvre directement, même si l'élève n'a pas fini les leçons d'avant.</li>
+   <li>La progression reste sur le téléphone de chaque élève : aucun compte, aucune donnée envoyée.</li>
+   <li>Pour suivre la classe : demande aux élèves la page <b>📊 Mon bilan</b> (image ou texte à t'envoyer).</li>
+  </ul>
+ </section>
+ <div id="list"></div>
+ <footer>GOAT NSI · par Harry Kancel</footer>
+</main>
+<dialog id="dq" aria-labelledby="qt"><h2 id="qt"></h2><canvas id="qr" width="580" height="580" aria-label="QR code"></canvas><div id="qurl"></div><button type="button" id="qx">Fermer</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/parcours/lecons.js"></script>
+<script src="/engine/qrcode.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const BASE = location.origin;
+const item = (titre, path) => `<div class="ln"><div><b>${esc(titre)}</b><code>${esc(BASE + path)}</code></div><button type="button" data-copy="${esc(path)}">Copier</button><button type="button" class="q" data-qr="${esc(path)}" data-t="${esc(titre)}">QR</button></div>`;
+const general = [["Le site (accueil)", "/"], ["Le parcours", "/parcours/"], ["⭐ Le défi du jour", "/parcours/?defi"], ["📊 La page Mon bilan", "/bilan/"]];
+$("list").innerHTML = `<section class="card"><h2>Liens généraux</h2>${general.map(([t, p]) => item(t, p)).join("")}</section>`
+  + window.PARCOURS.units.map((u, ui) => `<section class="card" style="--c:${u.color}"><h2><i></i>Étape ${ui + 1} · ${esc(u.title)}</h2>`
+    + u.lessons.map((l, li) => item(`Leçon ${li + 1} : ${l.title}`, `/parcours/?lecon=${u.id}-${li + 1}`)).join("")
+    + item(`Mission animée : ${u.title}`, u.mission) + `</section>`).join("");
+
+function toast(t) { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => $("toast").hidden = true, 2200); }
+document.addEventListener("click", async e => {
+  const c = e.target.closest("[data-copy]"), q = e.target.closest("[data-qr]");
+  if (c) { try { await navigator.clipboard.writeText(BASE + c.dataset.copy); toast("Lien copié ✅"); } catch (x) { toast("Copie impossible : sélectionne le lien à la main."); } }
+  if (q) showQR(q.dataset.t, BASE + q.dataset.qr);
+});
+function showQR(title, url) {
+  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(), cv = $("qr"), g = cv.getContext("2d"), cell = Math.floor(cv.width / (n + 8)), off = Math.floor((cv.width - cell * n) / 2);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#22124f";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(off + k * cell, off + r * cell, cell, cell);
+  $("qt").textContent = title; $("qurl").textContent = url; $("dq").showModal();
+}
+$("qx").onclick = () => $("dq").close();
+</script>
+</body>
+</html>

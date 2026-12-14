@@ -1,10 +1,11 @@
 // GOAT NSI : fonctionne hors connexion.
 // Quand tu modifies une page, augmente le numéro de version pour que les téléphones la rechargent.
-const VERSION = "goat-nsi-v5";
+const VERSION = "goat-nsi-v6";
 const PAGES = [
   "/",
   "/variables/",
-  "/boucle-for/","/conditions/","/listes/","/tuples/","/dictionnaires/","/fonctions/","/conversion/","/parcours/","/parcours/lecons.js","/intro/","/engine/boites.css","/engine/boites.js","/engine/pourquoi.js",
+  "/boucle-for/","/conditions/","/listes/","/tuples/","/dictionnaires/","/fonctions/","/conversion/","/parcours/","/parcours/lecons.js","/intro/","/anim/","/bilan/","/prof/",
+  "/engine/boites.css","/engine/boites.js","/engine/pourquoi.js","/engine/commun.js","/engine/badges.js","/engine/qrcode.js",
   "/manifest.webmanifest",
   "/icons/goat.svg",
   "/icons/icon-192.png",
@@ -37,6 +38,8 @@ self.addEventListener("fetch", e => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then(r => r || caches.match("/")))
+      .catch(() => caches.match(req)
+        .then(r => r || caches.match(req, { ignoreSearch: true }))   // /parcours/?lecon=… hors connexion
+        .then(r => r || caches.match("/")))
   );
 });

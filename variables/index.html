@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script src="/engine/commun.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les variables en boîtes</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -181,7 +182,7 @@ button{touch-action:manipulation}
 {
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const RM=window.GOAT_REGLAGES?GOAT_REGLAGES.calme():matchMedia("(prefers-reduced-motion: reduce)").matches;
 let SPD=1,SOUND=true,ac=null,busy=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms*SPD));
 

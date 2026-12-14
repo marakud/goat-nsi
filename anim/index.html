@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejouer le code · GOAT NSI</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5a2ee0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/engine/boites.css">
+</head>
+<body>
+<script>
+window.MISSION = {
+ key: "anim-boites", print: true, title: "Rejouer le code", bg: ["#5a2ee0", "#140a33"], theme: "#5a2ee0",
+ subtitle: "Le code de l'exercice, exécuté ligne par ligne : regarde ce que fait Python.",
+ chapters: [
+  {t: "Animation", sandbox: true, h: "Regarde Python travailler",
+   p: ["Clique sur <b>Exécuter la ligne ▶</b> pour avancer d'une ligne, ou sur <b>Tout exécuter ⏩</b>.",
+       "Tu peux aussi <b>modifier</b> le code pour tester une autre idée."],
+   memo: "Chaque boîte est une variable. Observe quand sa valeur change.",
+   examples: []}
+ ]
+};
+</script>
+<script src="/engine/boites.js"></script>
+<script src="/engine/pourquoi.js" data-notion=""></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon bilan · GOAT NSI</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5a2ee0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--deep:#22124f;--lime:#c8f53a;--sun:#ffd23f;--ok:#1f9d55;--bad:#e5484d;--violet:#5a2ee0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:800 16px Nunito,system-ui,sans-serif;color:inherit}
+button{border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif;margin-right:auto}
+.home img{width:34px;height:34px;border-radius:10px}
+.top a.b{color:#fff;text-decoration:none;font-weight:800;font-size:15px;background:rgba(255,255,255,.16);border-radius:999px;padding:7px 12px}
+h1{font:800 clamp(28px,7vw,38px)/1.05 "Baloo 2",sans-serif;margin:22px 0 4px}
+.lead{margin:0 0 14px;color:var(--mute);font-weight:700}
+label.name{display:flex;flex-direction:column;gap:4px;font-weight:800;margin:0 0 16px}
+label.name input{font:700 18px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--panel);color:var(--ink)}
+.card{background:var(--panel);border-radius:22px;box-shadow:0 5px 0 var(--line);padding:16px;margin:0 0 16px}
+.card h2{font:800 22px/1.15 "Baloo 2",sans-serif;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.st{border-radius:16px;border:3px solid var(--c);overflow:hidden;text-align:center}
+.st small{display:block;background:var(--c);color:#fff;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:4px}
+.st b{display:block;font:800 26px "Baloo 2",sans-serif;padding:6px 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:0 0 10px}
+.row span{font-weight:800}
+.row em{font-style:normal;font-weight:800;color:var(--mute);font-size:15px}
+.bar{grid-column:1/-1;height:14px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--violet));border-radius:999px}
+.err{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.err li{background:var(--soft);border-radius:14px;padding:8px 12px;font-weight:700}
+.err li b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.ok-msg{margin:0;font-weight:700;color:light-dark(#17793f,#7be0a3)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.bdg{border:3px solid var(--line);border-radius:16px;padding:8px;text-align:center}
+.bdg i{font-style:normal;font-size:32px;display:block;line-height:1.2}
+.bdg b{display:block;font-weight:800;line-height:1.2;font-size:15px}
+.bdg.off i{filter:grayscale(1);opacity:.35}
+.bdg.off b{color:var(--mute)}
+.acts{display:grid;gap:10px;margin:6px 0 10px}
+.big{width:100%;min-height:54px;border-radius:16px;font:800 18px Nunito,sans-serif;background:var(--lime);color:var(--deep);box-shadow:0 5px 0 #6f8f12}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #6f8f12}
+.big.alt{background:var(--panel);color:var(--ink);box-shadow:0 5px 0 var(--line);border:3px solid var(--line)}
+.note{color:var(--mute);font-weight:700;font-size:14px;text-align:center;margin:8px 0 0}
+#preview{display:block;width:100%;max-width:420px;margin:10px auto 0;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+</style>
+</head>
+<body>
+<div class="top"><div class="col">
+ <a class="home" href="/" aria-label="Accueil GOAT NSI"><img src="/icons/goat.svg" alt=""><span>GOAT NSI</span></a>
+ <a class="b" href="/parcours/">Parcours →</a>
+</div></div>
+<main class="col">
+ <h1>📊 Mon bilan</h1>
+ <p class="lead">Tout ce que tu as fait dans GOAT NSI. Montre-le à ton professeur, ou enregistre-le en image.</p>
+ <label class="name">Ton prénom (il apparaît seulement sur l'image) <input id="nom" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom"></label>
+
+ <section class="card"><h2>En bref</h2><div class="tiles" id="tiles"></div></section>
+ <section class="card"><h2>Le parcours, étape par étape</h2><div id="units"></div></section>
+ <section class="card"><h2>À retravailler</h2><div id="errs"></div></section>
+ <section class="card"><h2>Les missions animées</h2><div id="miss"></div></section>
+ <section class="card"><h2>Mes badges <span id="bn" style="color:var(--mute)"></span></h2><div class="bgrid" id="badges"></div></section>
+
+ <div class="acts">
+  <button type="button" class="big" id="img">📸 Enregistrer mon bilan en image</button>
+  <button type="button" class="big alt" id="copy">📋 Copier le résumé (texte)</button>
+ </div>
+ <img id="preview" alt="Aperçu de l'image du bilan" hidden>
+ <p class="note" id="msg" role="status"></p>
+ <footer>Rien n'est envoyé sur Internet : ton bilan est calculé sur ton appareil. · GOAT NSI · par Harry Kancel</footer>
+</main>
+
+<script src="/parcours/lecons.js"></script>
+<script src="/engine/badges.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const UNITS = window.PARCOURS.units;
+const P = GOAT_BADGES.parcours(), M = GOAT_BADGES.missions(), B = GOAT_BADGES.list(P, M);
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const y = new Date(); y.setDate(y.getDate() - 1);
+const streak = (P.last === dayStr() || P.last === dayStr(y)) ? P.streak : 0;
+const nLessons = UNITS.reduce((s, u) => s + u.lessons.length, 0), nDone = Object.keys(P.done || {}).filter(k => UNITS.some(u => k.startsWith(u.id + "-"))).length;
+const stars = M.reduce((s, m) => s + m.got, 0), starsTot = M.reduce((s, m) => s + m.total, 0);
+
+// exercices ratés, retrouvés dans les leçons
+const EXQ = {};
+UNITS.forEach(u => u.lessons.forEach((l, li) => l.ex.forEach((e, i) => { EXQ[`${u.id}-${li}-${i}`] = { u, l, e }; })));
+const errs = (P.err || []).filter(id => EXQ[id]);
+
+const TILES = [["Leçons", `${nDone} / ${nLessons}`, "#5a2ee0"], ["XP", `⚡ ${P.xp || 0}`, "#8a6d00"], ["Série", `🔥 ${streak}`, "#c62f35"],
+  ["Record", `${Math.max(P.best || 0, P.streak || 0)} j`, "#b04a12"], ["Défis", `⭐ ${P.defis || 0}`, "#7a3fc8"], ["Étoiles", `★ ${stars}`, "#17793f"]];
+$("tiles").innerHTML = TILES.map(([t, v, c]) => `<div class="st" style="--c:${c}"><small>${t}</small><b>${v}</b></div>`).join("");
+
+$("units").innerHTML = UNITS.map(u => {
+  const n = u.lessons.length, d = u.lessons.filter((_, li) => P.done && P.done[`${u.id}-${li}`]).length;
+  return `<div class="row" style="--c:${u.color}"><span>${esc(u.title)}</span><em>${d} / ${n}</em><div class="bar"><i style="width:${n ? d / n * 100 : 0}%"></i></div></div>`;
+}).join("");
+
+if (!errs.length) $("errs").innerHTML = `<p class="ok-msg">${nDone ? "Aucune erreur en attente : bravo !" : "Pas encore d'exercice fait. Lance-toi dans le parcours !"}</p>`;
+else {
+  const byUnit = {};
+  errs.forEach(id => { const x = EXQ[id]; (byUnit[x.u.id] = byUnit[x.u.id] || { u: x.u, list: [] }).list.push(x); });
+  $("errs").innerHTML = `<p style="margin:0 0 10px;font-weight:700">${errs.length} exercice${errs.length > 1 ? "s" : ""} raté${errs.length > 1 ? "s" : ""} à revoir (bouton 🔁 Révision du parcours) :</p><ul class="err">`
+    + Object.values(byUnit).map(g => `<li><b>${esc(g.u.title)} · ${g.list.length}</b>${g.list.slice(0, 3).map(x => esc(x.e.q)).join("<br>")}${g.list.length > 3 ? "<br>…" : ""}</li>`).join("") + "</ul>";
+}
+
+$("miss").innerHTML = M.map(m => `<div class="row"><span>${esc(m.title)}</span><em>${m.total ? `★ ${m.got} / ${m.total}` : "pas commencée"}</em><div class="bar"><i style="width:${m.total ? m.got / m.total * 100 : 0}%;background:var(--sun)"></i></div></div>`).join("");
+
+$("bn").textContent = `${B.filter(b => b.ok).length} / ${B.length}`;
+$("badges").innerHTML = B.map(b => `<div class="bdg ${b.ok ? "" : "off"}" title="${esc(b.d)}"><i>${b.e}</i><b>${esc(b.t)}</b></div>`).join("");
+
+// prénom (gardé sur l'appareil)
+try { $("nom").value = localStorage.getItem("bilan-nom") || ""; } catch (e) {}
+$("nom").oninput = () => { try { localStorage.setItem("bilan-nom", $("nom").value.trim()); } catch (e) {} };
+const dateFr = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+// ---------- résumé texte ----------
+function texte() {
+  const nom = $("nom").value.trim();
+  return [`GOAT NSI · Bilan${nom ? " de " + nom : ""} · ${dateFr}`,
+    `Leçons : ${nDone}/${nLessons} · XP : ${P.xp || 0} · Série : ${streak} j (record ${Math.max(P.best || 0, P.streak || 0)} j) · Défis : ${P.defis || 0} · Étoiles : ${stars}/${starsTot}`,
+    ...UNITS.map(u => `- ${u.title} : ${u.lessons.filter((_, li) => P.done && P.done[`${u.id}-${li}`]).length}/${u.lessons.length}`),
+    `À retravailler : ${errs.length ? errs.length + " exercice(s)" : "rien"}`,
+    `Badges : ${B.filter(b => b.ok).map(b => b.e + " " + b.t).join(", ") || "aucun pour l'instant"}`].join("\n");
+}
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(texte()); $("msg").textContent = "Résumé copié ✅ Tu peux le coller dans un message à ton professeur."; }
+  catch (e) { $("msg").textContent = "Copie impossible ici. Fais une capture d'écran à la place."; }
+};
+
+// ---------- image du bilan (dessinée sur l'appareil) ----------
+async function dessiner() {
+  try { await document.fonts.load('800 60px "Baloo 2"'); await document.fonts.load('800 30px Nunito'); } catch (e) {}
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#5a2ee0"); grad.addColorStop(1, "#140a33");
+  g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  const rr = (x, yy, w, h, r, fill) => { g.beginPath(); g.roundRect(x, yy, w, h, r); g.fillStyle = fill; g.fill(); };
+  const img = new Image(); img.src = "/icons/icon-192.png";
+  await new Promise(r => { img.onload = img.onerror = r; });
+  if (img.width) { g.save(); g.beginPath(); g.roundRect(70, 64, 120, 120, 30); g.clip(); g.drawImage(img, 70, 64, 120, 120); g.restore(); }
+  g.fillStyle = "#fff"; g.font = '800 64px "Baloo 2", sans-serif'; g.fillText("GOAT NSI", 214, 130);
+  g.fillStyle = "#c8f53a"; g.font = '800 30px Nunito, sans-serif'; g.fillText("Mon bilan · " + dateFr, 216, 174);
+  const nom = $("nom").value.trim();
+  g.fillStyle = "#fff"; g.font = '800 56px "Baloo 2", sans-serif'; g.fillText(nom || "Élève de NSI", 70, 270);
+  // tuiles
+  TILES.forEach(([t, v, col], i) => {
+    const x = 70 + (i % 3) * 320, yy = 310 + Math.floor(i / 3) * 170;
+    rr(x, yy, 300, 150, 26, "#fff");
+    g.save(); g.beginPath(); g.roundRect(x, yy, 300, 150, 26); g.clip(); g.fillStyle = col; g.fillRect(x, yy, 300, 46); g.restore();
+    g.fillStyle = "#fff"; g.font = '800 26px Nunito, sans-serif'; g.textAlign = "center"; g.fillText(t.toUpperCase(), x + 150, yy + 33);
+    g.fillStyle = "#22124f"; g.font = '800 52px "Baloo 2", sans-serif'; g.fillText(v, x + 150, yy + 118); g.textAlign = "left";
+  });
+  // étapes
+  let yy = 680; g.fillStyle = "#fff"; g.font = '800 36px "Baloo 2", sans-serif'; g.fillText("Le parcours", 70, yy); yy += 26;
+  UNITS.forEach((u, i) => {
+    const x = 70 + (i % 2) * 480, y2 = yy + Math.floor(i / 2) * 78, n = u.lessons.length, d = u.lessons.filter((_, li) => P.done && P.done[`${u.id}-${li}`]).length;
+    g.fillStyle = "#e9e2ff"; g.font = '800 28px Nunito, sans-serif'; g.fillText(`${u.title}  ${d}/${n}`, x, y2 + 30);
+    rr(x, y2 + 44, 440, 18, 9, "rgba(255,255,255,.18)"); if (d) rr(x, y2 + 44, 440 * d / n, 18, 9, "#c8f53a");
+  });
+  yy += 4 * 78 + 30;
+  g.fillStyle = "#fff"; g.font = '800 36px "Baloo 2", sans-serif'; g.fillText(`Badges (${B.filter(b => b.ok).length}/${B.length})`, 70, yy);
+  const got = B.filter(b => b.ok); g.font = '56px sans-serif';
+  got.slice(0, 15).forEach((b, i) => g.fillText(b.e, 70 + i * 64, yy + 76));
+  if (!got.length) { g.fillStyle = "#c4b8ef"; g.font = '700 30px Nunito, sans-serif'; g.fillText("Le premier arrive vite : termine une leçon !", 70, yy + 66); }
+  g.fillStyle = "#c4b8ef"; g.font = '700 28px Nunito, sans-serif';
+  g.fillText(errs.length ? `À retravailler : ${errs.length} exercice${errs.length > 1 ? "s" : ""}` : "Aucune erreur en attente", 70, H - 70);
+  g.textAlign = "right"; g.fillText("goat-nsi.vercel.app · par Harry Kancel", W - 70, H - 70);
+  return c;
+}
+$("img").onclick = async () => {
+  $("msg").textContent = "Fabrication de l'image…";
+  const c = await dessiner();
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const url = URL.createObjectURL(blob); $("preview").src = url; $("preview").hidden = false;
+  const file = new File([blob], "bilan-goat-nsi.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Mon bilan GOAT NSI" }); $("msg").textContent = "Image prête ✅"; return; } catch (e) { if (e.name === "AbortError") { $("msg").textContent = "L'image est juste au-dessus : tu peux aussi faire un appui long dessus pour l'enregistrer."; return; } }
+  }
+  const a = document.createElement("a"); a.href = url; a.download = "bilan-goat-nsi.png"; document.body.append(a); a.click(); a.remove();
+  $("msg").textContent = "Image enregistrée ✅ (sur téléphone : appui long sur l'image pour l'enregistrer).";
+};
+</script>
+</body>
+</html>

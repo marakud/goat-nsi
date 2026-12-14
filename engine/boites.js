@@ -6,7 +6,7 @@
 "use strict";
 const M = window.MISSION;
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const RM = window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : matchMedia("(prefers-reduced-motion: reduce)").matches;
 let SPD = 1, SOUND = true, ac = null, busy = false, asking = false;
 const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms * SPD));
 const $ = id => document.getElementById(id);
@@ -29,7 +29,7 @@ document.body.innerHTML = `
   <section class="stagecol"><div class="stage" id="stage" aria-label="Étagère de boîtes">
    <div class="belts" id="belts"></div>
    <div class="shelf" id="shelf"></div>
-   <div class="verdict" id="verdict" hidden></div>
+   <div class="verdict" id="verdict" hidden></div>${M.print ? '<div class="screen" id="screen" hidden><b>Écran (print)</b><pre id="out"></pre></div>' : ""}
    <div class="floor">
     <div class="src"><b id="src">123</b>Valeurs neuves</div>
     <div class="mach"><div class="mrow" id="mrow"><div class="ms" id="mL"></div><div class="mop" id="mOp">?</div><div class="ms" id="mR"></div><div class="mop">→</div><div class="ms" id="mRes"></div></div>Machine</div>
@@ -278,6 +278,7 @@ function parseStmt(s) {
   if (/^else\b/.test(s)) { if (!/^else\s*:$/.test(s)) throw PyErr(/^else\s*$/.test(s) ? "Il manque les deux-points : else:" : "else s'écrit seul, sans condition :  else:"); return { k: "else" }; }
   if (s === "pass") return { k: "pass" };
   if (/^return\b/.test(s)) { const r = s.slice(6).trim(); return { k: "return", e: r ? parser(lex(r)).top() : null }; }
+  if (M.print && /^print\s*\(/.test(s)) { const e = parser(lex(s)).top(); if (e.k === "call" && e.f === "print") return { k: "print", args: e.args }; }
   if (/^print\b/.test(s)) throw PyErr("Dans GOAT NSI, pas besoin de print : regarde directement les boîtes sur l'étagère !");
   if (/^input\b/.test(s)) throw PyErr("Ici, pas d'input : on range directement une valeur dans une boîte, par exemple  x = 5");
   if (s.endsWith(":")) throw PyErr("Cette ligne finit par deux-points, mais ce n'est ni un for, ni un if, ni un while, ni un def…");
@@ -412,6 +413,7 @@ function lookup(n) {
 function clearStage() {
   frames = [{ id: 0, vars: new Map(), el: shelf, box: null }]; boxOf = new Map();
   shelf.innerHTML = '<p class="empty">L\'étagère est vide.<br>Aucune variable pour l\'instant.</p>';
+  if ($("out")) { $("out").textContent = ""; $("screen").hidden = true; }
   $("belts").innerHTML = ""; stage.querySelectorAll(".free").forEach(t => t.remove());
   ["mL", "mR", "mRes"].forEach(i => $(i).innerHTML = ""); $("mOp").textContent = "?"; $("mrow").classList.remove("on"); hideVerdict();
 }
@@ -711,6 +713,7 @@ async function execStmt(s) {
   else if (s.k === "expr") msg = await doExpr(s);
   else if (s.k === "def") msg = await doDef(s);
   else if (s.k === "return") return doReturn(s);
+  else if (s.k === "print") msg = await doPrint(s);
   else if (s.k === "pass") msg = "pass : cette ligne ne fait rien. Elle sert à remplir un bloc vide.";
   R.visited.add(s.line); report(msg);
 }
@@ -791,6 +794,17 @@ async function doExpr(s) {
   notes.push(A.val === null ? "" : `La valeur renvoyée (${fmt(A.val)}) n'est rangée dans aucune boîte : elle est perdue !`);
   await trash(A.tok);
   return notesTxt();
+}
+/* print (seulement quand la mission l'autorise : M.print) : affiche sur l'écran, comme Python */
+const outFmt = (v, top) => typeof v === "string" ? (top ? v : `'${v}'`) : v instanceof PyList || v instanceof PyRange ? "[" + v.items.map(x => outFmt(x)).join(", ") + "]"
+  : v instanceof PyTuple ? "(" + v.items.map(x => outFmt(x)).join(", ") + (v.items.length === 1 ? "," : "") + ")"
+  : v instanceof PyDict ? "{" + [...v.m.values()].map(e => outFmt(e.k) + ": " + outFmt(e.v)).join(", ") + "}" : fmt(v);
+async function doPrint(s) {
+  const parts = [];
+  for (const a of s.args) { const A = await aev(a); parts.push(outFmt(A.val, true)); if (A.tok) { undock(A.tok); await fly(A.tok, pos($("screen")), { dur: 450, shrink: true }); A.tok.remove(); } }
+  const line = parts.join(" "); $("screen").hidden = false; $("out").textContent += ($("out").textContent ? "\n" : "") + line;
+  $("out").scrollTop = $("out").scrollHeight; blip(880, .08);
+  return `print affiche sur l'écran : ${line || "(une ligne vide)"}`;
 }
 async function doDef(s) {
   if (F().vars.has(s.name)) await unbind(s.name);
@@ -1136,7 +1150,12 @@ $("spd").onclick = () => { SPD = SPD === 1 ? .45 : SPD === .45 ? 1.8 : 1; $("spd
 clearStage();
 let start = 0;
 try { const sv = JSON.parse(localStorage.getItem(M.key) || "null"); if (sv) { if (Array.isArray(sv.stars) && sv.stars.length === DEF.length) stars = sv.stars; if (Array.isArray(sv.dstars) && sv.dstars.length === DND.length) dstars = sv.dstars; if (sv.ci >= 0 && sv.ci < CH.length) start = sv.ci; } } catch (e) {}
+// #code=... : ouvre l'atelier avec ce code et le lance pas à pas (bouton « Voir l'animation » du parcours)
+let HC = "";
+try { if (location.hash.startsWith("#code=")) HC = decodeURIComponent(location.hash.slice(6)); } catch (e) {}
+if (HC) { const si = CH.findIndex(c => c.sandbox); if (si >= 0) { SB = HC; start = si; } else HC = ""; }
 loadCh(start);
+if (HC) { document.body.classList.add("replay"); if (window.top !== window) document.querySelector(".goatback").hidden = true; runSandbox(false); }
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
 window.GOAT = { runProgram, V, T, compile, get busy() { return busy; }, get last() { return LAST; } }; // pour les tests
 })();
