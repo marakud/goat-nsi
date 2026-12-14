@@ -37,6 +37,17 @@ dialog.goat-reg::backdrop{background:rgba(20,10,51,.6)}
 .goat-reg .seg button[aria-pressed=true]{border-color:#5a2ee0;background:#5a2ee0;color:#fff}
 .goat-reg p.n{margin:0;font-size:14px;font-weight:700;color:light-dark(#5e5287,#c4b8ef)}
 .goat-reg .ok{text-align:center;min-height:52px;border:0;border-radius:16px;background:#c8f53a;color:#22124f;font:800 17px Nunito,system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 0 #6f8f12}
+.chap-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:18px 0 0;color:#fff}
+.chap-h span{font:800 18px Nunito,system-ui,sans-serif}
+.chap-h b{color:#c8f53a}
+.chap-h small{font:700 14px Nunito,system-ui,sans-serif;opacity:.9}
+nav#nav{margin-top:8px!important}
+nav#nav>button{border:2px solid rgba(255,255,255,.55)!important}
+nav#nav>button[aria-current=true]{border-color:#c8f53a!important;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+nav#nav.more{-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.chap-next{margin:22px 0 8px;text-align:center}
+.chap-next button,.chap-next a{display:inline-flex;align-items:center;justify-content:center;width:min(100%,560px);min-height:56px;border:0;border-radius:18px;background:#c8f53a;color:#22124f;font:800 18px Nunito,system-ui,sans-serif;box-shadow:0 5px 0 #6f8f12;cursor:pointer;text-decoration:none;padding:8px 16px}
+.chap-next p{color:#fff;font:800 17px Nunito,system-ui,sans-serif;margin:0 0 10px}
 .goat-reg button:focus-visible,.goat-maj button:focus-visible{outline:3px solid #c8f53a;outline-offset:3px}
 `;
 (document.head || root).appendChild(css);
@@ -67,6 +78,45 @@ function open() {
   draw(); dlg.showModal();
 }
 window.GOAT_REGLAGES = { open, get: () => Object.assign({}, R), calme: () => !!R.calme || matchMedia("(prefers-reduced-motion: reduce)").matches };
+
+/* ---------- chapitres des missions : titre, numéros, ✓, bouton « Chapitre suivant » ----------
+   Toutes les missions ont une barre <nav id="nav"> de chapitres. On la rend plus lisible sans toucher aux pages. */
+const VUS = "chap-vus:" + location.pathname;
+function chapitres() {
+  const nav = document.getElementById("nav");
+  if (!nav || nav.dataset.goat) return;
+  nav.dataset.goat = "1";
+  const head = document.createElement("div"); head.className = "chap-h"; head.setAttribute("aria-live", "polite");
+  nav.before(head);
+  const main = document.querySelector("main");
+  const next = document.createElement("div"); next.className = "chap-next";
+  if (main) main.append(next);
+  let vus = []; try { vus = JSON.parse(localStorage.getItem(VUS) || "[]"); } catch (e) {}
+  let busy = false;
+  const deco = () => {
+    if (busy) return; busy = true;
+    const bs = [...nav.querySelectorAll(":scope > button")], n = bs.length, i = bs.findIndex(b => b.getAttribute("aria-current") === "true");
+    if (i >= 0 && !vus.includes(i)) { vus.push(i); try { localStorage.setItem(VUS, JSON.stringify(vus)); } catch (e) {} }
+    bs.forEach((b, k) => {
+      if (!b.dataset.t) b.dataset.t = b.textContent.trim();
+      const t = `${k + 1}. ${b.dataset.t}${vus.includes(k) && k !== i ? " ✓" : ""}`;
+      if (b.textContent !== t) b.textContent = t;
+      b.classList.toggle("vu", vus.includes(k));
+    });
+    head.innerHTML = `<span>📚 Chapitre <b>${i + 1}</b> sur ${n}</span><small>Touche un chapitre${nav.scrollWidth > nav.clientWidth + 4 ? ", ou glisse pour voir la suite ➜" : ""}</small>`;
+    nav.classList.toggle("more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 8);
+    if (i >= 0 && i < n - 1) next.innerHTML = `<button type="button">Chapitre suivant : ${bs[i + 1].dataset.t} ➜</button>`;
+    else next.innerHTML = `<p>🏁 C'est le dernier chapitre de cette mission !</p><a href="/parcours/">Continuer dans le parcours ➜</a>`;
+    const nb = next.querySelector("button");
+    if (nb) nb.onclick = () => { bs[i + 1].click(); (head.scrollIntoView ? head : nav).scrollIntoView({ block: "start", behavior: R.calme ? "auto" : "smooth" }); };
+    busy = false;
+  };
+  new MutationObserver(deco).observe(nav, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+  nav.addEventListener("scroll", () => nav.classList.toggle("more", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 8), { passive: true });
+  addEventListener("resize", deco);
+  deco();
+}
+if (document.readyState === "loading") addEventListener("DOMContentLoaded", chapitres); else chapitres();
 
 /* ---------- mise à jour de l'appli ---------- */
 function toast() {

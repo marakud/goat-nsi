@@ -199,3 +199,4 @@ textarea.code{width:100%;min-height:190px;font:700 16px/1.5 "JetBrains Mono",mon
 .replay #lesson,.replay nav,.replay .stars,.replay header.band p{display:none}
 .replay header.band h1{font-size:24px}
 .replay .stage{min-height:520px}
+.replay .chap-h,.replay .chap-next{display:none}
