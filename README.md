@@ -64,11 +64,16 @@ exercices de glisser-déposer et exemples de l'atelier.
    Après chaque modification de `mission.js`, relancer cette commande.
 3. Ajouter une carte dans `index.html` (accueil), avec `data-key` = la clé `key` de la mission pour afficher les étoiles.
 4. Ajouter `"/boucle-while/"` dans la liste `PAGES` de `sw.js` et **augmenter `VERSION`**
-   (par exemple `goat-nsi-v4`), sinon les téléphones garderont l'ancienne version.
+   (par exemple `goat-nsi-v5`), sinon les téléphones garderont l'ancienne version.
 
 Ce que le moteur comprend : nombres entiers, textes, booléens, None, `+ - * // %`, comparaisons, `and or not`, `in`,
 `if/elif/else`, `for`, `while`, `def/return`, listes, tuples, dictionnaires, `len range str int abs max min sum sorted list tuple bin hex`,
 `append pop copy keys values items get upper lower`. Les erreurs sont expliquées en français.
+
+## L'intro
+
+`intro/` est l'écran d'ouverture animé (signé Harry Kancel). L'accueil y redirige une fois par jour
+(clé `intro-day` dans `localStorage`) ; `/?nointro` l'évite. Le lien « Revoir l'intro » est en bas de l'accueil.
 
 ## Le parcours
 

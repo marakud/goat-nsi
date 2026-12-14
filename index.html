@@ -2,6 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>
+// intro animée : une fois par jour, à l'ouverture de l'appli (ajouter ?nointro pour la sauter)
+try{if(!/nointro/.test(location.search)&&localStorage.getItem("intro-day")!==(d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`)(new Date()))location.replace("/intro/")}catch(e){}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GOAT NSI</title>
 <meta name="description" content="GOAT NSI : des animations interactives pour comprendre Python en NSI.">
@@ -174,7 +178,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 
   </div>
 
-  <footer>GOAT NSI · Spécialité NSI · Progression gardée sur ton appareil, rien n'est envoyé.</footer>
+  <footer>GOAT NSI · par Harry Kancel · Spécialité NSI · Progression gardée sur ton appareil, rien n'est envoyé. · <a href="/intro/" style="color:inherit">Revoir l'intro</a></footer>
  </div>
 </main>
 
