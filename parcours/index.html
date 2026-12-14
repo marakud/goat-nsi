@@ -47,7 +47,17 @@ pre,.tile,.bl,.slot,.inp,.opt pre{font-variant-ligatures:none}
 .banner{background:var(--c);color:#fff;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
 .banner small{display:block;font-weight:800;opacity:.85;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .banner h2{font:800 23px/1.1 "Baloo 2",sans-serif;margin:0}
-.banner a{margin-left:auto;color:#fff;font-weight:800;font-size:14px;background:rgba(255,255,255,.18);border-radius:999px;padding:8px 12px;text-decoration:none;white-space:nowrap}
+.banner .links{margin-left:auto;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.banner a,.banner .whyb{color:#fff;font:800 14px Nunito,sans-serif;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 12px;text-decoration:none;white-space:nowrap;text-align:center}
+.unit.soon .banner .whyb{color:var(--ink);background:var(--panel)}
+dialog.why{border:0;padding:0;border-radius:24px;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--page);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog.why::backdrop{background:rgba(20,10,51,.6)}
+.whyin{padding:18px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.whytop{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.whytop h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:0;flex:1}
+.whytop .x{background:var(--soft)}
+.whyin .pq{margin:0 0 12px}
+#whyok{position:sticky;bottom:0}
 .unit.soon .banner{background:var(--soft);color:var(--mute);box-shadow:none;border:3px dashed var(--line)}
 .unit.soon .banner a{color:var(--ink);background:var(--panel)}
 .nodes{display:flex;flex-direction:column;align-items:center;gap:30px;padding:44px 0 4px}
@@ -190,6 +200,8 @@ pre.code{background:#1b1240;color:#efe9ff;border-radius:16px;padding:14px 16px;m
 <!-- =============== FIN DE LEÇON =============== -->
 <div id="end" hidden><div class="col end" id="endbox"></div></div>
 
+<dialog class="why" id="why" aria-labelledby="whyt"><div class="whyin"><div class="whytop"><h2 id="whyt"></h2><button type="button" class="x" id="whyx" aria-label="Fermer">✕</button></div><div id="whyb"></div><button type="button" class="big" id="whyok">J'ai compris</button></div></dialog>
+<script src="/engine/pourquoi.js"></script>
 <script src="lecons.js"></script>
 <script>
 "use strict";
@@ -201,7 +213,7 @@ const UNITS = window.PARCOURS.units, GOAL = 20, HEARTS = 3, KEY = "parcours";
 // ---------- sauvegarde ----------
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
-let S = { xp: 0, done: {}, streak: 0, last: null, day: null, dayXp: 0, err: [], mute: false };
+let S = { xp: 0, done: {}, streak: 0, last: null, day: null, dayXp: 0, err: [], mute: false, why: {} };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const streakNow = () => (S.last === dayStr() || S.last === yesterday()) ? S.streak : 0;
@@ -260,7 +272,7 @@ function renderPath() {
   $("review").hidden = !nErr; $("revtxt").textContent = `${nErr} exercice${nErr > 1 ? "s" : ""} raté${nErr > 1 ? "s" : ""} à retravailler`;
   let firstCur = null;
   $("units").innerHTML = UNITS.map((u, ui) => {
-    if (u.soon) return `<section class="unit soon" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><a href="${u.mission}">Mission →</a></div><p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`;
+    if (u.soon) return `<section class="unit soon" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="${u.mission}">Mission →</a></span></div><p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`;
     const curLi = u.lessons.findIndex((l, li) => unlocked(u, li) && !S.done[`${u.id}-${li}`]);
     const nodes = u.lessons.map((l, li) => {
       const done = !!S.done[`${u.id}-${li}`], open = unlocked(u, li), cur = li === curLi;
@@ -269,14 +281,29 @@ function renderPath() {
       const icon = done ? "★" : open ? "▶" : "🔒";
       return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur && firstCur === `${u.id}-${li}` ? '<span class="go-tag">Commencer</span>' : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
     }).join("");
-    return `<section class="unit" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><a href="${u.mission}">Mission →</a></div><div class="nodes">${nodes}</div></section>`;
+    return `<section class="unit" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="${u.mission}">Mission →</a></span></div><div class="nodes">${nodes}</div></section>`;
   }).join("");
   $("units").querySelectorAll(".node").forEach(b => b.onclick = () => {
     const u = UNITS[+b.dataset.u], li = +b.dataset.l;
     if (!unlocked(u, li)) { b.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 250); say(`Termine d'abord « ${u.lessons[li - 1].title} » pour ouvrir cette leçon.`); return; }
+    if (li === 0 && !S.why[u.id]) return showWhy(u, () => startLesson(u, li));
     startLesson(u, li);
   });
+  $("units").querySelectorAll(".whyb").forEach(b => b.onclick = () => showWhy(UNITS.find(u => u.id === b.dataset.n)));
 }
+const NOTION = { var: "variables", for: "for", if: "if", listes: "listes", tuples: "tuples", dico: "dico", fonc: "fonctions", conv: "conversion" };
+let whyThen = null;
+function showWhy(u, then) {
+  if (!window.GOAT_POURQUOI || !$("why").showModal) { if (then) then(); return; }
+  whyThen = then || null; S.why[u.id] = 1; save();
+  $("whyt").textContent = u.title; $("whyb").innerHTML = GOAT_POURQUOI.html(NOTION[u.id], true);
+  $("whyok").textContent = then ? "C'est parti ▶" : "J'ai compris";
+  $("why").showModal(); $("whyb").scrollTop = 0;
+}
+$("whyok").onclick = () => { $("why").close(); };
+$("whyx").onclick = () => { whyThen = null; $("why").close(); };
+$("why").addEventListener("cancel", () => { whyThen = null; });
+$("why").addEventListener("close", () => { const f = whyThen; whyThen = null; if (f) f(); });
 function say(html) { $("say").innerHTML = html; }
 $("mute").onclick = () => { S.mute = !S.mute; save(); renderPath(); };
 $("review").onclick = () => startReview();

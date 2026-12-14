@@ -1,0 +1,151 @@
+// GOAT NSI · « Pourquoi apprendre ça ? » : l'objectif de chaque notion et des cas concrets.
+// Utilisation dans une page : <script src="/engine/pourquoi.js" data-notion="for"></script>
+// (le bloc s'insère tout seul juste avant la leçon, id="lesson").
+// Le parcours utilise window.GOAT_POURQUOI.html(clé) pour l'afficher dans une fenêtre.
+(function () {
+"use strict";
+const N = {
+  variables: {
+    titre: "Les variables",
+    objectif: "Garder une information en mémoire pour s'en resservir plus tard : un score, un nom, un prix. Sans variable, un programme oublie tout d'une ligne à l'autre.",
+    savoir: ["ranger une valeur dans une variable et la modifier", "calculer à partir des valeurs rangées", "reconnaître les types int, float, str et bool"],
+    cas: [
+      { e: "🎮", t: "Jeu vidéo", d: "Les points de vie et le score du joueur changent à chaque instant.", code: "pv = 100\npv = pv - 15   # touché !" },
+      { e: "🛒", t: "Panier en ligne", d: "Le total à payer est recalculé à chaque article ajouté.", code: "total = 0\ntotal = total + 12.5" },
+      { e: "📱", t: "Profil d'une appli", d: "Un pseudo (texte), un âge (entier), abonné ou pas (booléen).", code: "pseudo = \"lina_06\"\nabonne = True" },
+      { e: "🌡️", t: "Conversion", d: "Passer des degrés Celsius aux degrés Fahrenheit.", code: "c = 20\nf = c * 9 / 5 + 32   # 68.0" }
+    ]
+  },
+  for: {
+    titre: "La boucle for",
+    objectif: "Répéter une action sans recopier le code : pour chaque élément d'une liste, ou un nombre de fois précis. Le même programme traite alors 3 ou 3 millions de données.",
+    savoir: ["parcourir une liste ou un texte élément par élément", "répéter n fois avec range", "calculer un total ou compter avec un accumulateur"],
+    cas: [
+      { e: "📊", t: "Moyenne de la classe", d: "On additionne toutes les notes, une par une.", code: "total = 0\nfor note in notes:\n    total = total + note" },
+      { e: "🔐", t: "Mot de passe", d: "On vérifie chaque caractère : y a-t-il au moins un chiffre ?", code: "chiffres = 0\nfor c in mdp:\n    if c in \"0123456789\":\n        chiffres = chiffres + 1" },
+      { e: "🖼️", t: "Filtre photo", d: "Une photo contient des millions de pixels : une boucle les modifie un par un.", code: "for pixel in image:\n    assombrir(pixel)" },
+      { e: "⏱️", t: "Compte à rebours", d: "Décompter de 10 à 1 avant un départ.", code: "for i in range(10, 0, -1):\n    print(i)" }
+    ]
+  },
+  if: {
+    titre: "Les conditions",
+    objectif: "Faire prendre des décisions au programme : il agit différemment selon la situation. Sans condition, un programme ferait toujours exactement la même chose.",
+    savoir: ["tester une situation avec ==, !=, <, >=…", "choisir entre plusieurs cas avec elif et else", "combiner des tests avec and, or et not"],
+    cas: [
+      { e: "🔑", t: "Connexion", d: "Le mot de passe est-il correct ?", code: "if mdp == \"secret\":\n    print(\"Bienvenue\")\nelse:\n    print(\"Accès refusé\")" },
+      { e: "🎮", t: "Fin de partie", d: "Quand les points de vie tombent à zéro, c'est perdu.", code: "if pv <= 0:\n    print(\"Game over\")" },
+      { e: "🎫", t: "Tarif de cinéma", d: "Le prix dépend de l'âge.", code: "if age < 14:\n    prix = 5\nelif age < 26:\n    prix = 7\nelse:\n    prix = 10" },
+      { e: "🌧️", t: "Appli météo", d: "Un conseil seulement s'il pleut et qu'il fait froid.", code: "if pluie and temp < 10:\n    print(\"Prends un manteau\")" }
+    ]
+  },
+  listes: {
+    titre: "Les listes",
+    objectif: "Ranger plusieurs valeurs dans une seule variable, dans un ordre précis, et pouvoir en ajouter ou en retirer. Indispensable dès qu'on manipule une collection : playlist, notes, messages.",
+    savoir: ["lire un élément grâce à son indice (on compte à partir de 0)", "ajouter avec append et retirer avec pop", "parcourir avec for et compter avec len"],
+    cas: [
+      { e: "🎵", t: "Playlist", d: "Les morceaux sont joués dans l'ordre ; on peut en ajouter.", code: "playlist = [\"Intro\", \"Hymne\", \"Final\"]\nplaylist.append(\"Bonus\")" },
+      { e: "💬", t: "Conversation", d: "Les messages sont rangés du plus ancien au plus récent.", code: "dernier = messages[len(messages) - 1]" },
+      { e: "📈", t: "Capteur", d: "Une température relevée chaque heure : quelle est la plus haute ?", code: "temp = [12, 15, 19, 17]\nprint(max(temp))   # 19" },
+      { e: "🛒", t: "Liste de courses", d: "On ajoute des articles, on retire le dernier acheté.", code: "courses = [\"pain\", \"lait\"]\ncourses.pop()" }
+    ]
+  },
+  tuples: {
+    titre: "Les tuples",
+    objectif: "Regrouper quelques valeurs qui vont ensemble et ne doivent pas changer : une position, une date, une couleur. Le tuple protège ces données d'une modification par erreur.",
+    savoir: ["créer un tuple et lire ses éléments", "déballer un tuple : x, y = pos", "renvoyer plusieurs valeurs et échanger a, b = b, a"],
+    cas: [
+      { e: "📍", t: "GPS", d: "Une position, c'est toujours une latitude et une longitude.", code: "paris = (48.85, 2.35)\nlat, lon = paris" },
+      { e: "🎨", t: "Couleur", d: "Une couleur d'écran : rouge, vert, bleu (de 0 à 255).", code: "violet = (90, 46, 224)" },
+      { e: "📅", t: "Date", d: "Jour, mois, année : un bloc qui ne bouge pas.", code: "naissance = (14, 12, 2008)" },
+      { e: "🕹️", t: "Position dans un jeu", d: "On récupère les deux coordonnées d'un coup.", code: "x, y = joueur" }
+    ]
+  },
+  dico: {
+    titre: "Les dictionnaires",
+    objectif: "Retrouver une valeur grâce à un nom (une clé) plutôt qu'à un numéro, comme dans un répertoire. C'est la façon la plus courante de décrire un objet avec ses caractéristiques.",
+    savoir: ["créer un dictionnaire et lire une valeur avec sa clé", "ajouter ou modifier une entrée", "tester une clé avec in et tout parcourir avec items()"],
+    cas: [
+      { e: "📇", t: "Répertoire", d: "On cherche un numéro grâce au prénom.", code: "tel = {\"Lina\": \"06 12 34 56 78\"}\nprint(tel[\"Lina\"])" },
+      { e: "🎒", t: "Inventaire de jeu", d: "Chaque objet du sac avec sa quantité.", code: "sac = {\"potion\": 3, \"clé\": 1}\nsac[\"potion\"] = sac[\"potion\"] - 1" },
+      { e: "🌐", t: "Données d'une appli", d: "Les applis s'échangent des fiches clé : valeur (le format JSON).", code: "profil = {\"pseudo\": \"lina\", \"abonnes\": 120}" },
+      { e: "🔤", t: "Compter les lettres", d: "Combien de fois chaque lettre apparaît dans un texte ?", code: "compte = {}\nfor l in texte:\n    if l in compte:\n        compte[l] = compte[l] + 1\n    else:\n        compte[l] = 1" }
+    ]
+  },
+  fonctions: {
+    titre: "Les fonctions",
+    objectif: "Donner un nom à un morceau de code pour le réutiliser autant de fois qu'on veut, avec des valeurs différentes. On découpe ainsi un gros problème en petites tâches faciles à tester.",
+    savoir: ["définir une fonction avec def et des paramètres", "renvoyer un résultat avec return", "comprendre que les variables d'une fonction sont locales"],
+    cas: [
+      { e: "🧮", t: "Prix TTC", d: "Un même calcul, appelé pour chaque article.", code: "def prix_ttc(ht):\n    return ht * 1.2" },
+      { e: "🎮", t: "Soigner un personnage", d: "Les points de vie remontent, sans dépasser 100.", code: "def soigner(pv, bonus):\n    return min(pv + bonus, 100)" },
+      { e: "✅", t: "Formulaire", d: "Vérifier qu'une adresse e-mail contient un @.", code: "def email_valide(e):\n    return \"@\" in e" },
+      { e: "🛠️", t: "Corriger une seule fois", d: "Une fonction appelée 1 000 fois : en cas de bug, on la corrige à un seul endroit.", code: "for article in panier:\n    print(prix_ttc(article))" }
+    ]
+  },
+  conversion: {
+    titre: "Binaire, hexa, décimal",
+    objectif: "Comprendre comment l'ordinateur représente les nombres : tout est stocké en binaire, avec des 0 et des 1. L'hexadécimal sert à écrire ces nombres de façon plus courte et lisible.",
+    savoir: ["passer du binaire au décimal et inversement", "lire et écrire un octet en hexadécimal", "utiliser bin, hex et int en Python"],
+    cas: [
+      { e: "🎨", t: "Couleurs du web", d: "En CSS, #5A2EE0 veut dire rouge 90, vert 46, bleu 224 : trois octets en hexa.", code: "5A → 90   2E → 46   E0 → 224" },
+      { e: "🌐", t: "Adresse IP", d: "192.168.1.1 est faite de 4 octets, chacun entre 0 et 255.", code: "192 = 11000000" },
+      { e: "💾", t: "Textes et fichiers", d: "La lettre A est stockée comme le nombre 65, sur un octet.", code: "A → 65 → 01000001" },
+      { e: "🐍", t: "En Python", d: "Python sait convertir dans les deux sens.", code: "bin(13)         # '0b1101'\nhex(255)        # '0xff'\nint(\"1101\", 2)  # 13" }
+    ]
+  }
+};
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function css() {
+  if (document.getElementById("pq-css")) return;
+  const s = document.createElement("style"); s.id = "pq-css";
+  s.textContent = `
+.pq{background:light-dark(#fff,#2a1a63);color:light-dark(#22124f,#f3eeff);border-radius:22px;padding:16px 18px;margin:0 0 14px;border:3px solid light-dark(#e4dbff,#45358a)}
+.pq-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.pq-ico{width:46px;height:46px;border-radius:14px;background:#ffd23f;display:grid;place-items:center;font-size:24px;box-shadow:0 4px 0 #c9a20f}
+.pq small{display:block;font:800 12px Nunito,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:light-dark(#5a2ee0,#c8f53a)}
+.pq-obj{margin:2px 0 0;font-weight:700;line-height:1.45}
+.pq details{margin-top:10px}
+.pq summary{cursor:pointer;font-weight:800;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:light-dark(#efe8ff,#3a2a7a)}
+.pq summary::-webkit-details-marker{display:none}
+.pq summary::after{content:"▾";transition:transform .2s}
+.pq details[open] summary::after{transform:rotate(180deg)}
+.pq-skills{margin:12px 0 4px;padding:0;list-style:none;display:grid;gap:4px}
+.pq-skills li{font-weight:700}
+.pq-skills li::before{content:"✓ ";color:#1f9d55;font-weight:800}
+.pq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:12px}
+.pq-case{background:light-dark(#f6f2ff,#221552);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.pq-case b{font:800 17px "Baloo 2",Nunito,sans-serif;display:flex;align-items:center;gap:8px}
+.pq-case b span{font-size:22px}
+.pq-case p{margin:0;font-size:15px;font-weight:600;color:light-dark(#5e5287,#c4b8ef)}
+.pq-case pre{margin:auto 0 0;background:#1b1240;color:#efe9ff;border-radius:10px;padding:8px 10px;font:700 13px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre;overflow-x:auto;font-variant-ligatures:none}`;
+  document.head.append(s);
+}
+
+function html(key, open) {
+  const n = N[key]; if (!n) return "";
+  return `<section class="pq" aria-label="Pourquoi apprendre ${esc(n.titre.toLowerCase())}">
+ <div class="pq-head"><span class="pq-ico" aria-hidden="true">🎯</span><div><small>Pourquoi apprendre ça ?</small><p class="pq-obj">${esc(n.objectif)}</p></div></div>
+ <details${open ? " open" : ""}><summary>À quoi ça sert en vrai ? ${n.cas.length} exemples</summary>
+  <ul class="pq-skills" aria-label="À la fin, tu sauras">${n.savoir.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+  <div class="pq-grid">${n.cas.map(c => `<div class="pq-case"><b><span aria-hidden="true">${c.e}</span>${esc(c.t)}</b><p>${esc(c.d)}</p><pre>${esc(c.code)}</pre></div>`).join("")}</div>
+ </details>
+</section>`;
+}
+
+window.GOAT_POURQUOI = { data: N, html: (k, open) => { css(); return html(k, open); } };
+
+// insertion automatique dans une page de mission
+const me = document.currentScript, key = me && me.dataset.notion;
+if (key && N[key]) {
+  css();
+  const put = () => {
+    const l = document.getElementById("lesson");
+    if (!l) return false;
+    if (!document.querySelector(".pq")) l.insertAdjacentHTML("beforebegin", html(key, false));
+    return true;
+  };
+  if (!put()) { const ob = new MutationObserver(() => { if (put()) ob.disconnect(); }); ob.observe(document.documentElement, { childList: true, subtree: true }); }
+}
+})();

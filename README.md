@@ -64,11 +64,19 @@ exercices de glisser-déposer et exemples de l'atelier.
    Après chaque modification de `mission.js`, relancer cette commande.
 3. Ajouter une carte dans `index.html` (accueil), avec `data-key` = la clé `key` de la mission pour afficher les étoiles.
 4. Ajouter `"/boucle-while/"` dans la liste `PAGES` de `sw.js` et **augmenter `VERSION`**
-   (par exemple `goat-nsi-v5`), sinon les téléphones garderont l'ancienne version.
+   (par exemple `goat-nsi-v6`), sinon les téléphones garderont l'ancienne version.
 
 Ce que le moteur comprend : nombres entiers, textes, booléens, None, `+ - * // %`, comparaisons, `and or not`, `in`,
 `if/elif/else`, `for`, `while`, `def/return`, listes, tuples, dictionnaires, `len range str int abs max min sum sorted list tuple bin hex`,
 `append pop copy keys values items get upper lower`. Les erreurs sont expliquées en français.
+
+## « Pourquoi apprendre ça ? »
+
+Chaque mission affiche, avant la leçon, l'objectif de la notion, ce que l'élève saura faire et 4 cas concrets.
+Le contenu est dans `engine/pourquoi.js` (une entrée par notion). Une page l'affiche avec
+`<script src="/engine/pourquoi.js" data-notion="for"></script>` ; `engine/page.py` l'ajoute tout seul.
+Dans le parcours, le bouton « 🎯 Pourquoi ? » de chaque étape ouvre le même contenu, qui s'affiche aussi
+automatiquement avant la toute première leçon d'une étape.
 
 ## L'intro
 
