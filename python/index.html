@@ -188,7 +188,7 @@ async function lancer() {
   $("out").textContent = r.out || (r.ok ? "(Le programme n'affiche rien : utilise print() pour voir un résultat.)" : "");
   errLine = r.ok ? -1 : r.line; lignes();
   if (!r.ok) {
-    $("errb").innerHTML = `<div class="err"><b>⚠️ ${esc(r.err)}${r.line > 0 ? ` · ligne ${r.line}` : ""}</b>${esc(PYERR[r.err] || "")}${r.msg && PYERR[r.err] && r.err !== "EOFError" ? `<br><small>Python : ${esc(r.msg)}</small>` : esc(r.msg || "")}${r.line > 0 ? `<br><button type="button" id="goline">Aller à la ligne ${r.line}</button>` : ""}</div>`;
+    $("errb").innerHTML = `<div class="err"><b>⚠️ ${esc(r.err)}${r.line > 0 ? ` · ligne ${r.line}` : ""}</b>${esc(PYERR[r.err] || "")}${!PYERR[r.err] ? esc(r.msg || "") : r.msg && r.err !== "EOFError" ? `<br><small>Python : ${esc(r.msg)}</small>` : ""}${r.line > 0 ? `<br><button type="button" id="goline">Aller à la ligne ${r.line}</button>` : ""}</div>`;
     if (r.line > 0) $("goline").onclick = () => allerLigne(r.line);
     if (r.err === "EOFError") $("inpd").open = true;
   }
