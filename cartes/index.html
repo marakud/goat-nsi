@@ -34,7 +34,8 @@ h1{font:800 32px/1.1 "Baloo 2",sans-serif;margin:18px 0 4px}
 .tools button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#22124f}
 .tools .zoom{margin-left:auto;display:flex;gap:6px}
 .tools .zoom button{min-width:44px;justify-content:center;font-size:20px;padding:0}
-.stage{background:var(--panel);border:3px solid var(--line);border-radius:22px;overflow:auto;touch-action:pan-x pan-y;max-height:calc(100dvh - 120px);overscroll-behavior:contain}
+.stage{background:var(--panel);border:3px solid var(--line);border-radius:22px;overflow:hidden}
+.stage.zoomed{overflow:auto;max-height:75dvh}
 .stage svg{display:block;margin:0 auto;height:auto}
 .hint{color:var(--mute);font-weight:700;font-size:15px;margin:8px 2px 0}
 /* nœuds */
@@ -175,7 +176,7 @@ function drawMap(u, anim) {
     g.onclick = () => quiz ? quizTap(g) : openBranch(+g.dataset.bi);
     g.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); g.onclick(); } };
   });
-  $("hint").textContent = quiz ? "" : "Touche une branche ou une bulle pour ouvrir sa fiche. Fais glisser avec le doigt quand la carte est zoomée.";
+  $("hint").textContent = quiz ? "" : "Touche une branche ou une bulle pour ouvrir sa fiche. Avec le zoom +, fais glisser la carte avec le doigt.";
 }
 function highlight(bi) {
   const s = $("svg"); if (!s) return;
@@ -204,6 +205,7 @@ function applyZoom() {
   const s = $("svg"); if (!s) return;
   const w = $("stage").clientWidth - 6;
   s.style.width = Math.round(w * zoom) + "px";
+  $("stage").classList.toggle("zoomed", zoom > 1);
   $("zout").disabled = zoom <= 1; $("zin").disabled = zoom >= 2.5;
 }
 $("zin").onclick = () => { const st = $("stage"), cx = (st.scrollLeft + st.clientWidth / 2) / st.scrollWidth, cy = (st.scrollTop + st.clientHeight / 2) / st.scrollHeight; zoom = Math.min(2.5, zoom + .5); applyZoom(); st.scrollLeft = cx * st.scrollWidth - st.clientWidth / 2; st.scrollTop = cy * st.scrollHeight - st.clientHeight / 2; };
