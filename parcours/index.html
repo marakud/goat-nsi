@@ -239,7 +239,7 @@ ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,
  </div></div>
  <main class="col">
   <div class="intro"><img src="/icons/goat.svg" alt=""><div class="bubble" id="say"></div></div>
-  <div class="chips"><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/">📊 Mon bilan</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
+  <div class="chips"><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/">📊 Mon bilan</a><a class="chip" href="/cartes/">🧠 Cartes mentales</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
   <button type="button" class="review defi" id="defi"><span style="font-size:30px">⭐</span><span><b>Défi du jour</b><span id="defitxt"></span></span></button>
   <button type="button" class="review" id="evalb" style="background:var(--deep);color:#fff;box-shadow:0 5px 0 #000"><span style="font-size:30px">📝</span><span><b>Évaluation blanche</b><span id="evaltxt">20 points · 25 minutes · comme un vrai contrôle</span></span></button>
   <button type="button" class="review" id="review" hidden><span style="font-size:30px">🔁</span><span><b>Révision</b><span id="revtxt"></span></span></button>
@@ -349,7 +349,7 @@ function renderPath() {
   $("review").hidden = !nErr; $("revtxt").textContent = `${nErr} exercice${nErr > 1 ? "s" : ""} raté${nErr > 1 ? "s" : ""} à retravailler`;
   let firstCur = null;
   $("units").innerHTML = UNITS.map((u, ui) => {
-    if (u.soon) return `<section class="unit soon" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="${u.mission}">Mission →</a></span></div><p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`;
+    if (u.soon) return `<section class="unit soon" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">Mission →</a></span></div><p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`;
     const curLi = u.lessons.findIndex((l, li) => unlocked(u, li) && !S.done[`${u.id}-${li}`]);
     const nodes = u.lessons.map((l, li) => {
       const done = !!S.done[`${u.id}-${li}`], open = unlocked(u, li), cur = li === curLi;
@@ -358,7 +358,7 @@ function renderPath() {
       const icon = done ? "★" : open ? "▶" : "🔒";
       return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur && firstCur === `${u.id}-${li}` ? '<span class="go-tag">Commencer</span>' : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
     }).join("");
-    return `<section class="unit" id="u-${u.id}" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="${u.mission}">Mission →</a></span></div><div class="nodes">${nodes}</div></section>`;
+    return `<section class="unit" id="u-${u.id}" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">Mission →</a></span></div><div class="nodes">${nodes}</div></section>`;
   }).join("");
   $("units").querySelectorAll(".node").forEach(b => b.onclick = () => {
     const u = UNITS[+b.dataset.u], li = +b.dataset.l;

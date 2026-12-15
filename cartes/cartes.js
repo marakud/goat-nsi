@@ -1,0 +1,80 @@
+/* GOAT NSI : contenu des cartes mentales (une carte par étape du parcours, même identifiant).
+   Une carte = 4 branches. Une branche : { t: titre, f: [3 feuilles courtes], code?: programme rejouable dans /anim/ }.
+   Le code doit être compris par le moteur animé (pas de print, pas de compréhension de liste, pas de **). */
+window.CARTES = {
+ var: [
+  {t: "Créer, modifier", f: ["x = 5 : range 5 dans x", "x = x + 1 : lit, calcule, range", "Le = n'est pas une égalité"], code: "x = 5\nx = x + 1"},
+  {t: "Les types", f: ["int : 42 · float : 3.5", "str : \"texte\"", "bool : True ou False"]},
+  {t: "Calculer", f: ["+  -  *  /", "// division entière", "% reste de la division"], code: "q = 17 // 5\nr = 17 % 5"},
+  {t: "Pièges", f: ["Nom inconnu → NameError", "\"3\" + 4 → TypeError", "/ donne toujours un float"]}
+ ],
+ for: [
+  {t: "Syntaxe", f: ["for i in range(n):", "deux-points, puis décalage", "le bloc se répète"], code: "x = 0\nfor i in range(3):\n    x = x + 10"},
+  {t: "range", f: ["range(5) → 0, 1, 2, 3, 4", "range(2, 6) → 2, 3, 4, 5", "range(0, 10, 2) : pas de 2"], code: "s = 0\nfor i in range(2, 6):\n    s = s + i"},
+  {t: "Accumuler", f: ["s = 0 avant la boucle", "s = s + i dans le bloc", "compteur : c = c + 1"], code: "s = 0\nfor i in range(1, 5):\n    s = s + i"},
+  {t: "Parcourir", f: ["for x in liste:", "for c in \"texte\":", "nombre de tours connu"], code: "n = 0\nfor x in [3, 8, 1]:\n    n = n + x"}
+ ],
+ if: [
+  {t: "Syntaxe", f: ["if condition:", "elif autre condition:", "else: dans tous les autres cas"], code: "pv = 20\nif pv < 30:\n    etat = \"faible\"\nelse:\n    etat = \"ok\""},
+  {t: "Comparer", f: ["==  égal · !=  différent", "<   <=   >   >=", "= range, == compare"]},
+  {t: "Combiner", f: ["and : les deux vraies", "or : au moins une vraie", "not : l'inverse"], code: "cle = True\npv = 60\nentrer = cle and pv > 50"},
+  {t: "Ordre des tests", f: ["le premier test vrai gagne", "elif : seulement si avant faux", "du plus strict au moins strict"], code: "note = 17\nif note >= 16:\n    m = \"TB\"\nelif note >= 14:\n    m = \"B\"\nelse:\n    m = \"rien\""}
+ ],
+ while: [
+  {t: "Syntaxe", f: ["while condition:", "reteste avant chaque tour", "s'arrête quand c'est faux"], code: "x = 1\nwhile x < 10:\n    x = x * 3"},
+  {t: "Quand l'utiliser ?", f: ["nombre de tours inconnu", "atteindre un seuil", "chercher jusqu'à trouver"], code: "capital = 100\nans = 0\nwhile capital < 150:\n    capital = capital + capital // 10\n    ans = ans + 1"},
+  {t: "Compter les tours", f: ["compteur c = 0", "c = c + 1 à chaque tour", "divisions par 2 ou par 10"], code: "n = 20\nc = 0\nwhile n > 1:\n    n = n // 2\n    c = c + 1"},
+  {t: "Le piège", f: ["boucle infinie !", "modifier la variable testée", "0 tour si faux au départ"], code: "i = 0\nwhile i < 3:\n    i = i + 1"}
+ ],
+ listes: [
+  {t: "Créer", f: ["l = [3, 8, 1]", "l = [] : liste vide", "len(l) : nombre de cases"]},
+  {t: "Indices", f: ["l[0] : la 1re case", "l[-1] : la dernière", "hors liste → IndexError"], code: "l = [3, 8, 1]\na = l[0]\nb = l[-1]"},
+  {t: "Modifier", f: ["l[1] = 5", "l.append(x) : ajoute à la fin", "l.pop() : enlève la dernière"], code: "l = [3, 8]\nl.append(4)\nl[0] = 9"},
+  {t: "Parcourir", f: ["for x in l : les valeurs", "for i in range(len(l)) : les indices", "maximum, somme, recherche"], code: "l = [4, 9, 2]\nm = l[0]\nfor x in l:\n    if x > m:\n        m = x"}
+ ],
+ listes2: [
+  {t: "Compréhension", f: ["[x * 2 for x in l]", "[i for i in range(5)]", "une liste en une ligne"]},
+  {t: "Filtrer", f: ["[x for x in l if x > 0]", "garde ceux qui vérifient", "le if se met à la fin"]},
+  {t: "Tableau 2D", f: ["une liste de listes", "t[ligne][colonne]", "t[1][0] : ligne 1, case 0"]},
+  {t: "Parcourir un tableau", f: ["deux boucles imbriquées", "for ligne in t:", "    for x in ligne:"]}
+ ],
+ tuples: [
+  {t: "Créer", f: ["t = (3, 5)", "parenthèses et virgules", "t[0] comme une liste"], code: "t = (3, 5)\na = t[0]"},
+  {t: "Immuable", f: ["on ne peut pas le modifier", "t[0] = 1 → TypeError", "sûr : rien ne change"]},
+  {t: "Déballer", f: ["x, y = t", "a, b = b, a : échange", "plusieurs valeurs d'un coup"], code: "t = (3, 5)\nx, y = t"},
+  {t: "À quoi ça sert ?", f: ["coordonnées (x, y)", "return a, b", "date (jour, mois, année)"]}
+ ],
+ dico: [
+  {t: "Créer", f: ["d = {\"pv\": 30}", "clé : valeur", "{} : dictionnaire vide"]},
+  {t: "Lire, écrire", f: ["d[\"pv\"] : la valeur", "d[\"or\"] = 5 : ajoute", "clé absente → KeyError"], code: "d = {\"pv\": 30}\nd[\"or\"] = 5\nd[\"pv\"] = d[\"pv\"] + 10"},
+  {t: "Parcourir", f: ["for k in d : les clés", "d.values() : les valeurs", "d.items() : les couples"], code: "d = {\"a\": 2, \"b\": 5}\ns = 0\nfor k in d:\n    s = s + d[k]"},
+  {t: "Tester, compter", f: ["\"pv\" in d : clé présente ?", "compter les occurrences", "d.get(k, 0) : sans erreur"]}
+ ],
+ fonc: [
+  {t: "Définir", f: ["def nom(paramètres):", "le bloc est décalé", "rien ne se passe avant l'appel"]},
+  {t: "Appeler", f: ["nom(arguments)", "les arguments remplissent les paramètres", "autant d'appels qu'on veut"], code: "def aire(l, h):\n    return l * h\n\na = aire(3, 4)\nb = aire(2, 5)"},
+  {t: "return", f: ["renvoie le résultat", "arrête la fonction", "print n'est pas return"], code: "def double(x):\n    return x * 2\n\ny = double(4)"},
+  {t: "Variables locales", f: ["créées pendant l'appel", "disparaissent après", "on passe par les paramètres"]}
+ ],
+ fonc2: [
+  {t: "Spécifier", f: ["docstring \"\"\" … \"\"\"", "ce qu'on donne, ce qu'on reçoit", "préconditions"]},
+  {t: "assert", f: ["assert condition", "rien ne se passe si vrai", "AssertionError si faux"]},
+  {t: "Tester", f: ["cas normaux", "cas limites : 0, [], négatif", "comparer au résultat attendu"]},
+  {t: "Bugs fréquents", f: ["return dans la boucle", "un cas oublié", "un indice de trop"]}
+ ],
+ conv: [
+  {t: "Binaire (base 2)", f: ["deux chiffres : 0 et 1", "poids 1, 2, 4, 8, 16…", "1101 = 8 + 4 + 1 = 13"]},
+  {t: "Décimal → binaire", f: ["divisions successives par 2", "lire les restes à l'envers", "13 → 1101"], code: "n = 13\nb = \"\"\nwhile n > 0:\n    b = str(n % 2) + b\n    n = n // 2"},
+  {t: "Hexa (base 16)", f: ["0 à 9, puis A à F", "1 chiffre hexa = 4 bits", "1011 0110 → B6"]},
+  {t: "L'octet", f: ["8 bits", "de 0 à 255", "bin(n) · hex(n) · int(t, 2)"]}
+ ],
+ repr: [
+  {t: "Entiers relatifs", f: ["complément à 2", "inverser les bits, ajouter 1", "8 bits : de -128 à 127"]},
+  {t: "Flottants", f: ["valeurs approchées", "0.1 + 0.2 != 0.3", "comparer avec un écart"]},
+  {t: "Booléens", f: ["True, False", "tables de vérité", "and · or · not · xor"]},
+  {t: "Texte", f: ["ASCII : 128 caractères", "Unicode, UTF-8 : tous", "ord(\"A\") = 65 · chr(65)"]}
+ ]
+};
+// Liens entre notions pour la carte globale : [de, vers]
+window.CARTES_LIENS = [["var", "for"], ["var", "if"], ["var", "conv"], ["if", "while"], ["for", "listes"], ["for", "fonc"], ["conv", "repr"],
+ ["listes", "tuples"], ["listes", "listes2"], ["listes", "dico"], ["fonc", "fonc2"]];

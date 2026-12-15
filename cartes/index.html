@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cartes mentales · GOAT NSI</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5a2ee0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--lime:#c8f53a;--violet:#5a2ee0;--good:light-dark(#17793f,#5fdc8f);--bad:light-dark(#c62f35,#ff8a8f)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:800 15px Nunito,system-ui,sans-serif;border:0;cursor:pointer;color:inherit;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible,.nd:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif}
+.home img{width:34px;height:34px;border-radius:10px}
+h1{font:800 32px/1.1 "Baloo 2",sans-serif;margin:18px 0 4px}
+.lead{margin:0 0 10px;color:var(--mute);font-weight:700}
+.maps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.maps a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--panel);border:3px solid var(--line);color:inherit;text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
+.maps a[aria-current]{background:var(--c,var(--violet));border-color:var(--c,var(--violet));color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}
+.tools button,.tools a{min-height:44px;padding:6px 14px;border-radius:14px;background:var(--panel);border:3px solid var(--line);text-decoration:none;color:inherit;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.tools button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#22124f}
+.tools .zoom{margin-left:auto;display:flex;gap:6px}
+.tools .zoom button{min-width:44px;justify-content:center;font-size:20px;padding:0}
+.stage{background:var(--panel);border:3px solid var(--line);border-radius:22px;overflow:auto;touch-action:pan-x pan-y;max-height:calc(100dvh - 120px);overscroll-behavior:contain}
+.stage svg{display:block;margin:0 auto;height:auto}
+.hint{color:var(--mute);font-weight:700;font-size:15px;margin:8px 2px 0}
+/* nœuds */
+.nd{cursor:pointer;outline:none}
+.nd text{pointer-events:none;font-family:Nunito,system-ui,sans-serif;font-weight:800}
+.ctr text{fill:#fff;font-family:"Baloo 2",sans-serif}
+.br rect{stroke:none}
+.br text{fill:#fff}
+.lf rect{fill:var(--soft);stroke:var(--c);stroke-width:3}
+.lf text{fill:var(--ink)}
+.lk{fill:none;stroke-width:7;stroke-linecap:round;opacity:.75}
+.dim .nd:not(.on),.dim .lk:not(.on){opacity:.25}
+.dim .lk.on{opacity:1}
+.nd,.lk{transition:opacity .25s}
+.nd.on rect,.nd.on ellipse{stroke:var(--lime);stroke-width:7}
+/* animation de construction */
+.grow .pop{animation:pop .45s cubic-bezier(.3,1.5,.6,1) backwards}
+.grow .lk{stroke-dasharray:1;animation:draw .5s ease-out backwards}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.pop{transform-box:fill-box;transform-origin:center}
+/* mode « complète la carte » */
+.blank rect{fill:var(--panel)!important;stroke:var(--c);stroke-width:4;stroke-dasharray:14 9}
+.blank text{fill:var(--mute)!important}
+.blank.target rect{stroke:var(--lime);stroke-width:7;stroke-dasharray:none}
+.filled{animation:pop .4s cubic-bezier(.3,1.5,.6,1)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:3px solid var(--line);box-shadow:0 -8px 30px rgba(20,10,51,.25);padding:10px 0 max(env(safe-area-inset-bottom),12px)}
+.tray p{margin:0 0 6px;font-weight:800}
+.tray .chips{display:flex;flex-wrap:wrap;gap:6px;max-height:24dvh;overflow:auto}
+.tray .chips button{min-height:40px;padding:4px 12px;border-radius:12px;background:var(--soft);border:3px solid var(--line);font-size:14px;text-align:left}
+.tray .chips button.sel{background:var(--lime);border-color:var(--lime);color:#22124f}
+.tray .chips button.shake{border-color:var(--bad)}
+body.trayon{padding-bottom:36dvh}
+.done{background:var(--good);color:#fff;border-radius:16px;padding:10px 14px;font-weight:800;margin:0 0 4px}
+/* fiche d'une branche */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--panel);border-top:6px solid var(--c);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(20,10,51,.3);padding:14px 0 max(env(safe-area-inset-bottom),14px);max-height:60dvh;overflow:auto;animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:0;flex:1}
+.sheet .hd{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.sheet .x{width:44px;height:44px;border-radius:12px;background:var(--soft);font-size:20px}
+.sheet ul{margin:0 0 8px;padding-left:22px;font-weight:700}
+.sheet pre{background:#1b1240;color:#efe9ff;border-radius:14px;padding:10px 14px;font:600 15px/1.5 "JetBrains Mono",monospace;overflow:auto;margin:0 0 8px;font-variant-ligatures:none}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:8px}
+.sheet .acts a{min-height:46px;display:inline-flex;align-items:center;padding:6px 16px;border-radius:14px;background:var(--lime);color:#22124f;font-weight:800;text-decoration:none}
+.sheet .acts a.alt{background:var(--soft);color:var(--ink)}
+dialog.anim{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--page);color:var(--ink)}
+dialog.anim[open]{display:flex;flex-direction:column}
+.animbar{display:flex;align-items:center;gap:10px;padding:max(env(safe-area-inset-top),8px) 12px 8px 16px;background:var(--violet);color:#fff;font:800 19px "Baloo 2",sans-serif}
+.animbar button{margin-left:auto;font:800 15px Nunito,sans-serif;color:#22124f;background:var(--lime);border-radius:12px;padding:8px 12px;min-height:44px}
+dialog.anim iframe{flex:1;border:0;width:100%;background:var(--page)}
+.sheet .acts button{min-height:46px;padding:6px 16px;border-radius:14px;background:var(--lime);color:#22124f;font-size:16px}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+</style>
+</head>
+<body>
+<div class="top"><div class="col"><a class="home" href="/?nointro"><img src="/icons/goat.svg" alt="">GOAT NSI</a></div></div>
+<main class="col">
+ <h1>🧠 Cartes mentales</h1>
+ <p class="lead" id="lead">Une carte par notion. Touche une branche pour voir l'essentiel et un exemple.</p>
+ <nav class="maps" id="maps" aria-label="Choisir une carte"></nav>
+ <div class="tools" id="tools">
+  <button type="button" id="replay">▶ Rejouer</button>
+  <button type="button" id="quiz" aria-pressed="false">✍️ Complète la carte</button>
+  <span class="zoom"><button type="button" id="zout" aria-label="Dézoomer">−</button><button type="button" id="zin" aria-label="Zoomer">+</button></span>
+ </div>
+ <div id="msg" role="status"></div>
+ <div class="stage" id="stage"></div>
+ <p class="hint" id="hint"></p>
+ <footer>GOAT NSI · par Harry Kancel</footer>
+</main>
+<div class="tray" id="tray" hidden><div class="col"><p id="trayp">Touche une étiquette, puis la case vide où elle va.</p><div class="chips" id="chips"></div></div></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="false" aria-labelledby="sht"><div class="col"><div class="hd"><h2 id="sht"></h2><button type="button" class="x" id="shx" aria-label="Fermer">✕</button></div><div id="shb"></div></div></div>
+<dialog class="anim" id="anim" aria-label="Animation du code"><div class="animbar">▶ Animation<button type="button" id="animback">↩ Retour à la carte</button></div><iframe id="animf" title="Animation du code, ligne par ligne"></iframe></dialog>
+<script src="/parcours/lecons.js"></script>
+<script src="/cartes/cartes.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const UNITS = window.PARCOURS.units.filter(u => window.CARTES[u.id]);
+const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const P = read("parcours") || {}, DONE = P.done || {};
+const OK = () => read("cartes-ok") || [];
+const calme = () => window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : matchMedia("(prefers-reduced-motion:reduce)").matches;
+let unit = null, zoom = 1, quiz = false, VB = [0, 0, 720, 1200];
+
+// Coupe un texte en lignes d'au plus n caractères
+function wrap(t, n) {
+  const out = []; let line = "";
+  for (const w of t.split(" ")) { if (line && (line + " " + w).length > n) { out.push(line); line = w; } else line = line ? line + " " + w : w; }
+  if (line) out.push(line); return out;
+}
+const txt = (lines, size, gap) => lines.map((l, i) => `<tspan x="0" dy="${i ? gap : -(lines.length - 1) * gap / 2}">${esc(l)}</tspan>`).join("");
+const lessonsDone = u => u.lessons.filter((_, i) => DONE[`${u.id}-${i}`]).length;
+
+// ---------------- une carte ----------------
+function layout(u) {
+  const B = window.CARTES[u.id], nodes = [], links = [];
+  const ct = wrap(u.title, 15), cH = 60 + ct.length * 44;
+  nodes.push({ k: "ctr", x: 0, y: 0, w: 440, h: cH, lines: ct, d: 0 });
+  let d = 1;
+  B.forEach((b, i) => {
+    const x = i % 2 ? 185 : -185, side = i < 2 ? -1 : 1;
+    const bl = wrap(b.t, 14), bh = 36 + bl.length * 41, by = side * (cH / 2 + 70 + bh / 2);
+    const bn = { k: "br", bi: i, x, y: by, w: 330, h: bh, lines: bl, d: d++ };
+    links.push({ path: `M0,${side * cH / 2} C0,${(side * cH / 2 + by - side * bh / 2) / 2} ${x},${(side * cH / 2 + by - side * bh / 2) / 2} ${x},${by - side * bh / 2}`, d: bn.d, bi: i });
+    nodes.push(bn);
+    let edge = by + side * bh / 2;
+    b.f.forEach((f, j) => {
+      const ll = wrap(f, 17), lh = 30 + ll.length * 37, ly = edge + side * (36 + lh / 2);
+      links.push({ path: `M${x},${edge} L${x},${ly - side * lh / 2}`, d: d, bi: i });
+      nodes.push({ k: "lf", bi: i, fi: j, x, y: ly, w: 330, h: lh, lines: ll, d: d++ });
+      edge = ly + side * lh / 2;
+    });
+  });
+  const ys = nodes.map(n => [n.y - n.h / 2, n.y + n.h / 2]).flat();
+  const y0 = Math.min(...ys) - 24, y1 = Math.max(...ys) + 24;
+  return { nodes, links, vb: [-365, y0, 730, y1 - y0] };
+}
+function drawMap(u, anim) {
+  const L = layout(u); VB = L.vb;
+  const step = 150, delay = n => anim ? `style="animation-delay:${n.d * step}ms"` : "";
+  const B = window.CARTES[u.id];
+  let h = `<svg id="svg" viewBox="${VB.join(" ")}" role="group" aria-label="Carte mentale : ${esc(u.title)}" class="${anim ? "grow" : ""}" style="--c:${u.color}">`;
+  h += L.links.map(l => `<path class="lk" data-bi="${l.bi}" pathLength="1" d="${l.path}" stroke="${u.color}" ${delay(l)}/>`).join("");
+  h += L.nodes.map(n => {
+    if (n.k === "ctr") return `<g class="nd ctr pop" transform="translate(0,0)" ${delay(n)}><ellipse rx="${n.w / 2}" ry="${n.h / 2}" fill="${u.color}"/><text text-anchor="middle" dominant-baseline="central" font-size="40">${txt(n.lines, 40, 44)}</text></g>`;
+    const lab = n.k === "br" ? B[n.bi].t : B[n.bi].f[n.fi];
+    return `<g class="nd ${n.k} pop" data-bi="${n.bi}" ${n.k === "lf" ? `data-fi="${n.fi}"` : ""} data-lab="${esc(lab)}" transform="translate(${n.x},${n.y})" tabindex="0" role="button" aria-label="${esc(lab)}" ${delay(n)}>
+      <rect x="${-n.w / 2}" y="${-n.h / 2}" width="${n.w}" height="${n.h}" rx="${n.k === "br" ? 24 : 18}" ${n.k === "br" ? `fill="${u.color}"` : ""}/>
+      <text text-anchor="middle" dominant-baseline="central" font-size="${n.k === "br" ? 34 : 30}" data-lines='${esc(JSON.stringify(n.lines))}'>${txt(n.lines, n.k === "br" ? 34 : 30, n.k === "br" ? 41 : 37)}</text></g>`;
+  }).join("");
+  h += `</svg>`;
+  $("stage").innerHTML = h; applyZoom();
+  $("svg").querySelectorAll(".nd:not(.ctr)").forEach(g => {
+    g.onclick = () => quiz ? quizTap(g) : openBranch(+g.dataset.bi);
+    g.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); g.onclick(); } };
+  });
+  $("hint").textContent = quiz ? "" : "Touche une branche ou une bulle pour ouvrir sa fiche. Fais glisser avec le doigt quand la carte est zoomée.";
+}
+function highlight(bi) {
+  const s = $("svg"); if (!s) return;
+  s.classList.toggle("dim", bi !== null);
+  s.querySelectorAll("[data-bi]").forEach(e => e.classList.toggle("on", bi !== null && +e.dataset.bi === bi));
+}
+function openBranch(bi) {
+  const b = window.CARTES[unit.id][bi];
+  highlight(bi);
+  $("sheet").style.setProperty("--c", unit.color);
+  $("sht").textContent = b.t;
+  $("shb").innerHTML = `<ul>${b.f.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`
+    + (b.code ? `<pre>${esc(b.code)}</pre>` : "")
+    + `<div class="acts">${b.code ? `<button type="button" id="animgo">▶ Voir l'animation</button>` : ""}<a class="alt" href="${unit.mission}">Mission →</a><a class="alt" href="/parcours/#u-${unit.id}">Parcours →</a></div>`;
+  $("sheet").hidden = false; $("shx").focus({ preventScroll: true });
+  if (b.code) $("animgo").onclick = () => { const f = $("animf"); f.src = "about:blank"; $("anim").showModal(); setTimeout(() => { f.src = "/anim/#code=" + encodeURIComponent(b.code); }, 30); };
+}
+function closeSheet() { $("sheet").hidden = true; highlight(null); }
+$("shx").onclick = closeSheet;
+$("animback").onclick = () => $("anim").close();
+$("anim").addEventListener("close", () => { $("animf").src = "about:blank"; const g = $("animgo"); if (g) g.focus({ preventScroll: true }); });
+addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("sheet").hidden && !$("anim").open) closeSheet(); });
+
+// ---------------- zoom ----------------
+function applyZoom() {
+  const s = $("svg"); if (!s) return;
+  const w = $("stage").clientWidth - 6;
+  s.style.width = Math.round(w * zoom) + "px";
+  $("zout").disabled = zoom <= 1; $("zin").disabled = zoom >= 2.5;
+}
+$("zin").onclick = () => { const st = $("stage"), cx = (st.scrollLeft + st.clientWidth / 2) / st.scrollWidth, cy = (st.scrollTop + st.clientHeight / 2) / st.scrollHeight; zoom = Math.min(2.5, zoom + .5); applyZoom(); st.scrollLeft = cx * st.scrollWidth - st.clientWidth / 2; st.scrollTop = cy * st.scrollHeight - st.clientHeight / 2; };
+$("zout").onclick = () => { zoom = Math.max(1, zoom - .5); applyZoom(); };
+addEventListener("resize", applyZoom);
+
+// ---------------- complète la carte ----------------
+let Q = null;
+function startQuiz() {
+  const B = window.CARTES[unit.id];
+  // à trouver : les 4 titres de branches + une feuille par branche
+  const items = [];
+  B.forEach((b, i) => { items.push({ bi: i, fi: null, lab: b.t }); const j = Math.floor(Math.random() * b.f.length); items.push({ bi: i, fi: j, lab: b.f[j] }); });
+  Q = { items, sel: null, target: null, left: items.length, errs: 0 };
+  items.forEach(it => {
+    const g = $("svg").querySelector(it.fi === null ? `.br[data-bi="${it.bi}"]` : `.lf[data-bi="${it.bi}"][data-fi="${it.fi}"]`);
+    it.g = g; g.classList.add("blank"); g.setAttribute("aria-label", "Case vide");
+    g.querySelector("text").innerHTML = `<tspan x="0">?</tspan>`;
+  });
+  const shuffled = items.map((it, k) => ({ it, r: Math.random(), k })).sort((a, b) => a.r - b.r);
+  $("chips").innerHTML = shuffled.map(x => `<button type="button" data-k="${x.k}">${esc(x.it.lab)}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b => b.onclick = () => chipTap(b));
+  $("tray").hidden = false; document.body.classList.add("trayon");
+  $("msg").innerHTML = ""; $("trayp").textContent = "Touche une étiquette, puis la case vide où elle va.";
+  $("hint").textContent = "";
+}
+function stopQuiz() { Q = null; $("tray").hidden = true; document.body.classList.remove("trayon"); $("msg").innerHTML = ""; }
+function shake(el) { el.classList.remove("shake"); void el.getBoundingClientRect(); el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 450); }
+function chipTap(b) {
+  if (!Q) return;
+  $("chips").querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b && !b.classList.contains("sel")));
+  Q.sel = b.classList.contains("sel") ? b : null;
+  if (Q.sel && Q.target) place(Q.sel, Q.target);
+}
+function quizTap(g) {
+  if (!Q || !g.classList.contains("blank")) return;
+  Q.target = Q.target === g ? null : g;
+  $("svg").querySelectorAll(".blank").forEach(x => x.classList.toggle("target", x === Q.target));
+  if (Q.sel && Q.target) place(Q.sel, Q.target);
+}
+function place(chip, g) {
+  const it = Q.items[+chip.dataset.k];
+  const want = g.dataset.lab;
+  if (it.lab === want) {
+    g.classList.remove("blank", "target"); g.classList.add("filled");
+    const lines = JSON.parse(g.querySelector("text").dataset.lines), br = g.classList.contains("br");
+    g.querySelector("text").innerHTML = txt(lines, br ? 34 : 30, br ? 41 : 37);
+    g.setAttribute("aria-label", want);
+    chip.remove(); Q.left--;
+  } else { Q.errs++; shake(chip); shake(g); g.classList.remove("target"); chip.classList.remove("sel"); }
+  Q.sel = null; Q.target = null;
+  if (!Q.left) {
+    const ok = OK(); if (!ok.includes(unit.id)) { ok.push(unit.id); localStorage.setItem("cartes-ok", JSON.stringify(ok)); }
+    $("tray").hidden = true; document.body.classList.remove("trayon");
+    $("msg").innerHTML = `<p class="done">🎉 Carte complétée ${Q.errs ? `avec ${Q.errs} erreur${Q.errs > 1 ? "s" : ""}` : "sans faute"} ! Rejoue-la sans regarder, ou passe à la suivante.</p>`;
+    renderNav();
+  }
+}
+$("quiz").onclick = () => {
+  quiz = !quiz; $("quiz").setAttribute("aria-pressed", quiz); closeSheet();
+  drawMap(unit, false); if (quiz) startQuiz(); else stopQuiz();
+};
+$("replay").onclick = () => { closeSheet(); if (!unit) drawAll(!calme()); else if (quiz) { drawMap(unit, false); startQuiz(); } else drawMap(unit, !calme()); };
+
+// ---------------- vue d'ensemble ----------------
+const POS = { var: [0, 0], if: [-330, 1], for: [0, 1], conv: [330, 1], while: [-330, 2], listes: [-110, 2], fonc: [110, 2], repr: [330, 2], tuples: [-330, 3], listes2: [-110, 3], dico: [110, 3], fonc2: [330, 3] };
+function drawAll(anim) {
+  const W = 205, H = 104, Y = r => r * 190, ok = OK();
+  let h = `<svg id="svg" viewBox="-450 -70 900 ${Y(3) + 140}" role="group" aria-label="Vue d'ensemble des notions" class="${anim ? "grow" : ""}">`;
+  h += window.CARTES_LIENS.map(([a, b], i) => { const [x1, r1] = POS[a], [x2, r2] = POS[b], y1 = Y(r1) + H / 2, y2 = Y(r2) - H / 2;
+    return `<path class="lk" pathLength="1" d="M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}" stroke="var(--mute)" ${anim ? `style="animation-delay:${300 + r2 * 250}ms"` : ""}/>`; }).join("");
+  h += UNITS.map(u => {
+    const [x, r] = POS[u.id] || [0, 0], n = lessonsDone(u), tot = u.lessons.length, started = n > 0, lines = wrap(u.title, 13);
+    return `<g class="nd pop ov" data-u="${u.id}" transform="translate(${x},${Y(r)})" tabindex="0" role="link" aria-label="${esc(u.title)} : ${n} leçon${n > 1 ? "s" : ""} sur ${tot}${ok.includes(u.id) ? ", carte complétée" : ""}" ${anim ? `style="animation-delay:${r * 250}ms"` : ""}>
+      <rect x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" rx="20" fill="${started ? u.color : "var(--panel)"}" stroke="${u.color}" stroke-width="5"/>
+      <text text-anchor="middle" dominant-baseline="central" font-size="26" y="-10" fill="${started ? "#fff" : "var(--ink)"}">${txt(lines, 26, 29)}</text>
+      <text text-anchor="middle" font-size="18" y="${H / 2 - 12}" fill="${started ? "#fff" : "var(--mute)"}">${ok.includes(u.id) ? "🧠 ✓ · " : ""}${n}/${tot} leçons</text></g>`;
+  }).join("");
+  h += `</svg>`;
+  $("stage").innerHTML = h; applyZoom();
+  $("svg").querySelectorAll(".ov").forEach(g => { g.onclick = () => { location.hash = g.dataset.u; }; g.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); g.onclick(); } }; });
+  $("hint").textContent = "Les notions en couleur sont commencées dans le parcours. Touche une notion pour ouvrir sa carte.";
+}
+
+// ---------------- navigation ----------------
+function renderNav() {
+  const ok = OK();
+  $("maps").innerHTML = `<a href="#tout" ${!unit ? 'aria-current="page"' : ""}>🌐 Vue d'ensemble</a>` + UNITS.map(u => `<a href="#${u.id}" style="--c:${u.color}" ${unit === u ? 'aria-current="page"' : ""}>${ok.includes(u.id) ? "✓ " : ""}${esc(u.title)}</a>`).join("");
+}
+function route() {
+  const id = location.hash.slice(1);
+  unit = UNITS.find(u => u.id === id) || null;
+  closeSheet(); stopQuiz(); quiz = false; $("quiz").setAttribute("aria-pressed", false); zoom = 1;
+  $("replay").hidden = $("quiz").hidden = false;
+  if (unit) { document.title = `Carte : ${unit.title} · GOAT NSI`; $("lead").textContent = "Touche une branche pour voir l'essentiel et un exemple. « Complète la carte » pour t'entraîner."; drawMap(unit, !calme()); }
+  else { document.title = "Cartes mentales · GOAT NSI"; $("quiz").hidden = true; $("lead").textContent = "Comment les notions s'enchaînent. Chaque notion a sa carte."; drawAll(!calme()); }
+  renderNav();
+  const cur = $("maps").querySelector("[aria-current]"); if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+}
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+route();
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
+window.CARTE = { layout, get Q() { return Q; } }; // pour les tests
+</script>
+</body>
+</html>

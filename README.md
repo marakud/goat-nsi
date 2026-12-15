@@ -18,6 +18,7 @@ s'installe comme une appli et fonctionne hors connexion après la première visi
 | Le parcours (12 étapes, 39 leçons, 260 exercices, vies, XP, série, défi du jour, badges, évaluation blanche) | `parcours/` |
 | Mon bilan (progression de l'élève, image ou texte à envoyer) | `bilan/` |
 | Espace prof, protégé par un code (liens directs vers chaque leçon, QR codes, évaluation blanche) | `prof/` |
+| Cartes mentales animées (une par étape + vue d'ensemble, mode « Complète la carte ») | `cartes/` |
 | Rejouer le code (animation ouverte par « Voir l'animation ») | `anim/` |
 
 C'est un site statique : du HTML, du CSS et du JavaScript, sans compilation. Seule bibliothèque embarquée : Brython (voir plus bas).
@@ -153,3 +154,11 @@ Pour donner **le même sujet à toute la classe**, l'Espace prof fabrique un lie
 `prof/index.html` (`PROF_HASH`). Pour changer de code : `echo -n "nouveaucode" | sha256sum`, coller le résultat dans
 `PROF_HASH`, puis augmenter `VERSION` dans `sw.js`. C'est un simple verrou (le site n'a pas de serveur) : il arrête
 les curieux, pas quelqu'un de très motivé. La page ne contient de toute façon ni corrigés ni données d'élèves.
+
+## Cartes mentales
+
+`cartes/` affiche une carte mentale animée par étape du parcours (`/cartes/#while`) et une vue d'ensemble des notions
+(colorées quand l'élève les a commencées). Toucher une branche ouvre sa fiche, avec « Voir l'animation » quand la branche
+a un `code`. « Complète la carte » vide les titres des branches et une bulle par branche : l'élève replace les étiquettes.
+Le contenu est dans `cartes/cartes.js` (4 branches de 3 bulles par carte) ; les liens de la vue d'ensemble sont dans
+`CARTES_LIENS`. Le code d'une branche doit être compris par le moteur animé.
