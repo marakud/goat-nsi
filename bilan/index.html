@@ -150,7 +150,8 @@ else {
   const byUnit = {};
   errs.forEach(id => { const x = EXQ[id]; (byUnit[x.u.id] = byUnit[x.u.id] || { u: x.u, list: [] }).list.push(x); });
   $("errs").innerHTML = `<p style="margin:0 0 10px;font-weight:700">${errs.length} exercice${errs.length > 1 ? "s" : ""} raté${errs.length > 1 ? "s" : ""} à revoir (bouton 🔁 Révision du parcours) :</p><ul class="err">`
-    + Object.values(byUnit).map(g => `<li><b>${esc(g.u.title)} · ${g.list.length}</b>${g.list.slice(0, 3).map(x => esc(x.e.q)).join("<br>")}${g.list.length > 3 ? "<br>…" : ""}</li>`).join("") + "</ul>";
+    + Object.values(byUnit).map(g => `<li><b>${esc(g.u.title)} · ${g.list.length}</b>${g.list.slice(0, 3).map(x => esc(x.e.q)).join("<br>")}${g.list.length > 3 ? "<br>…" : ""}</li>`).join("") + "</ul>"
+    + `<p style="margin:10px 0 0;font-weight:800"><a href="/fiches/" style="color:inherit">📄 Imprimer mes fiches de révision, avec ces erreurs</a></p>`;
 }
 
 const EV = (P.evals || []).slice().reverse(), fmtN = n => String(n).replace(".", ",");

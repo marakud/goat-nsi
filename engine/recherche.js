@@ -22,6 +22,7 @@ const PAGES = [
   { i: "🏅", t: "Mes badges", u: "/parcours/", x: "badges récompenses trophées" },
   { i: "📊", t: "Mon bilan", u: "/bilan/", x: "progression statistiques résultats image envoyer professeur" },
   { i: "🐍", t: "Python, bac à sable", u: "/python/", x: "console éditeur écrire lancer exécuter programme code tester input print projet devoirs" },
+  { i: "📄", t: "Fiches de révision", u: "/fiches/", x: "fiche résumé imprimer pdf réviser contrôle DS quiz erreurs essentiel cours" },
   { i: "🧠", t: "Cartes mentales", u: "/cartes/", x: "carte mentale résumé fiche révision vue d'ensemble" },
   { i: "⚙️", t: "Réglages", u: "#reglages", x: "taille du texte sombre clair thème animations réduites calme intro" },
   { i: "🎬", t: "Revoir l'intro", u: "/intro/", x: "introduction animation démarrage" },
