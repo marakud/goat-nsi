@@ -140,7 +140,7 @@ a.home,a.goatback{min-height:44px;display:inline-flex;align-items:center}
 .goat-nav-sp{height:calc(72px + env(safe-area-inset-bottom))}
 :root{--goat-nav:calc(65px + env(safe-area-inset-bottom))}
 body.en-lecon .goat-nav,body.en-lecon .goat-nav-sp{display:none!important}
-html:has(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):focus,textarea:focus,[contenteditable]:focus) .goat-nav{display:none!important}
+html.clavier .goat-nav{display:none!important}
 .goat-maj{bottom:calc(var(--goat-nav) + 12px)}
 @media print{.goat-nav,.goat-nav-sp{display:none!important}}`;
   document.head.appendChild(st);
@@ -151,6 +151,15 @@ html:has(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([typ
   // « Chercher » : sur l'accueil, on va directement dans la barre de recherche
   const chercher = () => { const q = document.getElementById("rq"); if (!q) return false; q.scrollIntoView({ block: "center", behavior: R.calme ? "auto" : "smooth" }); q.focus({ preventScroll: true }); return true; };
   n.querySelector('a[href*="chercher"]').addEventListener("click", e => { if (chercher()) e.preventDefault(); });
+  // la barre ne se cache que si le clavier du téléphone est vraiment ouvert (l'écran visible rétrécit),
+  // pas simplement parce qu'un champ a le focus : sur ordinateur, ou avant que le clavier sorte, elle reste là.
+  const vv = window.visualViewport;
+  if (vv) {
+    let haut = vv.height;
+    const maj = () => { haut = Math.max(haut, vv.height); root.classList.toggle("clavier", vv.height < haut - 150); };
+    vv.addEventListener("resize", maj);
+    addEventListener("orientationchange", () => { haut = 0; setTimeout(maj, 400); });
+  }
   if (/chercher/.test(location.search)) { history.replaceState(null, "", location.pathname + location.hash); setTimeout(chercher, 150); }
 }
 if (document.readyState === "loading") addEventListener("DOMContentLoaded", barre); else barre();
