@@ -168,7 +168,7 @@ $("evcode").value = Array.from(crypto.getRandomValues(new Uint8Array(5)), b => "
 function evLink() {
   const ids = [...$("evu").querySelectorAll("input:checked")].map(x => x.value), code = $("evcode").value.trim().replace(/[^\w-]/g, "") || "classe";
   const path = `/parcours/?eval=${encodeURIComponent(code)}${ids.length && ids.length < U.length ? "&etapes=" + ids.join(",") : ""}`;
-  $("evlink").innerHTML = ids.length ? item(`Évaluation blanche (sujet ${code})`, path) : `<p style="font-weight:700">Coche au moins une étape.</p>`;
+  $("evlink").innerHTML = ids.length ? item(`Évaluation blanche (sujet ${code})`, path) + item("🎯 Veille de DS sur ces étapes (révision, sans note)", `/parcours/?veille=${ids.join(",")}`) : `<p style="font-weight:700">Coche au moins une étape.</p>`;
 }
 $("evu").onchange = evLink; $("evcode").oninput = evLink; evLink();
 

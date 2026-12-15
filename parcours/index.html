@@ -245,6 +245,7 @@ ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,
   <div class="chips"><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/">📊 Mon bilan</a><a class="chip" href="/cartes/">🧠 Cartes mentales</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
   <button type="button" class="review defi" id="defi"><span style="font-size:30px">⭐</span><span><b>Défi du jour</b><span id="defitxt"></span></span></button>
   <button type="button" class="review" id="evalb" style="background:var(--deep);color:#fff;box-shadow:0 5px 0 #000"><span style="font-size:30px">📝</span><span><b>Évaluation blanche</b><span id="evaltxt">20 points · 25 minutes · comme un vrai contrôle</span></span></button>
+  <button type="button" class="review" id="veilleb" style="background:#0e5e73;color:#fff;box-shadow:0 5px 0 #073846"><span style="font-size:30px">🎯</span><span><b>Veille de DS</b><span>15 questions sur les étapes du contrôle, tes erreurs d'abord</span></span></button>
   <button type="button" class="review" id="review" hidden><span style="font-size:30px">🔁</span><span><b>Révision</b><span id="revtxt"></span></span></button>
   <div id="units"></div>
   <footer>Objectif du jour : 20 XP · Progression gardée sur ton appareil, rien n'est envoyé.</footer>
@@ -272,7 +273,7 @@ ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,
 <dialog class="why" id="why" aria-labelledby="whyt"><div class="whyin"><div class="whytop"><h2 id="whyt"></h2><button type="button" class="x" id="whyx" aria-label="Fermer">✕</button></div><div id="whyb"></div><button type="button" class="big" id="whyok">J'ai compris</button></div></dialog>
 <dialog class="why" id="bdgd" aria-labelledby="bdgt"><div class="whyin"><div class="whytop"><h2 id="bdgt">🏅 Mes badges</h2><button type="button" class="x" id="bdgx" aria-label="Fermer">✕</button></div><div id="bdgbody"></div><button type="button" class="big" id="bdgok">Fermer</button></div></dialog>
 <dialog class="why" id="evd" aria-labelledby="evt"><div class="whyin"><div class="whytop"><h2 id="evt">📝 Évaluation blanche</h2><button type="button" class="x" id="evx" aria-label="Fermer">✕</button></div>
- <ul class="evrules"><li>20 points : des questions (1 point) et 2 fonctions à écrire (2 points chacune).</li><li>25 minutes. Pas de vies, pas d'aide, pas de correction pendant l'épreuve.</li><li>À la fin : ta note sur 20 et la correction détaillée.</li></ul>
+ <ul class="evrules" id="evrules"><li>20 points : des questions (1 point) et 2 fonctions à écrire (2 points chacune).</li><li>25 minutes. Pas de vies, pas d'aide, pas de correction pendant l'épreuve.</li><li>À la fin : ta note sur 20 et la correction détaillée.</li></ul>
  <div id="evsub"></div><button type="button" class="big" id="evgo">Commencer l'évaluation</button></div></dialog>
 <dialog class="anim" id="anim" aria-label="Animation du code"><div class="animbar">▶ Animation<button type="button" class="back" id="animback">↩ Retour à la leçon</button></div><iframe id="animf" title="Animation du code, ligne par ligne"></iframe></dialog>
 <script src="/engine/pourquoi.js"></script>
@@ -387,7 +388,7 @@ function renderPath() {
       if (cur && !firstCur) firstCur = `${u.id}-${li}`;
       const cls = done ? "done" : open ? (cur ? "cur" : "") : "locked";
       const icon = done ? "★" : open ? "▶" : "🔒";
-      return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur && firstCur === `${u.id}-${li}` ? '<span class="go-tag">Commencer</span>' : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
+      return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${cur && firstCur === `${u.id}-${li}` ? "Commencer : " : ""}${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur && firstCur === `${u.id}-${li}` ? '<span class="go-tag">Commencer</span>' : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
     }).join("");
     return `<section class="unit" id="u-${u.id}" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">Mission →</a></span></div><div class="nodes">${nodes}</div></section>`;
   }
@@ -453,6 +454,20 @@ function startReview() {
   L = { review: true, queue: ids.map(id => EX[id]), total: ids.length, good: 0, hearts: HEARTS, mistakes: 0 };
   show("lesson"); renderHearts(); nextEx();
 }
+// ---------- veille de DS : 15 questions sur les étapes choisies, les erreurs d'abord ----------
+const VEILLE_N = 15;
+function startVeille(ids) {
+  const units = UNITS.filter(u => ids.includes(u.id)); if (!units.length) return;
+  const errs = shuffle(S.err.filter(id => EX[id] && ids.includes(EX[id].unit.id))).slice(0, 8).map(id => EX[id]);
+  const pris = new Set(errs.map(e => e.id));
+  const pools = units.map(u => shuffle(u.lessons.flatMap(l => l.ex).map(e => EX[e.id]).filter(e => !pris.has(e.id) && e.t !== "fonction" && e.t !== "paires")));
+  const autres = []; let k = 0;
+  while (errs.length + autres.length < VEILLE_N - 1 && pools.some(p => p.length)) { const p = pools[k++ % pools.length]; if (p.length) autres.push(p.pop()); }
+  const fns = shuffle(units.flatMap(u => u.lessons.flatMap(l => l.ex)).filter(e => e.t === "fonction" && !pris.has(e.id))).slice(0, 1).map(e => EX[e.id]);
+  const queue = errs.concat(shuffle(autres.concat(fns))).slice(0, VEILLE_N);
+  L = { review: true, veille: ids, rate: {}, queue, total: queue.length, good: 0, hearts: HEARTS + 2, mistakes: 0 };
+  show("lesson"); renderHearts(); nextEx();
+}
 function renderHearts(hit) { $("hearts").textContent = "❤️ " + L.hearts; $("hearts").setAttribute("aria-label", L.hearts + " vies"); if (hit) { $("hearts").classList.remove("hit"); void $("hearts").offsetWidth; $("hearts").classList.add("hit"); } }
 $("quit").onclick = () => {
   if (L.exam) { if (!confirm("Abandonner l'évaluation blanche ? Elle ne sera pas notée.")) return; clearInterval(L.tick); $("hearts").className = "hearts"; }
@@ -469,7 +484,7 @@ function nextEx() {
   $("check").disabled = true; $("check").hidden = false;
   $("sheet").className = "sheet";
   const box = $("ex"); box.style.pointerEvents = "";
-  box.innerHTML = `<div class="kind">${L.exam ? `📝 Question ${L.results.length + 1} / ${L.total}${e.t === "fonction" ? " (2 points)" : ""} · ` : L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
+  box.innerHTML = `<div class="kind">${L.exam ? `📝 Question ${L.results.length + 1} / ${L.total}${e.t === "fonction" ? " (2 points)" : ""} · ` : L.veille ? "🎯 Veille de DS · " : L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
   ({ qcm: viewQcm, trous: viewTrous, ordre: viewOrdre, bug: viewBug, saisie: viewSaisie, paires: viewPaires, fonction: viewFonction, tableau: viewTableau })[e.t](e, box);
   $("check").hidden = e.t === "paires";
 }
@@ -646,6 +661,7 @@ function answer(ok) {
   $("check").disabled = true; $("ex").style.pointerEvents = "none";
   if (e.t === "qcm") $("ex").querySelectorAll(".opt").forEach((b, k) => { b.classList.remove("sel"); if (cur.opts[k].i === 0) b.classList.add("right"); else if (k === cur.sel) b.classList.add("wrong"); });
   if (e.t !== "paires") { if (ok) sndOk(); else { loseHeart(); L.queue.push(e); } }
+  if (!ok && L.veille) L.rate[e.unit.id] = (L.rate[e.unit.id] || 0) + 1;
   if (ok) { L.good++; if (L.review && !cur.wrongOnce) S.err = S.err.filter(x => x !== e.id); save(); }
   $("bar").style.width = (L.good / L.total * 100) + "%";
   const out = L.hearts <= 0;
@@ -704,7 +720,16 @@ function examPick(ids, seed) {
   return draw(qs, qs.length).concat(fns);
 }
 let examPreset = null;
+const EV_RULES = $("evrules").innerHTML;
+let dlgVeille = false;
+function openVeille() {
+  openExam(); dlgVeille = true;
+  $("evt").textContent = "🎯 Veille de DS";
+  $("evrules").innerHTML = "<li>Coche les étapes de ton contrôle.</li><li>15 questions : d'abord celles que tu as ratées, puis d'autres tirées au hasard.</li><li>5 vies, la correction après chaque question. À la fin : ce qu'il faut encore revoir.</li>";
+  $("evgo").textContent = "Commencer la révision";
+}
 function openExam(preset) {
+  dlgVeille = false; $("evt").textContent = "📝 Évaluation blanche"; $("evrules").innerHTML = EV_RULES; $("evgo").textContent = "Commencer l'évaluation";
   examPreset = preset || null;
   const ids = preset ? preset.ids : UNITS.map(u => u.id);
   $("evsub").innerHTML = (preset ? `<p style="margin:0 0 6px;font-weight:800">Sujet donné par ton professeur (code ${esc(preset.seed)}).</p>` : `<p style="margin:0 0 6px;font-weight:800">Sur quelles étapes ?</p>`)
@@ -716,10 +741,12 @@ function openExam(preset) {
   $("evd").showModal();
 }
 $("evalb").onclick = () => openExam();
+$("veilleb").onclick = () => openVeille();
 $("evx").onclick = () => $("evd").close();
 $("evgo").onclick = () => {
   const ids = [...$("evsub").querySelectorAll("input:checked")].map(x => x.value);
   if (!ids.length) { alert("Choisis au moins une étape."); return; }
+  if (dlgVeille) { $("evd").close(); startVeille(ids); return; }
   const seed = examPreset ? examPreset.seed : Math.random().toString(36).slice(2, 8);
   $("evd").close(); startExam(ids, seed);
 };
@@ -778,12 +805,13 @@ function examFinish(timeUp) {
 function finish() {
   const special = L.review || L.daily;
   const first = !special && !S.done[`${L.unit.id}-${L.li}`];
-  const gain = L.daily ? 10 : L.review ? 5 : first ? 10 + (L.mistakes ? 0 : 5) : 5;
+  const gain = L.veille ? 15 : L.daily ? 10 : L.review ? 5 : first ? 10 + (L.mistakes ? 0 : 5) : 5;
   const t = dayStr();
   const gelGagne = jourActif();
   S.xp += gain; S.dayXp += gain;
   if (!special) { S.done[`${L.unit.id}-${L.li}`] = 1; if (!L.mistakes) S.perfect = (S.perfect || 0) + 1; }
   if (L.review) S.reviews = (S.reviews || 0) + 1;
+  if (L.veille) S.veilles = (S.veilles || 0) + 1;
   if (L.daily) { S.defis = (S.defis || 0) + 1; S.defiDay = t; }
   S.best = Math.max(S.best || 0, S.streak);
   save();
@@ -794,8 +822,8 @@ function finish() {
   const prec = Math.round(L.total / (L.total + L.mistakes) * 100);
   const goalHit = S.dayXp >= GOAL && S.dayXp - gain < GOAL;
   $("endbox").innerHTML = `<div class="confetti" id="conf"></div><img src="/icons/goat.svg" alt="">
-   <h2>${L.daily ? "Défi relevé !" : L.review ? "Révision terminée !" : L.mistakes ? "Leçon terminée !" : "Sans faute !"}</h2>
-   <p>${goalHit ? "Objectif du jour atteint 🎯" : L.daily ? "Reviens demain pour un nouveau défi ⭐" : L.review ? "Les exercices réussis quittent ta liste de révision." : `« ${esc(L.unit.lessons[L.li].title)} » est validée.`}</p>
+   <h2>${L.veille ? "Veille de DS terminée !" : L.daily ? "Défi relevé !" : L.review ? "Révision terminée !" : L.mistakes ? "Leçon terminée !" : "Sans faute !"}</h2>
+   <p>${L.veille ? veilleBilan() : goalHit ? "Objectif du jour atteint 🎯" : L.daily ? "Reviens demain pour un nouveau défi ⭐" : L.review ? "Les exercices réussis quittent ta liste de révision." : `« ${esc(L.unit.lessons[L.li].title)} » est validée.`}</p>
    ${fresh.length ? `<div class="newb">${fresh.map(b => `<span>Nouveau badge : ${b.e} ${esc(b.t)}</span>`).join("")}</div>` : ""}
    ${gelGagne ? `<div class="newb"><span>❄️ Joker de série gagné : si tu rates un jour, ta série est sauvée.</span></div>` : ""}
    <div class="tiles3">
@@ -808,13 +836,18 @@ function finish() {
   $("endgo").onclick = () => { L = null; show("path"); renderPath(); };
   $("endgo").focus({ preventScroll: true });
 }
+function veilleBilan() {
+  const r = Object.entries(L.rate).sort((a, b) => b[1] - a[1]).map(([id]) => UNITS.find(u => u.id === id)).filter(Boolean);
+  return !r.length ? "Tout juste du premier coup : tu es prêt pour le DS 💪"
+    : `À revoir encore avant le DS : <b>${r.map(u => esc(u.title)).join(", ")}</b>. Les questions ratées sont dans ta révision 🔁, et la fiche t'attend : <a href="/fiches/#${r[0].id}" style="color:inherit;font-weight:800">📄 fiche de révision</a>.`;
+}
 function fail() {
-  const u = L.unit, li = L.li, rev = L.review, daily = L.daily;
+  const u = L.unit, li = L.li, rev = L.review, daily = L.daily, veille = L.veille;
   $("endbox").innerHTML = `<img src="/icons/goat.svg" alt="" style="animation:none;filter:grayscale(.6)">
    <h2>Plus de vies 💔</h2><p>Pas grave : chaque erreur est notée, tu la retrouveras en révision. Relis l'explication et réessaie.</p>
    <button type="button" class="big" id="retry">Réessayer</button><button type="button" class="big alt" id="back">Retour au parcours</button>`;
   show("end");
-  $("retry").onclick = () => rev ? startReview() : daily ? startDefi() : startLesson(u, li);
+  $("retry").onclick = () => veille ? startVeille(veille) : rev ? startReview() : daily ? startDefi() : startLesson(u, li);
   $("back").onclick = () => { L = null; show("path"); renderPath(); };
 }
 function confetti() {
@@ -828,16 +861,17 @@ renderPath();
 // ---------- liens de séance : /parcours/?lecon=listes-2 ouvre directement la leçon 2 de l'étape « listes » ; ?defi ouvre le défi du jour ----------
 (() => {
   const q = new URLSearchParams(location.search);
-  if (!q.has("lecon") && !q.has("defi") && !q.has("eval")) return;
+  if (!q.has("lecon") && !q.has("defi") && !q.has("eval") && !q.has("veille")) return;
   history.replaceState(null, "", location.pathname + location.hash);
   const m = (q.get("lecon") || "").match(/^([a-z0-9]+)-(\d+)$/), u = m && UNITS.find(x => x.id === m[1]), li = m ? +m[2] - 1 : -1;
   if (u && u.lessons[li]) { if (li === 0 && !S.why[u.id]) showWhy(u, () => startLesson(u, li)); else startLesson(u, li); }
   else if (q.has("defi") && S.defiDay !== dayStr()) startDefi();
+  else if (q.has("veille")) { const ids = (q.get("veille") || "").split(",").filter(id => UNITS.some(u => u.id === id)); if (ids.length) startVeille(ids); else openVeille(); }
   else if (q.has("eval") && !q.get("eval")) openExam();
   else if (q.has("eval")) { const ids = (q.get("etapes") || "").split(",").filter(id => UNITS.some(u => u.id === id)); openExam({ seed: q.get("eval") || "classe", ids: ids.length ? ids : UNITS.map(u => u.id) }); }
 })();
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
-window.PARC = { get S() { return S; }, get L() { return L; }, get cur() { return cur; }, EX, startLesson, nextEx, startReview, startDefi, defiIds, animCode, UNITS, examPick, startExam, examFinish }; // pour les tests
+window.PARC = { get S() { return S; }, get L() { return L; }, get cur() { return cur; }, EX, startLesson, nextEx, startReview, startVeille, openVeille, startDefi, defiIds, animCode, UNITS, examPick, startExam, examFinish }; // pour les tests
 </script>
 </body>
 </html>
