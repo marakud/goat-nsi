@@ -64,7 +64,24 @@ a.card:active{transform:translateY(2px)}
 @media(max-width:520px){.daily{grid-template-columns:auto minmax(0,1fr)}.daily .arrow{display:none}}
 footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin-top:36px}
 @media(prefers-reduced-motion:reduce){.hero img{animation:none}.card{transition:none}}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 28px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 24px}
+.daily .kick[hidden]{display:none}
+.daily .kick{display:block;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--lime)}
+#recherche{margin-bottom:28px}
+/* sur téléphone : cartes des missions compactes (image à gauche), pour moins défiler */
+@media(max-width:600px){
+ .grid{gap:12px}
+ .card{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:center;padding:12px;border-radius:20px;box-shadow:0 5px 0 light-dark(#ddd2ff,#0c0524)}
+ .card .thumb{grid-row:1/4;width:84px;height:84px;border-radius:14px}
+ .card .thumb svg{width:150%;height:auto;flex:none}
+ .card h4{font-size:19px}
+ .card>p{display:none}
+ .card .meta{margin:0;padding:0}
+ .card .cta{display:none}
+ .theme-h{padding:8px 12px}
+ .theme-h p{font-size:14px}
+ .theme-h small{display:none}
+}
 .quick a,.quick button{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:999px;background:light-dark(#fff,#2a1a63);color:inherit;border:3px solid light-dark(#ddd2ff,#45358a);font:800 15px Nunito,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .themes{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:-6px 0 6px}
 .themes a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;background:light-dark(#fff,#2a1a63);border:3px solid light-dark(#ddd2ff,#45358a);color:inherit;text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
@@ -96,14 +113,14 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 
 <main class="band">
  <div class="wrap">
-  <div id="recherche"></div>
-  <a class="daily" href="/parcours/">
+  <a class="daily" href="/parcours/" id="daily">
    <span class="ico" aria-hidden="true">▶</span>
-   <span><h2>Le parcours</h2><p>2 minutes par jour : des mini-leçons, 3 vies, des XP et ta série de jours.</p>
+   <span><small class="kick" id="dk" hidden>Reprendre où tu en étais</small><h2 id="dh">Le parcours</h2><p id="dp">2 minutes par jour : des mini-leçons, 3 vies, des XP et ta série de jours.</p>
     <span class="stats" id="parc" hidden><span class="pill" id="parc-streak"></span><span class="pill" id="parc-xp"></span></span></span>
    <span class="arrow" aria-hidden="true">→</span>
   </a>
-  <nav class="quick" aria-label="Raccourcis"><a href="/parcours/?defi">⭐ Défi du jour</a><a href="/bilan/">📊 Mon bilan</a><a href="/python/">🐍 Python</a><a href="/cartes/">🧠 Cartes mentales</a><a href="/fiches/">📄 Fiches</a><button type="button" onclick="GOAT_REGLAGES.open()">⚙️ Réglages</button></nav>
+  <nav class="quick" aria-label="Raccourcis"><a href="/parcours/?defi">⭐ Défi du jour</a><a href="/python/">🐍 Python</a><a href="/fiches/">📄 Fiches</a><button type="button" onclick="GOAT_REGLAGES.open()">⚙️ Réglages</button></nav>
+  <div id="recherche"></div>
   <h2>Les missions, par thème du programme</h2>
   <nav class="themes" aria-label="Thèmes du programme"><a href="#t-prog">🐍 Langages et programmation</a><a href="#t-construits">📦 Types construits</a><a href="#t-base">🔢 Types et valeurs de base</a><a href="#t-algo">⚙️ Algorithmique</a><a href="#t-tables">📊 Données en tables</a><a href="#t-archi">🖥️ Architecture et réseaux</a><a href="#t-web">🌐 Le Web</a><a href="#t-histoire">📜 Histoire</a></nav>
   <section class="theme" id="t-prog" aria-labelledby="th-prog">
@@ -291,6 +308,10 @@ document.querySelectorAll("[data-key]").forEach(e=>{try{const d=JSON.parse(local
 // parcours : XP et série
 try{const p=JSON.parse(localStorage.getItem("parcours")||"null");if(p&&p.xp){const d=new Date(),f=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`,y=new Date(d);y.setDate(d.getDate()-1);
  const st=(p.last===f(d)||p.last===f(y))?p.streak:0;document.getElementById("parc-streak").textContent=`🔥 ${st} jour${st>1?"s":""}`;document.getElementById("parc-xp").textContent=`⚡ ${p.xp} XP`;document.getElementById("parc").hidden=false}}catch(x){}
+
+// bouton « Reprendre » : la prochaine leçon du parcours, en un toucher
+try{const n=JSON.parse(localStorage.getItem("parcours-next")||"null");if(n&&n.d&&n.t){const a=document.getElementById("daily");a.href="/parcours/?reprendre";
+ document.getElementById("dk").hidden=false;document.getElementById("dh").textContent=n.t;document.getElementById("dp").textContent=`Étape ${n.n} · ${n.u}`;a.setAttribute("aria-label",`Reprendre le parcours : ${n.t}, étape ${n.n}, ${n.u}`)}}catch(x){}
 
 // installation de l'appli
 let deferred=null;const ib=document.getElementById("install");

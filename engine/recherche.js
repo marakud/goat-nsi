@@ -69,7 +69,7 @@ host.innerHTML = `<style>
 .rch input::placeholder{color:light-dark(#6b5f96,#b5a8e6)}
 .rch .clr{width:44px;height:44px;border-radius:12px;border:0;background:light-dark(#efe8ff,#3a2a7a);color:inherit;font-size:18px;cursor:pointer}
 .rch .sug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
-.rch .sug button{min-height:36px;padding:2px 12px;border-radius:999px;border:2px solid light-dark(#ddd2ff,#45358a);background:transparent;color:inherit;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
+.rch .sug button{min-height:44px;min-width:44px;padding:2px 12px;border-radius:999px;border:2px solid light-dark(#ddd2ff,#45358a);background:transparent;color:inherit;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
 .rch .res{margin:10px 0 0;background:light-dark(#fff,#2a1a63);border:3px solid light-dark(#ddd2ff,#45358a);border-radius:18px;padding:6px;max-height:min(70dvh,640px);overflow:auto}
 .rch .res h3{font:800 13px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:light-dark(#5e5287,#c4b8ef);margin:10px 10px 4px}
 .rch .res a{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;color:inherit;text-decoration:none;animation:rchIn .25s ease-out backwards}

@@ -64,16 +64,16 @@ h1{font:800 32px/1.1 "Baloo 2",sans-serif;margin:18px 0 4px}
 .filled{animation:pop .4s cubic-bezier(.3,1.5,.6,1)}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-.tray{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:3px solid var(--line);box-shadow:0 -8px 30px rgba(20,10,51,.25);padding:10px 0 max(env(safe-area-inset-bottom),12px)}
+.tray{position:fixed;left:0;right:0;bottom:var(--goat-nav,0px);z-index:6;background:var(--panel);border-top:3px solid var(--line);box-shadow:0 -8px 30px rgba(20,10,51,.25);padding:10px 0 max(env(safe-area-inset-bottom),12px)}
 .tray p{margin:0 0 6px;font-weight:800}
 .tray .chips{display:flex;flex-wrap:wrap;gap:6px;max-height:24dvh;overflow:auto}
-.tray .chips button{min-height:40px;padding:4px 12px;border-radius:12px;background:var(--soft);border:3px solid var(--line);font-size:14px;text-align:left}
+.tray .chips button{min-height:44px;padding:4px 12px;border-radius:12px;background:var(--soft);border:3px solid var(--line);font-size:14px;text-align:left}
 .tray .chips button.sel{background:var(--lime);border-color:var(--lime);color:#22124f}
 .tray .chips button.shake{border-color:var(--bad)}
 body.trayon{padding-bottom:36dvh}
 .done{background:var(--good);color:#fff;border-radius:16px;padding:10px 14px;font-weight:800;margin:0 0 4px}
 /* fiche d'une branche */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--panel);border-top:6px solid var(--c);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(20,10,51,.3);padding:14px 0 max(env(safe-area-inset-bottom),14px);max-height:60dvh;overflow:auto;animation:up .3s ease-out}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--panel);border-top:6px solid var(--c);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(20,10,51,.3);padding:14px 0 max(env(safe-area-inset-bottom),14px);max-height:60dvh;overflow:auto;animation:up .3s ease-out}
 @keyframes up{from{transform:translateY(100%)}}
 .sheet h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:0;flex:1}
 .sheet .hd{display:flex;align-items:center;gap:10px;margin:0 0 6px}

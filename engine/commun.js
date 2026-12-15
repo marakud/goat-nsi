@@ -19,7 +19,7 @@ function apply() {
 apply();
 const css = document.createElement("style");
 css.textContent = `
-html[data-taille] body>:not(dialog):not(.goat-maj):not(script):not(style){zoom:var(--goat-z)}
+html[data-taille] body>:not(dialog):not(.goat-maj):not(.goat-nav):not(script):not(style){zoom:var(--goat-z)}
 html.calme *,html.calme *::before,html.calme *::after{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
 .goat-maj{position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),16px);transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:8px;width:min(440px,calc(100vw - 24px));background:#22124f;color:#fff;border:3px solid #c8f53a;border-radius:18px;padding:10px 10px 10px 16px;font:800 15px/1.3 Nunito,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .goat-maj span{flex:1}
@@ -117,6 +117,43 @@ function chapitres() {
   deco();
 }
 if (document.readyState === "loading") addEventListener("DOMContentLoaded", chapitres); else chapitres();
+
+/* ---------- barre de navigation du bas, la même sur toutes les pages élèves ----------
+   Cachée dans l'Espace prof, l'intro, les animations intégrées, pendant une leçon (body.en-lecon) et quand le clavier est ouvert. */
+const NAV = [["/", "🏠", "Accueil", p => p === "/" || p === "/index.html"], ["/parcours/", "▶️", "Parcours", p => p.startsWith("/parcours")],
+  ["/cartes/", "🧠", "Cartes", p => p.startsWith("/cartes")], ["/bilan/", "📊", "Bilan", p => p.startsWith("/bilan")], ["/?nointro=1&chercher=1", "🔎", "Chercher", () => false]];
+function barre() {
+  const p = location.pathname;
+  if (window.top !== window || /^\/(prof|intro|anim)\//.test(p) || document.querySelector(".goat-nav")) return;
+  const st = document.createElement("style");
+  st.textContent = `
+.goat-nav,.goat-nav *{box-sizing:border-box}
+.goat-nav{display:block!important;margin:0!important;width:auto;flex-wrap:nowrap;position:fixed;left:0;right:0;bottom:0;z-index:40;background:light-dark(#fff,#1d0f47);border-top:3px solid light-dark(#ddd2ff,#45358a);padding:4px max(6px,env(safe-area-inset-left)) max(env(safe-area-inset-bottom),4px) max(6px,env(safe-area-inset-right));box-shadow:0 -6px 20px rgba(20,10,51,.12)}
+.goat-nav ul{list-style:none;margin:0 auto;padding:0;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.goat-nav li{margin:0;padding:0}
+.goat-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:54px;border-radius:14px;color:light-dark(#5e5287,#c4b8ef);text-decoration:none;font:800 12.5px/1.15 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.goat-nav a span{font-size:22px;line-height:1.2}
+.goat-nav a[aria-current=page]{color:light-dark(#5a2ee0,#c8f53a);background:light-dark(#efe8ff,#2a1a63)}
+.goat-nav a:active{transform:scale(.94)}
+.goat-nav a:focus-visible{outline:3px solid #c8f53a;outline-offset:-3px}
+a.home,a.goatback{min-height:44px;display:inline-flex;align-items:center}
+.goat-nav-sp{height:calc(72px + env(safe-area-inset-bottom))}
+:root{--goat-nav:calc(65px + env(safe-area-inset-bottom))}
+body.en-lecon .goat-nav,body.en-lecon .goat-nav-sp{display:none!important}
+html:has(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):focus,textarea:focus,[contenteditable]:focus) .goat-nav{display:none!important}
+.goat-maj{bottom:calc(var(--goat-nav) + 12px)}
+@media print{.goat-nav,.goat-nav-sp{display:none!important}}`;
+  document.head.appendChild(st);
+  const n = document.createElement("nav"); n.className = "goat-nav"; n.setAttribute("aria-label", "Navigation principale");
+  n.innerHTML = `<ul>${NAV.map(([h, e, t, m]) => `<li><a href="${h}"${m(p) ? ' aria-current="page"' : ""}><span aria-hidden="true">${e}</span>${t}</a></li>`).join("")}</ul>`;
+  const sp = document.createElement("div"); sp.className = "goat-nav-sp"; sp.setAttribute("aria-hidden", "true");
+  document.body.append(sp, n);
+  // « Chercher » : sur l'accueil, on va directement dans la barre de recherche
+  const chercher = () => { const q = document.getElementById("rq"); if (!q) return false; q.scrollIntoView({ block: "center", behavior: R.calme ? "auto" : "smooth" }); q.focus({ preventScroll: true }); return true; };
+  n.querySelector('a[href*="chercher"]').addEventListener("click", e => { if (chercher()) e.preventDefault(); });
+  if (/chercher/.test(location.search)) { history.replaceState(null, "", location.pathname + location.hash); setTimeout(chercher, 150); }
+}
+if (document.readyState === "loading") addEventListener("DOMContentLoaded", barre); else barre();
 
 /* ---------- mise à jour de l'appli ---------- */
 function toast() {

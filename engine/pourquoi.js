@@ -338,7 +338,7 @@ function css() {
 .pq small{display:block;font:800 12px Nunito,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:light-dark(#5a2ee0,#c8f53a)}
 .pq-obj{margin:2px 0 0;font-weight:700;line-height:1.45}
 .pq details{margin-top:10px}
-.pq summary{cursor:pointer;font-weight:800;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;background:light-dark(#efe8ff,#3a2a7a)}
+.pq summary{cursor:pointer;font-weight:800;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:light-dark(#efe8ff,#3a2a7a)}
 .pq summary::-webkit-details-marker{display:none}
 .pq summary::after{content:"▾";transition:transform .2s}
 .pq details[open] summary::after{transform:rotate(180deg)}

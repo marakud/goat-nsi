@@ -126,6 +126,9 @@ Après une correction, vérifier les réponses : chaque exercice marqué `run: 1
 - les **réglages** (bouton ⚙️) : taille du texte, clair/sombre, animations réduites, intro au démarrage ;
 - le **service worker** et le bandeau **« Nouvelle version de GOAT NSI »**, qui s'affiche quand un téléphone
   reçoit une mise à jour pendant que l'appli est ouverte. Il faut toujours augmenter `VERSION` dans `sw.js`.
+- la **barre de navigation du bas** (Accueil, Parcours, Cartes, Bilan, Chercher), la même sur toutes les pages
+  élèves. Elle est cachée dans l'Espace prof, l'intro, les animations intégrées, pendant une leçon
+  (`body.en-lecon`) et quand le clavier est ouvert. Sa hauteur est dans la variable CSS `--goat-nav`.
 
 Une nouvelle page doit charger `<script src="/engine/commun.js"></script>` juste après `<meta charset="utf-8">`,
 et être ajoutée à `PAGES` dans `sw.js`.
@@ -255,6 +258,15 @@ La page `/histoire/` a 4 chapitres : `#frise` (36 événements filtrables par p�
 
 `engine/programme.js` liste les contenus du programme de 1ère (BO spécial n° 1 du 22 janvier 2019) et, pour chacun, les étapes et les pages de l'appli.
 L'Espace prof l'affiche dans « 📋 Couverture du programme officiel », avec la part des leçons faites par les élèves du tableau de suivi. La section s'imprime seule.
+
+## Ergonomie sur téléphone
+
+- **Reprendre** : le parcours et l'accueil ont un gros bouton qui ouvre directement la prochaine leçon
+  (`/parcours/?reprendre`). Le parcours enregistre cette leçon dans `localStorage["parcours-next"]` pour l'accueil.
+- **Thèmes repliables** : dans le parcours, seul le thème en cours est ouvert ; les étapes terminées sont
+  réduites à une rangée d'étoiles.
+- **Zones de toucher** : tous les boutons et liens font au moins 44 px de haut (taille conseillée pour un doigt).
+- Sur téléphone, les cartes des missions de l'accueil sont compactes (image à gauche, sans description).
 
 ## Pour donner envie de revenir
 
