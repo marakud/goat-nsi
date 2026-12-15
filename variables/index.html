@@ -486,6 +486,7 @@ $("snd").onclick=()=>{SOUND=!SOUND;$("snd").textContent="Son : "+(SOUND?"oui":"n
 $("spd").onclick=()=>{SPD=SPD===1?.45:SPD===.45?1.8:1;$("spd").textContent="Vitesse : "+(SPD===1?"normale":SPD<1?"rapide":"lente");$("spd").setAttribute("aria-pressed",SPD!==1)};
 let start=0;
 try{const sv=JSON.parse(localStorage.getItem("vars-boites")||"null");if(sv){if(Array.isArray(sv.stars)&&sv.stars.length===DEF.length)stars=sv.stars;if(Array.isArray(sv.dstars)&&sv.dstars.length===DND.length)dstars=sv.dstars;if(sv.ci>=0&&sv.ci<CH.length)start=sv.ci}}catch(e){}
+{const mc=location.hash.match(/^#chap=(\d+)$/);if(mc&&CH[+mc[1]-1])start=+mc[1]-1;} // #chap=N : lien direct vers un chapitre
 loadCh(start);
 }
 </script>

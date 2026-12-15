@@ -172,3 +172,12 @@ Le contenu est dans `cartes/cartes.js` (4 branches de 3 bulles par carte) ; les 
 plus le nombre mystère), `#glouton` (rendu de monnaie, système de pièces où le glouton échoue, sac à dos comparé à la
 meilleure solution) et `#knn` (nuage de points : on touche pour placer un fruit, on choisit k).
 Les étapes du parcours correspondantes sont `tri`, `dicho`, `glouton` et `kppv`.
+
+## Recherche (accueil)
+
+`engine/recherche.js` ajoute sur l'accueil une barre « 🔍 Chercher dans GOAT NSI » : les résultats s'affichent pendant la
+frappe (sans accents ni majuscules à respecter), regroupés en Missions, Algorithmes, Parcours, Cartes mentales et Pages,
+avec les mots trouvés surlignés. L'index est construit au premier usage en lisant les fichiers de l'appli (`mission.js`,
+les pages variables / boucle-for / conversion, `parcours/lecons.js`, `cartes/cartes.js`) : un nouveau chapitre ou une
+nouvelle leçon est trouvable sans rien faire. Ça marche hors connexion.
+Un lien `/<mission>/#chap=N` ouvre directement le chapitre N d'une mission ; `/parcours/?eval` ouvre l'évaluation blanche.

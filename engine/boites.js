@@ -1154,6 +1154,8 @@ try { const sv = JSON.parse(localStorage.getItem(M.key) || "null"); if (sv) { if
 let HC = "";
 try { if (location.hash.startsWith("#code=")) HC = decodeURIComponent(location.hash.slice(6)); } catch (e) {}
 if (HC) { const si = CH.findIndex(c => c.sandbox); if (si >= 0) { SB = HC; start = si; } else HC = ""; }
+// #chap=N : ouvre directement le chapitre N (1 = le premier), par exemple depuis la recherche de l'accueil
+{ const mc = location.hash.match(/^#chap=(\d+)$/); if (mc && CH[+mc[1] - 1]) start = +mc[1] - 1; }
 loadCh(start);
 if (HC) { document.body.classList.add("replay"); if (window.top !== window) document.querySelector(".goatback").hidden = true; runSandbox(false); }
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");

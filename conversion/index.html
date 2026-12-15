@@ -283,6 +283,7 @@ function chDefis() {
   draw();
 }
 
+{ const mc = location.hash.match(/^#chap=(\d+)$/); if (mc && CH[+mc[1] - 1]) ci = +mc[1] - 1; } // #chap=N : lien direct vers un chapitre
 load(ci < CH.length ? ci : 0);
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
 })();

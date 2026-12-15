@@ -799,6 +799,7 @@ renderPath();
   const m = (q.get("lecon") || "").match(/^([a-z0-9]+)-(\d+)$/), u = m && UNITS.find(x => x.id === m[1]), li = m ? +m[2] - 1 : -1;
   if (u && u.lessons[li]) { if (li === 0 && !S.why[u.id]) showWhy(u, () => startLesson(u, li)); else startLesson(u, li); }
   else if (q.has("defi") && S.defiDay !== dayStr()) startDefi();
+  else if (q.has("eval") && !q.get("eval")) openExam();
   else if (q.has("eval")) { const ids = (q.get("etapes") || "").split(",").filter(id => UNITS.some(u => u.id === id)); openExam({ seed: q.get("eval") || "classe", ids: ids.length ? ids : UNITS.map(u => u.id) }); }
 })();
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
