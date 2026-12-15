@@ -189,3 +189,14 @@ pour chaque thème, les étapes du parcours (`units`) et les missions (`missions
 L'accueil regroupe les missions par thème (avec des raccourcis en haut), le parcours affiche un bandeau de thème avant
 chaque groupe d'étapes, l'Espace prof range ses liens par thème et permet de cocher un thème entier pour l'évaluation blanche.
 Quand on ajoute une étape ou une mission, l'ajouter aussi dans le bon thème de ce fichier (et dans la section du thème sur l'accueil).
+
+## Suivi de la classe (code de suivi)
+
+Sans serveur ni compte. Sur **📊 Mon bilan**, l'élève écrit son prénom et sa classe, puis :
+- **Montrer le QR code** : le professeur le scanne avec l'appareil photo de son téléphone. Le QR ouvre `/prof/#suivi=GOAT1:…`, et l'élève est ajouté au tableau (après le code d'accès si besoin) ;
+- **Envoyer le code** : partage ou copie du texte `GOAT1:…` (message ENT, mail).
+
+Dans l'**Espace prof**, section « 👥 Suivi de la classe » : on colle un ou plusieurs codes (tout un fil de messages, les codes sont repérés seuls). Le tableau montre, par élève : dernière activité (⚠ au-delà de 7 jours), leçons faites, XP, série, évaluations, notions à retravailler. Filtre par classe, tri, détail d'un élève, export CSV (tableur).
+
+- Encodage : `engine/suivi.js` (JSON en base64url + 2 caractères de contrôle). Le contrôle repère un code mal copié, **pas** un code trafiqué.
+- Le tableau est gardé sur l'appareil du professeur (`prof-suivi`). Un code est une photo de la progression le jour où il est créé : le redemander pour mettre à jour (le plus récent remplace l'ancien).

@@ -56,6 +56,27 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 #gerr{color:var(--bad,#c62f35);font-weight:800;min-height:1.4em}
 html.locked main{display:none}html:not(.locked) #gate{display:none}
 .th{font:800 22px/1.2 "Baloo 2",sans-serif;margin:22px 0 10px}
+.suivi textarea{width:100%;min-height:80px;font:500 14px "JetBrains Mono",monospace;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--page);color:var(--ink);resize:vertical}
+.suivi select{font:800 15px Nunito,sans-serif;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--page);color:var(--ink)}
+.sbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.sbar button,.sbtn{min-height:42px;padding:6px 12px;border-radius:12px;background:var(--soft)}
+.sbtn.go{background:var(--violet);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
+.st{border-radius:14px;border:3px solid var(--c);overflow:hidden;text-align:center}
+.st small{display:block;background:var(--c);color:#fff;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:3px}
+.st b{display:block;font:800 22px "Baloo 2",sans-serif;padding:4px}
+.tw{overflow-x:auto;border-radius:12px;border:2px solid var(--soft)}
+table.cl{border-collapse:collapse;width:100%;font-size:15px}
+.cl th,.cl td{padding:7px 9px;text-align:left;white-space:nowrap;border-top:2px solid var(--soft)}
+.cl thead th{border-top:0;background:var(--soft);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.cl th:first-child,.cl td:first-child{position:sticky;left:0;background:var(--panel)}
+.cl thead th:first-child{background:var(--soft)}
+.cl td:first-child button{font-weight:800;text-decoration:underline;padding:4px 0;text-align:left}
+.late{color:light-dark(#b3261e,#ff8a80);font-weight:800}
+.weak{color:var(--mute);font-weight:700;white-space:normal!important;min-width:160px}
+#sd{text-align:left}#sd .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:0 0 6px;font-weight:700}
+#sd .bar{grid-column:1/-1;height:10px;border-radius:999px;background:#efe8ff;overflow:hidden}#sd .bar i{display:block;height:100%;background:var(--c,#5a2ee0)}
+#sd em{font-style:normal}#sd .sbar button{background:#efe8ff;color:#22124f}#sd #sdx{background:#c8f53a}#sd h3{font:800 18px "Baloo 2",sans-serif;margin:12px 0 4px}
 .evth{border:2px solid var(--line);border-radius:14px;padding:6px 10px 10px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .evth legend{font-weight:800;padding:0 6px}
 .evth legend button{margin-left:6px;min-height:36px;padding:2px 10px;border-radius:10px;background:var(--soft);font-size:13px}
@@ -75,8 +96,15 @@ html.locked main{display:none}html:not(.locked) #gate{display:none}
   <ul class="tips">
    <li>Le lien d'une leçon l'ouvre directement, même si l'élève n'a pas fini les leçons d'avant.</li>
    <li>La progression reste sur le téléphone de chaque élève : aucun compte, aucune donnée envoyée.</li>
-   <li>Pour suivre la classe : demande aux élèves la page <b>📊 Mon bilan</b> (image ou texte à t'envoyer).</li>
+   <li>Pour suivre la classe : chaque élève ouvre <b>📊 Mon bilan</b> et te donne son <b>code de suivi</b> (QR code à scanner, ou code envoyé par l'ENT). Il arrive dans le tableau ci-dessous.</li>
   </ul>
+ </section>
+ <section class="card suivi" id="suivi"><h2>👥 Suivi de la classe</h2>
+  <p style="margin:0 0 8px;font-weight:700">Scanne le QR code d'un élève avec l'appareil photo de ton téléphone, ou colle ici les codes reçus (un message entier ou tout un fil : les codes <code>GOAT1:…</code> sont repérés tout seuls).</p>
+  <label for="simp" class="sr">Codes de suivi à importer</label><textarea id="simp" placeholder="Colle ici un ou plusieurs codes GOAT1:…"></textarea>
+  <div class="sbar"><button type="button" class="sbtn go" id="sadd">Ajouter au tableau</button><span id="sres" role="status" style="font-weight:800"></span></div>
+  <div id="sview"></div>
+  <p style="margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mute)">Ce tableau reste sur cet appareil (rien n'est envoyé). Un code montre la progression le jour où l'élève l'a créé : redemande-le pour le mettre à jour. La somme de contrôle repère un code mal copié, pas un code trafiqué : vérifie les notes importantes en classe.</p>
  </section>
  <section class="card" id="ev"><h2>📝 Évaluation blanche pour la classe</h2>
   <p style="margin:0 0 8px;font-weight:700">Coche les étapes : tous les élèves qui ouvrent le lien reçoivent <b>le même sujet</b> (16 questions + 2 fonctions à écrire, 25 min, note sur 20). Ils te montrent leur note dans <b>Mon bilan</b>.</p>
@@ -88,19 +116,22 @@ html.locked main{display:none}html:not(.locked) #gate{display:none}
  <footer>GOAT NSI · par Harry Kancel</footer>
 </main>
 <dialog id="dq" aria-labelledby="qt"><h2 id="qt"></h2><canvas id="qr" width="580" height="580" aria-label="QR code"></canvas><div id="qurl"></div><button type="button" id="qx">Fermer</button></dialog>
+<dialog id="sd" aria-labelledby="sdt"><h2 id="sdt"></h2><div id="sdb"></div><div class="sbar" style="justify-content:space-between"><button type="button" class="sbtn" id="sdel">🗑 Retirer cet élève</button><button type="button" id="sdx">Fermer</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 document.getElementById("gform").onsubmit = async ev => {
   ev.preventDefault();
   const v = document.getElementById("gcode").value.trim().toLowerCase();
   const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
-  if (h === PROF_HASH) { localStorage.setItem("prof-ok", h); document.documentElement.classList.remove("locked"); }
+  if (h === PROF_HASH) { localStorage.setItem("prof-ok", h); document.documentElement.classList.remove("locked"); if (window.onUnlock) window.onUnlock(); }
   else { document.getElementById("gerr").textContent = "Code incorrect."; document.getElementById("gcode").select(); }
 };
 </script>
 <script src="/parcours/lecons.js"></script>
 <script src="/engine/themes.js"></script>
 <script src="/engine/qrcode.js"></script>
+<script src="/engine/suivi.js"></script>
+<script src="/engine/badges.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -144,6 +175,90 @@ function showQR(title, url) {
   $("qt").textContent = title; $("qurl").textContent = url; $("dq").showModal();
 }
 $("qx").onclick = () => $("dq").close();
+
+// ---------- suivi de la classe (codes GOAT1 donnés par les élèves) ----------
+const SK = "prof-suivi", fold = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const MTIT = Object.fromEntries(GOAT_BADGES.missions().map(m => [m.key, m.title]));
+const NLES = U.reduce((a, u) => a + u.lessons.length, 0);
+const loadS = () => { try { return JSON.parse(localStorage.getItem(SK) || "{}"); } catch (e) { return {}; } };
+const saveS = d => localStorage.setItem(SK, JSON.stringify(d));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const days = s => s ? Math.round((new Date(today() + "T12:00") - new Date(s + "T12:00")) / 864e5) : Infinity;
+const fdate = s => s ? new Date(s + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "jamais";
+const fN = n => n == null ? "–" : String(Math.round(n * 10) / 10).replace(".", ",");
+const nDone = o => Object.values(o.d || {}).reduce((a, b) => { let c = 0; for (; b; b &= b - 1) c++; return a + c; }, 0);
+const lastEv = o => (o.ev || []).length ? o.ev[o.ev.length - 1][1] : null;
+const moyEv = o => (o.ev || []).length ? o.ev.reduce((a, e) => a + e[1], 0) / o.ev.length : null;
+const weak = o => Object.entries(o.e || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${(U.find(u => u.id === id) || { title: id }).title} (${n})`);
+function importer(text) {
+  const codes = GOAT_SUIVI.findAll(text), D = loadS(); let ok = 0, bad = 0, old = 0;
+  codes.forEach(c => {
+    const o = GOAT_SUIVI.decode(c); if (!o || !o.n.trim()) { bad++; return; }
+    const k = fold(o.c) + "|" + fold(o.n), cur = D[k];
+    if (cur && cur.o.t > o.t) { old++; return; }
+    D[k] = { o, r: today() }; ok++;
+  });
+  saveS(D); renderSuivi();
+  const t = [ok ? `${ok} élève${ok > 1 ? "s" : ""} ajouté${ok > 1 ? "s" : ""} ou mis à jour ✅` : "", bad ? `${bad} code${bad > 1 ? "s" : ""} abîmé${bad > 1 ? "s" : ""} (mal copié ?)` : "", old ? `${old} code${old > 1 ? "s" : ""} plus ancien${old > 1 ? "s" : ""} que celui déjà reçu` : ""].filter(Boolean).join(" · ");
+  return t || "Aucun code GOAT1:… trouvé dans ce texte.";
+}
+$("sadd").onclick = () => { $("sres").textContent = importer($("simp").value); if (/✅/.test($("sres").textContent)) $("simp").value = ""; };
+let sFiltre = "", sTri = "nom";
+function renderSuivi() {
+  const D = loadS(), all = Object.entries(D), classes = [...new Set(all.map(([, x]) => x.o.c || "—"))].sort();
+  if (sFiltre && !classes.includes(sFiltre)) sFiltre = "";
+  if (!all.length) { $("sview").innerHTML = `<p style="font-weight:700;margin:0">Aucun élève pour l'instant.</p>`; return; }
+  let L = all.filter(([, x]) => !sFiltre || (x.o.c || "—") === sFiltre);
+  const by = { nom: (a, b) => (a[1].o.c || "").localeCompare(b[1].o.c || "") || a[1].o.n.localeCompare(b[1].o.n, "fr"), act: (a, b) => days(a[1].o.l) - days(b[1].o.l), les: (a, b) => nDone(b[1].o) - nDone(a[1].o), note: (a, b) => (lastEv(b[1].o) ?? -1) - (lastEv(a[1].o) ?? -1) };
+  L.sort(by[sTri]);
+  const notes = L.map(([, x]) => lastEv(x.o)).filter(n => n != null), inact = L.filter(([, x]) => days(x.o.l) > 7).length;
+  const errU = {}; L.forEach(([, x]) => Object.entries(x.o.e || {}).forEach(([id, n]) => errU[id] = (errU[id] || 0) + n));
+  const top = Object.entries(errU).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => (U.find(u => u.id === id) || { title: id }).title);
+  $("sview").innerHTML = `<div class="sbar"><label style="font-weight:800">Classe <select id="scl"><option value="">Toutes (${all.length})</option>${classes.map(c => `<option${c === sFiltre ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+    <label style="font-weight:800">Trier par <select id="stri">${[["nom", "nom"], ["act", "dernière activité"], ["les", "leçons faites"], ["note", "dernière note"]].map(([v, t]) => `<option value="${v}"${v === sTri ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
+    <div class="tiles"><div class="st" style="--c:#5a2ee0"><small>Élèves</small><b>${L.length}</b></div><div class="st" style="--c:#17793f"><small>Moyenne éval.</small><b>${notes.length ? fN(notes.reduce((a, b) => a + b, 0) / notes.length) + "/20" : "–"}</b></div>
+    <div class="st" style="--c:#b3261e"><small>Inactifs +7 j</small><b>${inact}</b></div><div class="st" style="--c:#8a6d00"><small>Leçons (moy.)</small><b>${fN(L.reduce((a, [, x]) => a + nDone(x.o), 0) / L.length)}/${NLES}</b></div></div>
+    ${top.length ? `<p style="margin:0 0 8px;font-weight:700">📌 Notions les plus ratées : <b>${top.map(esc).join(", ")}</b></p>` : ""}
+    <div class="tw" tabindex="0" role="region" aria-label="Tableau de la classe"><table class="cl"><thead><tr><th scope="col">Élève</th><th scope="col">Classe</th><th scope="col">Actif le</th><th scope="col">Leçons</th><th scope="col">XP</th><th scope="col">Série</th><th scope="col">Dern. éval.</th><th scope="col">Moy. éval.</th><th scope="col">À retravailler</th><th scope="col">Code du</th></tr></thead><tbody>`
+    + L.map(([k, x]) => { const o = x.o, j = days(o.l); return `<tr><td><button type="button" data-sk="${esc(k)}">${esc(o.n)}</button></td><td>${esc(o.c || "—")}</td><td${j > 7 ? ` class="late"` : ""}>${fdate(o.l)}${j > 7 ? " ⚠" : ""}</td><td>${nDone(o)}/${NLES}</td><td>${o.x}</td><td>${o.s} j</td><td>${lastEv(o) == null ? "–" : fN(lastEv(o)) + "/20"}</td><td>${fN(moyEv(o))}</td><td class="weak">${esc(weak(o).join(", ") || "rien")}</td><td>${fdate(o.t)}</td></tr>`; }).join("")
+    + `</tbody></table></div><div class="sbar"><button type="button" id="scsv">⬇ Exporter (tableur CSV)</button><button type="button" id="sclr">🗑 Tout effacer</button></div>`;
+  $("scl").onchange = e => { sFiltre = e.target.value; renderSuivi(); };
+  $("stri").onchange = e => { sTri = e.target.value; renderSuivi(); };
+  $("scsv").onclick = () => {
+    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`, rows = [["Élève", "Classe", "Dernière activité", "Leçons faites", "Leçons au total", "XP", "Série", "Record", "Défis", "Badges", "Dernière éval.", "Moyenne éval.", "Nb éval.", "Cartes réussies", "Chapitres algos vus", "À retravailler", "Code du"]]
+      .concat(L.map(([, x]) => { const o = x.o; return [o.n, o.c, o.l, nDone(o), NLES, o.x, o.s, o.b, o.f, o.g, lastEv(o) == null ? "" : fN(lastEv(o)), moyEv(o) == null ? "" : fN(moyEv(o)), (o.ev || []).length, o.k, o.a, weak(o).join(", "), o.t]; }));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(q).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = `suivi-goat-nsi${sFiltre ? "-" + sFiltre : ""}-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $("sclr").onclick = () => { if (confirm(`Effacer les ${all.length} élèves du tableau ? (Les élèves gardent leur progression sur leur téléphone.)`)) { saveS({}); renderSuivi(); } };
+}
+let sCur = null;
+document.addEventListener("click", e => { const b = e.target.closest("[data-sk]"); if (b) detail(b.dataset.sk); });
+function detail(k) {
+  const x = loadS()[k]; if (!x) return; const o = x.o; sCur = k;
+  const row = (t, a, n, c) => `<div class="row" style="--c:${c || "#5a2ee0"}"><span>${esc(t)}</span><em>${a} / ${n}</em><div class="bar"><i style="width:${n ? a / n * 100 : 0}%"></i></div></div>`;
+  $("sdt").textContent = `${o.n} · ${o.c || "—"}`;
+  $("sdb").innerHTML = `<p style="font-weight:700;margin:0 0 6px">Actif le ${fdate(o.l)} · ⚡ ${o.x} XP · 🔥 série ${o.s} j (record ${o.b} j) · ⭐ ${o.f} défis · 🏅 ${o.g} badges · code du ${fdate(o.t)}</p>`
+    + GOAT_THEMES.filter(t => !t.soon).map(t => `<h3>${t.e} ${esc(t.t)}</h3>` + t.units.map(id => U.find(u => u.id === id)).filter(Boolean).map(u => {
+      const b = (o.d || {})[u.id] || 0, n = u.lessons.filter((_, li) => b & (1 << li)).length, er = (o.e || {})[u.id];
+      return row(u.title + (er ? ` · ${er} raté${er > 1 ? "s" : ""}` : ""), n, u.lessons.length, u.color);
+    }).join("")).join("")
+    + `<h3>📝 Évaluations blanches</h3>` + ((o.ev || []).length ? o.ev.slice().reverse().map(e => `<div class="row"><span>${fdate(e[0])} · ${e[2] ? e[2] + " étape" + (e[2] > 1 ? "s" : "") : "toutes les étapes"}</span><em>${fN(e[1])}/20</em></div>`).join("") : `<p style="margin:0">Aucune.</p>`)
+    + `<h3>🎬 Missions animées</h3>` + (Object.keys(o.m || {}).length ? Object.entries(o.m).map(([key, [g, t]]) => row(MTIT[key] || key, g, t, "#8a6d00")).join("") : `<p style="margin:0">Aucune commencée.</p>`)
+    + `<p style="font-weight:700;margin:10px 0 0">🧠 Cartes mentales réussies : ${o.k || 0} · 🔀 Chapitres « Les algorithmes » vus : ${o.a || 0}/6</p>`;
+  $("sd").showModal();
+}
+$("sdx").onclick = () => $("sd").close();
+$("sdel").onclick = () => { const D = loadS(); if (sCur && D[sCur] && confirm(`Retirer ${D[sCur].o.n} du tableau ?`)) { delete D[sCur]; saveS(D); $("sd").close(); renderSuivi(); } };
+// un QR code d'élève ouvre /prof/#suivi=GOAT1:… : on l'importe (après le code d'accès si besoin)
+function fromHash() {
+  if (!/^#suivi=/.test(location.hash) || document.documentElement.classList.contains("locked")) return;
+  const t = importer(decodeURIComponent(location.hash.slice(7)));
+  history.replaceState(null, "", location.pathname + location.search);
+  toast(t); $("suivi").scrollIntoView();
+}
+window.onUnlock = fromHash; window.addEventListener("hashchange", fromHash);
+renderSuivi(); fromHash();
 </script>
 </body>
 </html>

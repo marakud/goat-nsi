@@ -55,6 +55,15 @@ label.name input{font:700 18px Nunito,sans-serif;padding:10px 14px;border-radius
 .big{width:100%;min-height:54px;border-radius:16px;font:800 18px Nunito,sans-serif;background:var(--lime);color:var(--deep);box-shadow:0 5px 0 #6f8f12}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #6f8f12}
 .big.alt{background:var(--panel);color:var(--ink);box-shadow:0 5px 0 var(--line);border:3px solid var(--line)}
+.suivi label{display:flex;flex-direction:column;gap:4px;font-weight:800;margin:0 0 10px}
+.suivi input{font:700 18px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--page);color:var(--ink)}
+.suivi .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#scode{font:500 13px/1.4 "JetBrains Mono",monospace;background:var(--soft);border-radius:12px;padding:8px 10px;overflow-wrap:anywhere;max-height:5.8em;overflow:auto;margin:0 0 10px}
+dialog{border:0;border-radius:24px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:#22124f;text-align:center}
+dialog::backdrop{background:rgba(20,10,51,.75)}
+dialog h2{font:800 24px/1.1 "Baloo 2",sans-serif;margin:0 0 6px}
+#sqr{width:min(420px,100%);aspect-ratio:1;margin:8px auto;display:block;image-rendering:pixelated}
+dialog button{min-height:48px;padding:8px 20px;border-radius:14px;background:#c8f53a;color:#22124f;font-size:17px}
 .note{color:var(--mute);font-weight:700;font-size:14px;text-align:center;margin:8px 0 0}
 #preview{display:block;width:100%;max-width:420px;margin:10px auto 0;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
@@ -68,7 +77,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 <main class="col">
  <h1>📊 Mon bilan</h1>
  <p class="lead">Tout ce que tu as fait dans GOAT NSI. Montre-le à ton professeur, ou enregistre-le en image.</p>
- <label class="name">Ton prénom (il apparaît seulement sur l'image) <input id="nom" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom"></label>
+ <label class="name">Ton prénom (sur l'image et dans le code de suivi) <input id="nom" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom"></label>
 
  <section class="card"><h2>En bref</h2><div class="tiles" id="tiles"></div></section>
  <section class="card"><h2>Le parcours, étape par étape</h2><div id="units"></div></section>
@@ -81,13 +90,23 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
   <button type="button" class="big" id="img">📸 Enregistrer mon bilan en image</button>
   <button type="button" class="big alt" id="copy">📋 Copier le résumé (texte)</button>
  </div>
+ <section class="card suivi" id="suivi" aria-labelledby="sh"><h2 id="sh">📤 Envoyer mon suivi au professeur</h2>
+  <p style="margin:0 0 10px;font-weight:700">Ton professeur scanne le QR code, ou tu lui envoies le code (message de l'ENT, mail). Il voit alors ta progression dans son tableau de classe.</p>
+  <label>Ta classe <input id="classe" type="text" maxlength="12" autocomplete="off" placeholder="ex. 1G3"></label>
+  <p id="scode" tabindex="0" aria-label="Ton code de suivi"></p>
+  <div class="two"><button type="button" class="big" id="sqrb">🔳 Montrer le QR code</button><button type="button" class="big alt" id="scopy">📋 Envoyer le code</button></div>
+  <p class="note" style="text-align:left">Le code contient ton prénom, ta classe et ta progression. Il n'est envoyé nulle part tout seul : c'est toi qui le donnes.</p>
+ </section>
  <img id="preview" alt="Aperçu de l'image du bilan" hidden>
  <p class="note" id="msg" role="status"></p>
- <footer>Rien n'est envoyé sur Internet : ton bilan est calculé sur ton appareil. · GOAT NSI · par Harry Kancel</footer>
+ <dialog id="dq" aria-labelledby="dqt"><h2 id="dqt">Montre ce QR code à ton professeur</h2><canvas id="sqr" width="560" height="560" aria-label="QR code de ton suivi"></canvas><p id="dqn" style="font-weight:800;margin:0 0 12px"></p><button type="button" id="dqx">Fermer</button></dialog>
+ <footer>Rien n'est envoyé sur Internet : ton bilan est calculé sur ton appareil, et c'est toi qui choisis de le donner. · GOAT NSI · par Harry Kancel</footer>
 </main>
 
 <script src="/parcours/lecons.js"></script>
 <script src="/engine/badges.js"></script>
+<script src="/engine/suivi.js"></script>
+<script src="/engine/qrcode.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -135,6 +154,45 @@ $("badges").innerHTML = B.map(b => `<div class="bdg ${b.ok ? "" : "off"}" title=
 try { $("nom").value = localStorage.getItem("bilan-nom") || ""; } catch (e) {}
 $("nom").oninput = () => { try { localStorage.setItem("bilan-nom", $("nom").value.trim()); } catch (e) {} };
 const dateFr = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+// ---------- code de suivi pour le professeur ----------
+try { $("classe").value = localStorage.getItem("bilan-classe") || ""; } catch (e) {}
+const readLS = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+function suivi() {
+  const d = {}, e = {}, m = {};
+  UNITS.forEach(u => { let b = 0; u.lessons.forEach((_, li) => { if (P.done && P.done[`${u.id}-${li}`]) b |= 1 << li; }); if (b) d[u.id] = b; });
+  errs.forEach(id => { const u = EXQ[id].u.id; e[u] = (e[u] || 0) + 1; });
+  M.forEach(x => { if (x.total) m[x.key] = [x.got, x.total]; });
+  return { v: 1, n: $("nom").value.trim().slice(0, 30), c: $("classe").value.trim().toUpperCase().slice(0, 12), t: dayStr(), l: P.last || "",
+    x: P.xp || 0, s: streak, b: Math.max(P.best || 0, P.streak || 0), f: P.defis || 0, g: B.filter(b => b.ok).length,
+    d, e, ev: (P.evals || []).slice(-6).map(x => [x.d, x.note, x.ids.length === UNITS.length ? 0 : x.ids.length]), m,
+    k: (readLS("cartes-ok") || []).length, a: (readLS("algos-vus") || []).length };
+}
+const code = () => GOAT_SUIVI.encode(suivi());
+const majCode = () => { $("scode").textContent = code(); };
+$("classe").oninput = () => { try { localStorage.setItem("bilan-classe", $("classe").value.trim()); } catch (e) {} majCode(); };
+$("nom").addEventListener("input", majCode); majCode();
+["nom", "classe"].forEach(id => $(id).addEventListener("input", () => { $("msg").textContent = ""; }));
+function pret() {
+  if ($("nom").value.trim() && $("classe").value.trim()) return true;
+  $("msg").textContent = "Écris d'abord ton prénom (en haut) et ta classe."; ($("nom").value.trim() ? $("classe") : $("nom")).focus(); return false;
+}
+$("sqrb").onclick = () => {
+  if (!pret()) return;
+  const qr = qrcode(0, "L"); qr.addData(`${location.origin}/prof/#suivi=${code()}`); qr.make();
+  const n = qr.getModuleCount(), cv = $("sqr"), g = cv.getContext("2d"), cell = Math.floor(cv.width / (n + 8)), off = Math.floor((cv.width - cell * n) / 2);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#22124f";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(off + k * cell, off + r * cell, cell, cell);
+  $("dqn").textContent = `${$("nom").value.trim()} · ${$("classe").value.trim().toUpperCase()}`; $("dq").showModal();
+};
+$("dqx").onclick = () => $("dq").close();
+$("scopy").onclick = async () => {
+  if (!pret()) return;
+  const t = `Mon suivi GOAT NSI (${$("nom").value.trim()}, ${$("classe").value.trim().toUpperCase()}) : ${code()}`;
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ text: t }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(t); $("msg").textContent = "Code copié ✅ Colle-le dans un message à ton professeur (ENT, mail)."; }
+  catch (e) { $("msg").textContent = "Copie impossible ici : sélectionne le code à la main, ou montre le QR code."; }
+};
 
 // ---------- résumé texte ----------
 function texte() {
