@@ -181,3 +181,11 @@ avec les mots trouvés surlignés. L'index est construit au premier usage en lis
 les pages variables / boucle-for / conversion, `parcours/lecons.js`, `cartes/cartes.js`) : un nouveau chapitre ou une
 nouvelle leçon est trouvable sans rien faire. Ça marche hors connexion.
 Un lien `/<mission>/#chap=N` ouvre directement le chapitre N d'une mission ; `/parcours/?eval` ouvre l'évaluation blanche.
+
+## Thèmes du programme
+
+`engine/themes.js` range le contenu selon les thèmes du programme officiel de 1ère (BO spécial n° 1 du 22 janvier 2019) :
+pour chaque thème, les étapes du parcours (`units`) et les missions (`missions`) ; les thèmes pas encore traités ont `soon: true`.
+L'accueil regroupe les missions par thème (avec des raccourcis en haut), le parcours affiche un bandeau de thème avant
+chaque groupe d'étapes, l'Espace prof range ses liens par thème et permet de cocher un thème entier pour l'évaluation blanche.
+Quand on ajoute une étape ou une mission, l'ajouter aussi dans le bon thème de ce fichier (et dans la section du thème sur l'accueil).

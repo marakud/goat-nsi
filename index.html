@@ -46,7 +46,7 @@ h2{font:800 clamp(24px,4vw,32px)/1.1 "Baloo 2",system-ui,sans-serif;margin:8px 0
 a.card:hover{transform:translateY(-4px)}
 a.card:active{transform:translateY(2px)}
 .thumb{height:130px;border-radius:16px;display:grid;place-items:center;overflow:hidden}
-.card h3{font:800 24px/1.1 "Baloo 2",system-ui,sans-serif;margin:0}
+.card h4{font:800 24px/1.1 "Baloo 2",system-ui,sans-serif;margin:0}
 .card p{margin:0;color:var(--mute);font-weight:700}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
 .pill{font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;background:light-dark(#efe8ff,#3a2a7a);color:var(--ink)}
@@ -66,6 +66,15 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 @media(prefers-reduced-motion:reduce){.hero img{animation:none}.card{transition:none}}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 28px}
 .quick a,.quick button{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:999px;background:light-dark(#fff,#2a1a63);color:inherit;border:3px solid light-dark(#ddd2ff,#45358a);font:800 15px Nunito,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.themes{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:-6px 0 6px}
+.themes a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:999px;background:light-dark(#fff,#2a1a63);border:3px solid light-dark(#ddd2ff,#45358a);color:inherit;text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
+.theme{margin:0 0 30px;scroll-margin-top:12px}
+.theme-h{display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:10px 14px;border-radius:18px;background:light-dark(#e9e1ff,#2a1a63)}
+.theme-h>span{font-size:30px}
+.theme-h h3{margin:0;font:800 22px/1.15 "Baloo 2",sans-serif}
+.theme-h p{margin:2px 0 0;font-weight:700;color:light-dark(#5e5287,#c4b8ef);font-size:15px}
+.theme-h small{display:block;font-size:13px}
+.soon{font-weight:700;color:light-dark(#5e5287,#c4b8ef);background:light-dark(#fff,#2a1a63);border:3px dashed light-dark(#ddd2ff,#45358a);border-radius:18px;padding:12px 14px;margin:0}
 </style>
 </head>
 <body>
@@ -95,8 +104,11 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
    <span class="arrow" aria-hidden="true">→</span>
   </a>
   <nav class="quick" aria-label="Raccourcis"><a href="/parcours/?defi">⭐ Défi du jour</a><a href="/bilan/">📊 Mon bilan</a><a href="/cartes/">🧠 Cartes mentales</a><button type="button" onclick="GOAT_REGLAGES.open()">⚙️ Réglages</button></nav>
-  <h2>Les missions</h2>
-  <div class="grid">
+  <h2>Les missions, par thème du programme</h2>
+  <nav class="themes" aria-label="Thèmes du programme"><a href="#t-prog">🐍 Langages et programmation</a><a href="#t-construits">📦 Types construits</a><a href="#t-base">🔢 Types et valeurs de base</a><a href="#t-algo">⚙️ Algorithmique</a></nav>
+  <section class="theme" id="t-prog" aria-labelledby="th-prog">
+   <div class="theme-h"><span aria-hidden="true">🐍</span><div><h3 id="th-prog">Langages et programmation</h3><p>Variables, conditions, boucles for et while, fonctions.</p></div></div>
+   <div class="grid">
    <a class="card" href="/variables/">
     <div class="thumb" style="background:#5a2ee0" aria-hidden="true">
      <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="Nunito,sans-serif" font-weight="800">
@@ -105,103 +117,110 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
       <g transform="translate(130 40)"><rect width="70" height="56" rx="8" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><circle cx="35" cy="26" r="16" fill="#ff8fc7"/><text x="35" y="32" text-anchor="middle" font-size="12" fill="#22124f">"Lina"</text><rect x="10" y="46" width="50" height="18" rx="9" fill="#fff" stroke="#22124f" stroke-width="2"/><text x="35" y="60" text-anchor="middle" font-size="12" fill="#22124f">nom</text></g>
       <text x="120" y="24" text-anchor="middle" font-size="18" fill="#c8f53a" font-family="monospace">pv = 50</text></g></svg>
     </div>
-    <h3>Les variables, ce sont des boîtes</h3>
+    <h4>Les variables, ce sont des boîtes</h4>
     <p>Ranger, remplacer, photocopier, calculer, échanger. Avec défis, glisser-déposer et atelier libre.</p>
     <div class="meta"><span class="pill">Débutant</span><span class="pill">7 chapitres</span><span class="pill star" data-key="vars-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
-
    <a class="card" href="/boucle-for/">
     <div class="thumb" style="background:#0d7a6b" aria-hidden="true">
      <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><text x="120" y="30" text-anchor="middle" font-size="17" fill="#fff">for p in [5, 8, 2]:</text><rect x="22" y="58" width="196" height="40" rx="20" fill="#fff" opacity=".9"/><g fill="#ffd23f" stroke="#c8f53a" stroke-width="0"><circle cx="60" cy="78" r="15" stroke-width="4"/><circle cx="120" cy="78" r="15"/><circle cx="180" cy="78" r="15"/></g><g font-size="14" fill="#22124f" text-anchor="middle"><text x="60" y="83">5</text><text x="120" y="83">8</text><text x="180" y="83">2</text></g></g></svg>
     </div>
-    <h3>La boucle for, le tapis roulant</h3>
+    <h4>La boucle for, le tapis roulant</h4>
     <p>Les valeurs arrivent une par une sur le tapis : range, accumulateur, bloc décalé, bugs classiques.</p>
     <div class="meta"><span class="pill">Débutant</span><span class="pill">7 chapitres</span><span class="pill star" data-key="for-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
-
    <a class="card" href="/conditions/">
     <div class="thumb" style="background:#d9661f" aria-hidden="true">
      <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><text x="120" y="30" text-anchor="middle" font-size="18" fill="#fff">if pv &lt; 30:</text><rect x="30" y="52" width="80" height="44" rx="12" fill="#c8f53a"/><text x="70" y="80" text-anchor="middle" font-size="16" fill="#22124f">True</text><rect x="130" y="52" width="80" height="44" rx="12" fill="#fff" opacity=".35"/><text x="170" y="80" text-anchor="middle" font-size="16" fill="#fff">False</text></g></svg>
     </div>
-    <h3>Les conditions : if, elif, else</h3>
+    <h4>Les conditions : if, elif, else</h4>
     <p>Python teste, puis entre dans le bloc ou le saute. Avec and, or, not et le piège du =.</p>
     <div class="meta"><span class="pill">Débutant</span><span class="pill">7 chapitres</span><span class="pill star" data-key="if-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
-
    <a class="card" href="/boucle-while/">
     <div class="thumb" style="background:#0b6b85" aria-hidden="true">
      <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700" fill="#fff"><path d="M60 60a40 30 0 1 1 0 1" fill="none" stroke="#ffd23f" stroke-width="6"/><path d="M52 52l8 10l10-8" fill="none" stroke="#ffd23f" stroke-width="6"/><text x="160" y="56" text-anchor="middle" font-size="20">while</text><text x="160" y="86" text-anchor="middle" font-size="16">x &lt; 100</text></g></svg>
     </div>
-    <h3>La boucle while</h3>
+    <h4>La boucle while</h4>
     <p>Tant que la condition est vraie, on recommence. Compte les tours et évite la boucle infinie. 6 défis.</p>
     <div class="meta"><span class="pill">Débutant</span><span class="pill">8 chapitres</span><span class="pill star" data-key="while-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
-
-   <a class="card" href="/listes/">
-    <div class="thumb" style="background:#2364d2" aria-hidden="true">
-     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><g fill="#d9a066" stroke="#8a5a2b" stroke-width="3"><rect x="30" y="34" width="42" height="46" rx="8"/><rect x="76" y="34" width="42" height="46" rx="8"/><rect x="122" y="34" width="42" height="46" rx="8"/><rect x="168" y="34" width="42" height="46" rx="8"/></g><g fill="#ffd23f"><circle cx="51" cy="56" r="13"/><circle cx="97" cy="56" r="13"/><circle cx="143" cy="56" r="13"/><circle cx="189" cy="56" r="13"/></g><g font-size="13" fill="#22124f" text-anchor="middle"><text x="51" y="61">5</text><text x="97" y="61">8</text><text x="143" y="61">2</text><text x="189" y="61">9</text></g><g font-size="13" fill="#fff" text-anchor="middle"><text x="51" y="100">0</text><text x="97" y="100">1</text><text x="143" y="100">2</text><text x="189" y="100">3</text></g></g></svg>
-    </div>
-    <h3>Les listes : la boîte à cases</h3>
-    <p>Indices à partir de 0, append, pop, parcours… et le piège des deux étiquettes.</p>
-    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">6 chapitres</span><span class="pill star" data-key="listes-boites" hidden></span></div>
-    <span class="cta">Commencer →</span>
-   </a>
-
-   <a class="card" href="/tuples/">
-    <div class="thumb" style="background:#4a5a78" aria-hidden="true">
-     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><rect x="50" y="30" width="140" height="56" rx="14" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><circle cx="95" cy="58" r="15" fill="#ffd23f"/><circle cx="145" cy="58" r="15" fill="#ffd23f"/><g font-size="14" fill="#22124f" text-anchor="middle"><text x="95" y="63">3</text><text x="145" y="63">7</text></g><text x="196" y="40" font-size="26">🔒</text><text x="120" y="110" text-anchor="middle" font-size="16" fill="#fff">x, y = pos</text></g></svg>
-    </div>
-    <h3>Les tuples : la boîte scellée</h3>
-    <p>Comme une liste, mais impossible à modifier. Déballage et échange a, b = b, a.</p>
-    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">5 chapitres</span><span class="pill star" data-key="tuples-boites" hidden></span></div>
-    <span class="cta">Commencer →</span>
-   </a>
-
-   <a class="card" href="/dictionnaires/">
-    <div class="thumb" style="background:#b0287a" aria-hidden="true">
-     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><g fill="#d9a066" stroke="#8a5a2b" stroke-width="3"><rect x="40" y="26" width="160" height="34" rx="8"/><rect x="40" y="66" width="160" height="34" rx="8"/></g><g font-size="14"><text x="54" y="48" fill="#fff">"or"</text><text x="54" y="88" fill="#fff">"clé"</text></g><circle cx="170" cy="43" r="13" fill="#ffd23f"/><circle cx="170" cy="83" r="13" fill="#ffd23f"/><g font-size="13" fill="#22124f" text-anchor="middle"><text x="170" y="48">50</text><text x="170" y="88">1</text></g></g></svg>
-    </div>
-    <h3>Les dictionnaires : les tiroirs</h3>
-    <p>Des valeurs rangées sous des clés : ajouter, tester avec in, parcourir avec items(), compter.</p>
-    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">5 chapitres</span><span class="pill star" data-key="dico-boites" hidden></span></div>
-    <span class="cta">Commencer →</span>
-   </a>
-
    <a class="card" href="/fonctions/">
     <div class="thumb" style="background:#2a8a3e" aria-hidden="true">
      <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><rect x="24" y="24" width="110" height="72" rx="12" fill="#fff"/><text x="79" y="48" text-anchor="middle" font-size="12" fill="#2a8a3e">recette</text><text x="79" y="72" text-anchor="middle" font-size="14" fill="#22124f">soigner(pv)</text><path d="M142 60 h30" stroke="#c8f53a" stroke-width="5" stroke-linecap="round"/><circle cx="196" cy="60" r="22" fill="#ffd23f"/><text x="196" y="66" text-anchor="middle" font-size="16" fill="#22124f">80</text></g></svg>
     </div>
-    <h3>Les fonctions : recette et atelier</h3>
+    <h4>Les fonctions : recette et atelier</h4>
     <p>def, paramètres, return, variables locales : chaque appel ouvre un atelier tout neuf.</p>
     <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">6 chapitres</span><span class="pill star" data-key="fonctions-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
-
-   <a class="card" href="/algos/">
-    <div class="thumb" style="background:#b3261e" aria-hidden="true">
-     <svg viewBox="0 0 240 120" width="220" height="110"><g fill="#fff"><rect x="30" y="80" width="22" height="20" rx="4"/><rect x="60" y="66" width="22" height="34" rx="4"/><rect x="90" y="52" width="22" height="48" rx="4"/><rect x="120" y="38" width="22" height="62" rx="4" fill="#ffd23f"/><rect x="150" y="24" width="22" height="76" rx="4" opacity=".55"/><rect x="180" y="58" width="22" height="42" rx="4" opacity=".55"/></g></svg>
+   </div>
+  </section>
+  <section class="theme" id="t-construits" aria-labelledby="th-construits">
+   <div class="theme-h"><span aria-hidden="true">📦</span><div><h3 id="th-construits">Types construits</h3><p>Listes (tableaux), tuples, dictionnaires. <small>Programme : « Représentation des données : types construits »</small></p></div></div>
+   <div class="grid">
+   <a class="card" href="/listes/">
+    <div class="thumb" style="background:#2364d2" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><g fill="#d9a066" stroke="#8a5a2b" stroke-width="3"><rect x="30" y="34" width="42" height="46" rx="8"/><rect x="76" y="34" width="42" height="46" rx="8"/><rect x="122" y="34" width="42" height="46" rx="8"/><rect x="168" y="34" width="42" height="46" rx="8"/></g><g fill="#ffd23f"><circle cx="51" cy="56" r="13"/><circle cx="97" cy="56" r="13"/><circle cx="143" cy="56" r="13"/><circle cx="189" cy="56" r="13"/></g><g font-size="13" fill="#22124f" text-anchor="middle"><text x="51" y="61">5</text><text x="97" y="61">8</text><text x="143" y="61">2</text><text x="189" y="61">9</text></g><g font-size="13" fill="#fff" text-anchor="middle"><text x="51" y="100">0</text><text x="97" y="100">1</text><text x="143" y="100">2</text><text x="189" y="100">3</text></g></g></svg>
     </div>
-    <h3>Les algorithmes</h3>
-    <p>Regarde les tris travailler, cherche par dichotomie, rends la monnaie en glouton, prédis avec les k plus proches voisins.</p>
-    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">6 chapitres</span></div>
+    <h4>Les listes : la boîte à cases</h4>
+    <p>Indices à partir de 0, append, pop, parcours… et le piège des deux étiquettes.</p>
+    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">6 chapitres</span><span class="pill star" data-key="listes-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
-
+   <a class="card" href="/tuples/">
+    <div class="thumb" style="background:#4a5a78" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><rect x="50" y="30" width="140" height="56" rx="14" fill="#d9a066" stroke="#8a5a2b" stroke-width="3"/><circle cx="95" cy="58" r="15" fill="#ffd23f"/><circle cx="145" cy="58" r="15" fill="#ffd23f"/><g font-size="14" fill="#22124f" text-anchor="middle"><text x="95" y="63">3</text><text x="145" y="63">7</text></g><text x="196" y="40" font-size="26">🔒</text><text x="120" y="110" text-anchor="middle" font-size="16" fill="#fff">x, y = pos</text></g></svg>
+    </div>
+    <h4>Les tuples : la boîte scellée</h4>
+    <p>Comme une liste, mais impossible à modifier. Déballage et échange a, b = b, a.</p>
+    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">5 chapitres</span><span class="pill star" data-key="tuples-boites" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+   <a class="card" href="/dictionnaires/">
+    <div class="thumb" style="background:#b0287a" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><g fill="#d9a066" stroke="#8a5a2b" stroke-width="3"><rect x="40" y="26" width="160" height="34" rx="8"/><rect x="40" y="66" width="160" height="34" rx="8"/></g><g font-size="14"><text x="54" y="48" fill="#fff">"or"</text><text x="54" y="88" fill="#fff">"clé"</text></g><circle cx="170" cy="43" r="13" fill="#ffd23f"/><circle cx="170" cy="83" r="13" fill="#ffd23f"/><g font-size="13" fill="#22124f" text-anchor="middle"><text x="170" y="48">50</text><text x="170" y="88">1</text></g></g></svg>
+    </div>
+    <h4>Les dictionnaires : les tiroirs</h4>
+    <p>Des valeurs rangées sous des clés : ajouter, tester avec in, parcourir avec items(), compter.</p>
+    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">5 chapitres</span><span class="pill star" data-key="dico-boites" hidden></span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+   </div>
+  </section>
+  <section class="theme" id="t-base" aria-labelledby="th-base">
+   <div class="theme-h"><span aria-hidden="true">🔢</span><div><h3 id="th-base">Types et valeurs de base</h3><p>Binaire, hexadécimal, décimal. <small>Programme : « Représentation des données : types et valeurs de base »</small></p></div></div>
+   <div class="grid">
    <a class="card" href="/conversion/">
     <div class="thumb" style="background:#7a3fc8" aria-hidden="true">
      <svg viewBox="0 0 240 120" width="220" height="110"><g font-family="monospace" font-weight="700"><g><circle cx="27" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="54" cy="50" r="11" fill="#fff" opacity="0.35"/><circle cx="81" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="108" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="135" cy="50" r="11" fill="#fff" opacity="0.35"/><circle cx="162" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="189" cy="50" r="11" fill="#ffd23f" opacity="1"/><circle cx="216" cy="50" r="11" fill="#fff" opacity="0.35"/></g><text x="120" y="98" text-anchor="middle" font-size="20" fill="#fff">182 = 0xB6</text></g></svg>
     </div>
-    <h3>Binaire, hexa, décimal</h3>
+    <h4>Binaire, hexa, décimal</h4>
     <p>Allume les bits, suis les divisions par 2, coupe l'octet en deux pour l'hexa. 12 défis.</p>
     <div class="meta"><span class="pill">Débutant</span><span class="pill">6 chapitres</span><span class="pill star" data-key="conv-boites" hidden></span></div>
     <span class="cta">Commencer →</span>
    </a>
-
-  </div>
+   </div>
+  </section>
+  <section class="theme" id="t-algo" aria-labelledby="th-algo">
+   <div class="theme-h"><span aria-hidden="true">⚙️</span><div><h3 id="th-algo">Algorithmique</h3><p>Tris, dichotomie, gloutons, k plus proches voisins.</p></div></div>
+   <div class="grid">
+   <a class="card" href="/algos/">
+    <div class="thumb" style="background:#b3261e" aria-hidden="true">
+     <svg viewBox="0 0 240 120" width="220" height="110"><g fill="#fff"><rect x="30" y="80" width="22" height="20" rx="4"/><rect x="60" y="66" width="22" height="34" rx="4"/><rect x="90" y="52" width="22" height="48" rx="4"/><rect x="120" y="38" width="22" height="62" rx="4" fill="#ffd23f"/><rect x="150" y="24" width="22" height="76" rx="4" opacity=".55"/><rect x="180" y="58" width="22" height="42" rx="4" opacity=".55"/></g></svg>
+    </div>
+    <h4>Les algorithmes</h4>
+    <p>Regarde les tris travailler, cherche par dichotomie, rends la monnaie en glouton, prédis avec les k plus proches voisins.</p>
+    <div class="meta"><span class="pill">Intermédiaire</span><span class="pill">6 chapitres</span></div>
+    <span class="cta">Commencer →</span>
+   </a>
+   </div>
+  </section>
+  <p class="soon">🔜 <b>Bientôt dans l'appli</b>, pour couvrir tout le programme : 📊 données en tables · 🌐 le Web · 🖥️ architecture, réseaux et systèmes · 📜 histoire de l'informatique.</p>
 
   <footer>GOAT NSI · par Harry Kancel · Spécialité NSI · Progression gardée sur ton appareil, rien n'est envoyé. · <a href="/intro/" style="color:inherit">Revoir l'intro</a> · <a href="/prof/" style="color:inherit">Espace prof</a></footer>
  </div>

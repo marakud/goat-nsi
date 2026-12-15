@@ -224,6 +224,9 @@ ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,
 .evsel input{width:22px;height:22px;accent-color:var(--violet)}
 .evrules{margin:0 0 10px;padding-left:20px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.theme-h{display:flex;align-items:center;gap:10px;margin:26px 0 -4px;font:800 19px/1.2 "Baloo 2",sans-serif;color:var(--ink)}
+.theme-h span{font-size:26px}
+.evth{margin:10px 0 2px;font-weight:800;font-size:15px}
 </style>
 </head>
 <body>
@@ -276,6 +279,7 @@ ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,
 <script src="/engine/python.js"></script>
 <script src="/engine/badges.js"></script>
 <script src="lecons.js"></script>
+<script src="/engine/themes.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -347,8 +351,16 @@ function renderPath() {
   $("defitxt").textContent = defiFait ? "Relevé ✅ Reviens demain pour un nouveau défi." : "3 questions tirées de tes leçons · +10 XP";
   const nb = GOAT_BADGES.list(), nbOk = nb.filter(b => b.ok).length; $("bdgn").textContent = `${nbOk} / ${nb.length}`;
   $("review").hidden = !nErr; $("revtxt").textContent = `${nErr} exercice${nErr > 1 ? "s" : ""} raté${nErr > 1 ? "s" : ""} à retravailler`;
-  let firstCur = null;
+  let firstCur = null, lastTh = null; const seenTh = new Set();
   $("units").innerHTML = UNITS.map((u, ui) => {
+    // bandeau du thème du programme, quand on change de thème
+    const th = window.GOAT_THEME_OF && GOAT_THEME_OF(u.id);
+    let head = "";
+    if (th && th !== lastTh) { head = `<div class="theme-h" role="heading" aria-level="2"><span aria-hidden="true">${th.e}</span>${esc(th.t)}${seenTh.has(th.id) ? " (suite)" : ""}</div>`; seenTh.add(th.id); }
+    lastTh = th;
+    return head + unitHtml(u, ui);
+  }).join("");
+  function unitHtml(u, ui) {
     if (u.soon) return `<section class="unit soon" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">Mission →</a></span></div><p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`;
     const curLi = u.lessons.findIndex((l, li) => unlocked(u, li) && !S.done[`${u.id}-${li}`]);
     const nodes = u.lessons.map((l, li) => {
@@ -359,7 +371,7 @@ function renderPath() {
       return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur && firstCur === `${u.id}-${li}` ? '<span class="go-tag">Commencer</span>' : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
     }).join("");
     return `<section class="unit" id="u-${u.id}" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div><span class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">Mission →</a></span></div><div class="nodes">${nodes}</div></section>`;
-  }).join("");
+  }
   $("units").querySelectorAll(".node").forEach(b => b.onclick = () => {
     const u = UNITS[+b.dataset.u], li = +b.dataset.l;
     if (!unlocked(u, li)) { b.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 250); say(`Termine d'abord « ${u.lessons[li - 1].title} » pour ouvrir cette leçon.`); return; }
@@ -677,7 +689,11 @@ function openExam(preset) {
   examPreset = preset || null;
   const ids = preset ? preset.ids : UNITS.map(u => u.id);
   $("evsub").innerHTML = (preset ? `<p style="margin:0 0 6px;font-weight:800">Sujet donné par ton professeur (code ${esc(preset.seed)}).</p>` : `<p style="margin:0 0 6px;font-weight:800">Sur quelles étapes ?</p>`)
-    + `<div class="evsel">${UNITS.map((u, i) => preset && !ids.includes(u.id) ? "" : `<label><input type="checkbox" value="${u.id}" ${ids.includes(u.id) ? "checked" : ""} ${preset ? "disabled" : ""}> Étape ${i + 1} · ${esc(u.title)}</label>`).join("")}</div>`;
+    + `<div class="evsel">${UNITS.map((u, i) => {
+      if (preset && !ids.includes(u.id)) return "";
+      const th = window.GOAT_THEME_OF && GOAT_THEME_OF(u.id), prev = i && GOAT_THEME_OF(UNITS[i - 1].id);
+      return (th && th !== prev && !preset ? `<p class="evth">${th.e} ${esc(th.t)}</p>` : "") + `<label><input type="checkbox" value="${u.id}" ${ids.includes(u.id) ? "checked" : ""} ${preset ? "disabled" : ""}> Étape ${i + 1} · ${esc(u.title)}</label>`;
+    }).join("")}</div>`;
   $("evd").showModal();
 }
 $("evalb").onclick = () => openExam();

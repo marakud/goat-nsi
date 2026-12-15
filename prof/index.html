@@ -31,8 +31,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offse
 h1{font:800 clamp(28px,7vw,38px)/1.05 "Baloo 2",sans-serif;margin:22px 0 6px}
 .lead{margin:0 0 6px;font-weight:700;color:var(--mute)}
 .card{background:var(--panel);border-radius:22px;box-shadow:0 5px 0 var(--line);padding:14px 16px;margin:16px 0}
-.card h2{font:800 22px/1.15 "Baloo 2",sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:10px}
-.card h2 i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.card h2,.card h3{font:800 22px/1.15 "Baloo 2",sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.card h2 i,.card h3 i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c)}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:2px solid var(--soft)}
 .ln:first-of-type{border-top:0}
 .ln b{display:block;font-weight:800;line-height:1.25}
@@ -55,6 +55,10 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #gerr{color:var(--bad,#c62f35);font-weight:800;min-height:1.4em}
 html.locked main{display:none}html:not(.locked) #gate{display:none}
+.th{font:800 22px/1.2 "Baloo 2",sans-serif;margin:22px 0 10px}
+.evth{border:2px solid var(--line);border-radius:14px;padding:6px 10px 10px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.evth legend{font-weight:800;padding:0 6px}
+.evth legend button{margin-left:6px;min-height:36px;padding:2px 10px;border-radius:10px;background:var(--soft);font-size:13px}
 </style>
 </head>
 <body>
@@ -95,6 +99,7 @@ document.getElementById("gform").onsubmit = async ev => {
 };
 </script>
 <script src="/parcours/lecons.js"></script>
+<script src="/engine/themes.js"></script>
 <script src="/engine/qrcode.js"></script>
 <script>
 "use strict";
@@ -104,13 +109,19 @@ const BASE = location.origin;
 const item = (titre, path) => `<div class="ln"><div><b>${esc(titre)}</b><code>${esc(BASE + path)}</code></div><button type="button" data-copy="${esc(path)}">Copier</button><button type="button" class="q" data-qr="${esc(path)}" data-t="${esc(titre)}">QR</button></div>`;
 const general = [["Le site (accueil)", "/"], ["Le parcours", "/parcours/"], ["⭐ Le défi du jour", "/parcours/?defi"], ["📊 La page Mon bilan", "/bilan/"]];
 $("list").innerHTML = `<section class="card"><h2>Liens généraux</h2>${general.map(([t, p]) => item(t, p)).join("")}</section>`
-  + window.PARCOURS.units.map((u, ui) => `<section class="card" style="--c:${u.color}"><h2><i></i>Étape ${ui + 1} · ${esc(u.title)}</h2>`
-    + u.lessons.map((l, li) => item(`Leçon ${li + 1} : ${l.title}`, `/parcours/?lecon=${u.id}-${li + 1}`)).join("")
-    + item(`Mission animée : ${u.title}`, u.mission) + `</section>`).join("");
+  + GOAT_THEMES.filter(t => !t.soon).map(t => `<h2 class="th">${t.e} ${esc(t.t)}</h2>` + t.units.map(id => {
+    const ui = window.PARCOURS.units.findIndex(u => u.id === id), u = window.PARCOURS.units[ui];
+    return !u ? "" : `<section class="card" style="--c:${u.color}"><h3><i></i>Étape ${ui + 1} · ${esc(u.title)}</h3>`
+      + u.lessons.map((l, li) => item(`Leçon ${li + 1} : ${l.title}`, `/parcours/?lecon=${u.id}-${li + 1}`)).join("")
+      + item(`Mission animée : ${u.title}`, u.mission) + item(`Carte mentale : ${u.title}`, `/cartes/#${u.id}`) + `</section>`;
+  }).join("")).join("")
+  + `<p class="th" style="font-size:16px">🔜 Bientôt : ${GOAT_THEMES.filter(t => t.soon).map(t => esc(t.t)).join(" · ")}.</p>`;
 
 // évaluation blanche : lien avec un code de sujet et les étapes cochées
 const U = window.PARCOURS.units;
-$("evu").innerHTML = U.map(u => `<label style="display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:999px;padding:6px 12px;font-weight:800"><input type="checkbox" value="${u.id}" checked> ${esc(u.title)}</label>`).join("");
+$("evu").innerHTML = GOAT_THEMES.filter(t => !t.soon).map(t => `<fieldset class="evth"><legend>${t.e} ${esc(t.t)} <button type="button" data-th="${t.id}">tout / rien</button></legend>`
+  + t.units.map(id => U.find(u => u.id === id)).filter(Boolean).map(u => `<label style="display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:999px;padding:6px 12px;font-weight:800"><input type="checkbox" value="${u.id}" checked> ${esc(u.title)}</label>`).join("") + `</fieldset>`).join("");
+$("evu").querySelectorAll("[data-th]").forEach(b => b.onclick = () => { const bx = [...b.closest("fieldset").querySelectorAll("input")], on = !bx.every(x => x.checked); bx.forEach(x => x.checked = on); evLink(); });
 $("evcode").value = Array.from(crypto.getRandomValues(new Uint8Array(5)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join(""); // code imprévisible : impossible de deviner le sujet à l'avance
 function evLink() {
   const ids = [...$("evu").querySelectorAll("input:checked")].map(x => x.value), code = $("evcode").value.trim().replace(/[^\w-]/g, "") || "classe";
