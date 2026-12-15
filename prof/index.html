@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <script src="/engine/commun.js"></script>
+<script>/* Code d'accès : seule son empreinte SHA-256 est écrite ici. Pour le changer : echo -n "nouveaucode" | sha256sum */
+const PROF_HASH = "df00135d47e9e5018d9f4ed5e13fbc99a32d5cb11f0ba2d154f6459e474899d1";
+if (localStorage.getItem("prof-ok") !== PROF_HASH) document.documentElement.classList.add("locked");</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Espace prof · GOAT NSI</title>
 <meta name="robots" content="noindex">
@@ -46,10 +49,21 @@ dialog h2{font:800 26px/1.1 "Baloo 2",sans-serif;margin:0 0 6px}
 dialog button{min-height:48px;padding:8px 20px;border-radius:14px;background:#c8f53a;color:#22124f;font-size:17px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#22124f;color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;z-index:9}
 footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+#gate{max-width:420px;margin:40px auto;text-align:center}
+#gate input{font:700 20px 'JetBrains Mono',monospace;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--page);color:var(--ink);width:100%;margin:10px 0;text-align:center}
+#gate button{min-height:52px;width:100%;border-radius:16px;background:#c8f53a;color:#22124f;font:800 18px "Baloo 2",sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#gerr{color:var(--bad,#c62f35);font-weight:800;min-height:1.4em}
+html.locked main{display:none}html:not(.locked) #gate{display:none}
 </style>
 </head>
 <body>
 <div class="top"><div class="col"><a class="home" href="/?nointro"><img src="/icons/goat.svg" alt="">GOAT NSI</a></div></div>
+<section class="card" id="gate"><h1>🔒 Espace prof</h1>
+ <p style="font-weight:700">Cette page est réservée aux professeurs. Entre le code d'accès.</p>
+ <form id="gform"><label for="gcode" class="sr">Code d'accès</label><input id="gcode" type="password" autocomplete="current-password" autocapitalize="off" aria-describedby="gerr">
+ <p id="gerr" role="alert"></p><button type="submit">Entrer</button></form>
+ <p style="margin-top:16px"><a href="/?nointro" style="color:inherit;font-weight:800">← Retour à l'accueil</a></p></section>
 <main class="col">
  <h1>🧑‍🏫 Espace prof</h1>
  <p class="lead">Des liens qui ouvrent directement une leçon précise : toute la classe arrive au même endroit. Affiche le QR code au tableau, ou colle le lien dans l'ENT.</p>
@@ -71,6 +85,15 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 </main>
 <dialog id="dq" aria-labelledby="qt"><h2 id="qt"></h2><canvas id="qr" width="580" height="580" aria-label="QR code"></canvas><div id="qurl"></div><button type="button" id="qx">Fermer</button></dialog>
 <div id="toast" role="status" hidden></div>
+<script>
+document.getElementById("gform").onsubmit = async ev => {
+  ev.preventDefault();
+  const v = document.getElementById("gcode").value.trim().toLowerCase();
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  if (h === PROF_HASH) { localStorage.setItem("prof-ok", h); document.documentElement.classList.remove("locked"); }
+  else { document.getElementById("gerr").textContent = "Code incorrect."; document.getElementById("gcode").select(); }
+};
+</script>
 <script src="/parcours/lecons.js"></script>
 <script src="/engine/qrcode.js"></script>
 <script>
@@ -88,7 +111,7 @@ $("list").innerHTML = `<section class="card"><h2>Liens généraux</h2>${general.
 // évaluation blanche : lien avec un code de sujet et les étapes cochées
 const U = window.PARCOURS.units;
 $("evu").innerHTML = U.map(u => `<label style="display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:999px;padding:6px 12px;font-weight:800"><input type="checkbox" value="${u.id}" checked> ${esc(u.title)}</label>`).join("");
-$("evcode").value = "s" + new Date().toISOString().slice(5, 10).replace("-", "");
+$("evcode").value = Array.from(crypto.getRandomValues(new Uint8Array(5)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join(""); // code imprévisible : impossible de deviner le sujet à l'avance
 function evLink() {
   const ids = [...$("evu").querySelectorAll("input:checked")].map(x => x.value), code = $("evcode").value.trim().replace(/[^\w-]/g, "") || "classe";
   const path = `/parcours/?eval=${encodeURIComponent(code)}${ids.length && ids.length < U.length ? "&etapes=" + ids.join(",") : ""}`;

@@ -17,7 +17,7 @@ s'installe comme une appli et fonctionne hors connexion après la première visi
 | Binaire, hexa, décimal | `conversion/` |
 | Le parcours (12 étapes, 39 leçons, 260 exercices, vies, XP, série, défi du jour, badges, évaluation blanche) | `parcours/` |
 | Mon bilan (progression de l'élève, image ou texte à envoyer) | `bilan/` |
-| Espace prof (liens directs vers chaque leçon, QR codes) | `prof/` |
+| Espace prof, protégé par un code (liens directs vers chaque leçon, QR codes, évaluation blanche) | `prof/` |
 | Rejouer le code (animation ouverte par « Voir l'animation ») | `anim/` |
 
 C'est un site statique : du HTML, du CSS et du JavaScript, sans compilation. Seule bibliothèque embarquée : Brython (voir plus bas).
@@ -146,3 +146,10 @@ Les questions ratées rejoignent la révision ; les notes apparaissent dans le b
 
 Pour donner **le même sujet à toute la classe**, l'Espace prof fabrique un lien (et un QR code) :
 `/parcours/?eval=CODE&etapes=while,listes2` — même code et mêmes étapes = mêmes questions pour tout le monde.
+
+## Code de l'Espace prof
+
+`/prof/` demande un code d'accès (retenu ensuite sur l'appareil). Seule l'empreinte SHA-256 du code est écrite dans
+`prof/index.html` (`PROF_HASH`). Pour changer de code : `echo -n "nouveaucode" | sha256sum`, coller le résultat dans
+`PROF_HASH`, puis augmenter `VERSION` dans `sw.js`. C'est un simple verrou (le site n'a pas de serveur) : il arrête
+les curieux, pas quelqu'un de très motivé. La page ne contient de toute façon ni corrigés ni données d'élèves.
