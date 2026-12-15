@@ -26,6 +26,12 @@ const ARCHI = [
   ["terminal", "Le terminal Linux", "système d'exploitation commande shell ls cd pwd mkdir mv cp rm chmod droits permissions arborescence chemin absolu relatif root"],
   ["reseau", "Paquets et protocoles", "réseau paquet routeur adresse IP TCP HTTP encapsulation couches bit alterné accusé ACK trame perte DNS MAC"]
 ];
+const WEB = [
+  ["html", "HTML et CSS en direct", "page web balise attribut h1 p a lien img image alt ul li liste CSS sélecteur classe id couleur DOM arbre"],
+  ["js", "Les événements", "JavaScript événement click input change keydown mouseover addEventListener bouton champ case à cocher curseur textContent style classList"],
+  ["http", "Client et serveur", "client serveur requête réponse HTTP HTTPS GET code 200 404 403 500 URL en-tête chiffrement cadenas certificat espion"],
+  ["formulaire", "Formulaires GET et POST", "formulaire form action method name input password GET POST paramètres URL encodage mot de passe sécurité"]
+];
 const PAGES = [
   { i: "▶", t: "Le parcours", u: "/parcours/", x: "leçons XP vies série jours révision exercices" },
   { i: "⭐", t: "Défi du jour", u: "/parcours/?defi", x: "défi quotidien 3 questions XP" },
@@ -116,6 +122,7 @@ async function build() {
   });
   TABLES.forEach(([id, t, x], n) => add(list, { g: "Données en tables", i: "📊", c: "#1d6b4f", t, s: `Les données en tables · chapitre ${n + 1}`, x, u: `/tables/#${id}` }));
   ARCHI.forEach(([id, t, x], n) => add(list, { g: "Architecture et systèmes", i: "🖥️", c: "#0a5c7a", t, s: `Architecture et systèmes · chapitre ${n + 1}`, x, u: `/archi/#${id}` }));
+  WEB.forEach(([id, t, x], n) => add(list, { g: "Le Web", i: "🌐", c: "#a23b72", t, s: `Le Web · chapitre ${n + 1}`, x, u: `/web/#${id}` }));
   ALGOS.forEach(([id, t, x], n) => add(list, { g: "Algorithmes", i: "⚙️", c: "#b3261e", t, s: `Les algorithmes · chapitre ${n + 1}`, x, u: `/algos/#${id}` }));
   const P = await load("/parcours/lecons.js", "PARCOURS");
   if (P) P.PARCOURS.units.forEach((u, ui) => {
@@ -149,7 +156,7 @@ function mark(txt, ftxt, words) {
   for (let j = 0; j < txt.length; j++) { if (hit[j] !== on) { out += hit[j] ? "<mark>" : "</mark>"; on = hit[j]; } out += esc(txt[j]); }
   return out + (on ? "</mark>" : "");
 }
-const GROUPS = ["Missions", "Algorithmes", "Données en tables", "Architecture et systèmes", "Parcours", "Cartes mentales", "Pages"];
+const GROUPS = ["Missions", "Algorithmes", "Données en tables", "Architecture et systèmes", "Le Web", "Parcours", "Cartes mentales", "Pages"];
 function search() {
   const raw = q.value.trim(); clr.hidden = !raw; document.getElementById("rsug").hidden = !!raw;
   if (raw.length < 2) { res.hidden = true; res.innerHTML = ""; cnt.textContent = raw ? "Tape au moins 2 lettres." : ""; return; }

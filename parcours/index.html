@@ -401,7 +401,7 @@ function renderPath() {
   });
   $("units").querySelectorAll(".whyb").forEach(b => b.onclick = () => showWhy(UNITS.find(u => u.id === b.dataset.n)));
 }
-const NOTION = { var: "variables", for: "for", if: "if", while: "while", listes: "listes", listes2: "listes2", tuples: "tuples", dico: "dico", fonc: "fonctions", fonc2: "fonc2", tri: "tri", dicho: "dicho", glouton: "glouton", kppv: "kppv", tables: "tables", requetes: "requetes", trifus: "trifus", conv: "conversion", repr: "repr", portes: "portes", machine: "machine", systeme: "systeme", reseau: "reseau" };
+const NOTION = { var: "variables", for: "for", if: "if", while: "while", listes: "listes", listes2: "listes2", tuples: "tuples", dico: "dico", fonc: "fonctions", fonc2: "fonc2", tri: "tri", dicho: "dicho", glouton: "glouton", kppv: "kppv", tables: "tables", requetes: "requetes", trifus: "trifus", conv: "conversion", repr: "repr", portes: "portes", machine: "machine", systeme: "systeme", reseau: "reseau", html: "html", evenements: "evenements", http: "http", formulaires: "formulaires" };
 let whyThen = null;
 function showWhy(u, then) {
   if (!window.GOAT_POURQUOI || !$("why").showModal) { if (then) then(); return; }

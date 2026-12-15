@@ -139,9 +139,33 @@ window.CARTES = {
   {t: "Les adresses", f: ["IP : 192.168.1.20 (4 octets)", "/24 : réseau = 3 premiers nombres", "MAC : la carte réseau · DNS : nom → IP"]},
   {t: "Les couches", f: ["application (HTTP)", "transport (TCP) · internet (IP)", "accès au réseau (Wi-Fi, Ethernet)"]},
   {t: "Bit alterné", f: ["trame + bit 0 ou 1", "accusé (ACK) avec le même bit", "délai dépassé : on renvoie"]}
+ ],
+ html: [
+  {t: "HTML", f: ["le contenu, la structure", "<p>texte</p> : balises", "<a href=\"…\"> : attributs"]},
+  {t: "Balises utiles", f: ["<h1> titre · <p> paragraphe", "<a> lien · <img alt> image", "<ul><li> liste"]},
+  {t: "CSS", f: ["la présentation", "sélecteur { propriété: valeur; }", "p · .classe · #id"]},
+  {t: "Le DOM", f: ["la page est un arbre", "parents, enfants, frères", "bien imbriquer les balises"]}
+ ],
+ evenements: [
+  {t: "Composants", f: ["bouton, champ de texte", "case à cocher, curseur", "liste déroulante, boutons radio"]},
+  {t: "Événements", f: ["click · input · change", "keydown · mouseover · submit", "une fonction par événement"]},
+  {t: "addEventListener", f: ["el.addEventListener(\"click\", f)", "f sans parenthèses !", "f est exécutée à chaque clic"]},
+  {t: "Modifier la page", f: ["getElementById(\"id\")", "el.textContent = \"…\"", "el.style · el.classList"]}
+ ],
+ http: [
+  {t: "Client et serveur", f: ["le navigateur demande", "le serveur répond", "JavaScript : côté client"]},
+  {t: "L'URL", f: ["https://", "nom de domaine / chemin", "?nom=valeur&…"]},
+  {t: "HTTP", f: ["requête : GET /page", "réponse : code, en-têtes, contenu", "200 · 403 · 404 · 500"]},
+  {t: "HTTPS", f: ["échanges chiffrés", "certificat : identité du site", "le cadenas ≠ site honnête"]}
+ ],
+ formulaires: [
+  {t: "Le formulaire", f: ["<form action method>", "name : nom du paramètre", "type : text, password, email"]},
+  {t: "GET", f: ["paramètres dans l'URL", "visible, partageable", "recherches, filtres"]},
+  {t: "POST", f: ["paramètres dans le corps", "rien dans l'URL", "mots de passe : POST + HTTPS"]},
+  {t: "Côté serveur", f: ["toujours vérifier", "valeurs reçues = du texte", "int() pour les nombres"]}
  ]
 };
 // Liens entre notions pour la carte globale : [de, vers]
 window.CARTES_LIENS = [["var", "for"], ["var", "if"], ["var", "conv"], ["if", "while"], ["for", "listes"], ["for", "fonc"], ["conv", "repr"],
  ["listes", "tuples"], ["listes", "listes2"], ["listes", "dico"], ["fonc", "fonc2"],
- ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"], ["repr", "portes"], ["portes", "machine"], ["machine", "systeme"], ["systeme", "reseau"]];
+ ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"], ["repr", "portes"], ["portes", "machine"], ["machine", "systeme"], ["systeme", "reseau"], ["reseau", "http"], ["html", "evenements"], ["evenements", "formulaires"], ["http", "formulaires"]];

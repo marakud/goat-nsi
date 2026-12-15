@@ -247,6 +247,50 @@ const N = {
       { e: "🔎", t: "Taper une adresse", d: "Le DNS traduit le nom du site en adresse IP.", code: "goat-nsi.vercel.app → 76.76.21.21" }
     ]
   },
+  html: {
+    titre: "HTML et CSS",
+    objectif: "Savoir comment est faite une page web : le contenu et la structure en HTML, la présentation en CSS. De quoi créer ton propre site.",
+    savoir: ["écrire une page avec titres, paragraphes, liens, images et listes", "mettre en forme avec des sélecteurs et des propriétés CSS", "voir la page comme un arbre d'éléments"],
+    cas: [
+      { e: "🎨", t: "Ton site perso", d: "Un portfolio ou la page de ton club, publiée gratuitement.", code: "<h1>Club NSI</h1>" },
+      { e: "🌙", t: "Le mode sombre", d: "Un autre fichier CSS, et tout le site change d'apparence.", code: "body { background: #111; }" },
+      { e: "📧", t: "Les e-mails", d: "Les newsletters sont écrites en HTML.", code: "<a href=\"…\">Se désabonner</a>" },
+      { e: "♿", t: "Accessibilité", d: "Un texte alt bien écrit permet aux aveugles de « voir » l'image.", code: "<img alt=\"Un chat roux\">" }
+    ]
+  },
+  evenements: {
+    titre: "Interagir : les événements",
+    objectif: "Rendre une page vivante : réagir aux clics, aux saisies, aux mouvements, sans attendre le serveur. C'est ainsi que fonctionnent les applis web, comme GOAT NSI.",
+    savoir: ["reconnaître les composants graphiques d'une page", "associer une fonction à un événement avec addEventListener", "modifier le texte et le style d'un élément"],
+    cas: [
+      { e: "🐐", t: "Cette appli", d: "Chaque bouton de GOAT NSI déclenche une fonction JavaScript.", code: "bouton.addEventListener(\"click\", valider)" },
+      { e: "🎮", t: "Jeux dans le navigateur", d: "Les touches du clavier font bouger le personnage.", code: "addEventListener(\"keydown\", bouger)" },
+      { e: "🔎", t: "Recherche instantanée", d: "Les résultats changent à chaque lettre tapée.", code: "champ.addEventListener(\"input\", chercher)" },
+      { e: "🌙", t: "Bouton mode sombre", d: "Un clic ajoute une classe, le CSS fait le reste.", code: "body.classList.toggle(\"sombre\")" }
+    ]
+  },
+  http: {
+    titre: "Client, serveur, HTTP",
+    objectif: "Comprendre ce qui se passe entre le moment où tu tapes une adresse et celui où la page s'affiche, et pourquoi le cadenas HTTPS protège tes données.",
+    savoir: ["distinguer ce qui s'exécute sur le client et sur le serveur", "lire une requête et une réponse HTTP, et ses codes (200, 404…)", "expliquer quand et pourquoi la transmission est chiffrée"],
+    cas: [
+      { e: "🚫", t: "Erreur 404", d: "Tu sais maintenant ce que veut dire cette page !", code: "HTTP/1.1 404 Not Found" },
+      { e: "☕", t: "Wi-Fi du café", d: "Grâce à HTTPS, les autres clients ne lisent pas tes messages.", code: "https://" },
+      { e: "🍪", t: "Les cookies", d: "Ce qui te garde connecté d'une page à l'autre.", code: "Set-Cookie: session=…" },
+      { e: "🛠️", t: "Outils de développement", d: "F12 dans le navigateur montre toutes les requêtes d'une page.", code: "GET /style.css 200" }
+    ]
+  },
+  formulaires: {
+    titre: "Formulaires : GET et POST",
+    objectif: "Envoyer des données à un serveur : connexion, inscription, recherche. Et savoir les envoyer sans les exposer.",
+    savoir: ["analyser le code d'un formulaire (action, method, name)", "distinguer l'envoi de paramètres par GET et par POST", "lire des paramètres et les convertir en Python côté serveur"],
+    cas: [
+      { e: "🔍", t: "Moteur de recherche", d: "Ta recherche est un paramètre GET dans l'URL.", code: "/search?q=goat+nsi" },
+      { e: "🔐", t: "Se connecter", d: "Mot de passe envoyé en POST, et en HTTPS.", code: "<form method=\"post\">" },
+      { e: "🛒", t: "Filtres d'un site marchand", d: "Taille, prix, couleur : des paramètres partageables.", code: "?taille=M&prix_max=30" },
+      { e: "🛡️", t: "Sécurité", d: "Un serveur vérifie toujours ce qu'il reçoit.", code: "age = int(params[\"age\"])" }
+    ]
+  },
   conversion: {
     titre: "Binaire, hexa, décimal",
     objectif: "Comprendre comment l'ordinateur représente les nombres : tout est stocké en binaire, avec des 0 et des 1. L'hexadécimal sert à écrire ces nombres de façon plus courte et lisible.",

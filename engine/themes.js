@@ -12,7 +12,8 @@ window.GOAT_THEMES = [
     units: ["tri", "dicho", "glouton", "kppv"], missions: ["/algos/"] },
   { id: "tables", e: "📊", t: "Données en tables", o: "Traitement de données en tables", d: "Fichiers CSV, tables de dictionnaires, sélection, tri, fusion.",
     units: ["tables", "requetes", "trifus"], missions: ["/tables/"] },
-  { id: "web", e: "🌐", t: "Interactions entre l'homme et la machine sur le Web", soon: true },
+  { id: "web", e: "🌐", t: "Le Web", o: "Interactions entre l'homme et la machine sur le Web", d: "HTML et CSS, composants et événements JavaScript, client et serveur, HTTP et HTTPS, formulaires GET et POST.",
+    units: ["html", "evenements", "http", "formulaires"], missions: ["/web/"] },
   { id: "archi", e: "🖥️", t: "Architecture, systèmes et réseaux", o: "Architectures matérielles et systèmes d'exploitation", d: "Portes logiques, machine de von Neumann, assembleur, terminal Linux, droits, réseaux et protocoles.",
     units: ["portes", "machine", "systeme", "reseau"], missions: ["/archi/"] },
   { id: "histoire", e: "📜", t: "Histoire de l'informatique", soon: true }

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Web · GOAT NSI</title>
+<meta name="description" content="HTML et CSS en direct, événements JavaScript, requêtes HTTP entre client et serveur, formulaires GET et POST : en direct.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#a23b72">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--lime:#c8f53a;--good:light-dark(#17793f,#7be0a3);--bad:light-dark(#b3261e,#ff8a80);--c:#a23b72;--hl:light-dark(#fff1b8,#5a4a10);--on:#f5a400;--off:light-dark(#9a91b8,#6d6399)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:800 15px Nunito,system-ui,sans-serif;color:inherit}
+button{border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px;transition:background .3s}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif}
+.home img{width:34px;height:34px;border-radius:10px}
+h1{font:800 30px/1.1 "Baloo 2",sans-serif;margin:16px 0 4px}
+h2{font:800 25px/1.15 "Baloo 2",sans-serif;margin:6px 0 6px}
+h3{font:800 19px/1.2 "Baloo 2",sans-serif;margin:12px 0 4px}
+.lead{margin:0 0 8px;color:var(--mute);font-weight:700}
+.chap-h{font-weight:800;margin:4px 0 2px;font-size:15px;color:var(--mute)}
+.maps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.maps a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--panel);border:3px solid var(--line);color:inherit;text-decoration:none;font-weight:800}
+.maps a[aria-current]{background:var(--c);border-color:var(--c);color:#fff}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:14px 16px;margin:0 0 14px}
+.card p{margin:0 0 8px}
+.memo{background:#ffd23f;color:#22124f;border-radius:16px;padding:10px 14px;font-weight:800;margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.btn{min-height:46px;padding:6px 16px;border-radius:14px;background:var(--soft);border:3px solid var(--line);font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.main{background:var(--lime);border-color:var(--lime);color:#22124f}
+.btn[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.btn.bit{min-width:96px;justify-content:center;font:800 17px "JetBrains Mono",monospace}
+.btn.bit[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#22124f}
+select,input[type=text],input[type=number]{min-height:44px;padding:6px 10px;border-radius:12px;border:3px solid var(--line);background:var(--page)}
+.say{min-height:3em;font-weight:800;background:var(--soft);border-radius:14px;padding:8px 12px;margin:8px 0}
+.say.ok{background:light-dark(#dff5e6,#163d2a);color:var(--good)}
+.say.ko{background:light-dark(#fde2e3,#4a1a24);color:var(--bad)}
+code,.mono{font-family:"JetBrains Mono",monospace;font-variant-ligatures:none}
+pre{background:#1b1240;color:#efe9ff;border-radius:14px;padding:10px 14px;font:600 14px/1.5 "JetBrains Mono",monospace;overflow:auto;margin:8px 0;font-variant-ligatures:none;white-space:pre}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.next{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--c);color:#fff;font:800 18px "Baloo 2",sans-serif;text-align:center;text-decoration:none;padding:12px;margin:6px 0 0}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+.lbl{font-weight:800;display:block;margin:6px 0 2px}
+textarea.code{width:100%;min-height:170px;font:600 14px/1.5 "JetBrains Mono",monospace;padding:10px 12px;border-radius:14px;border:3px solid var(--line);background:var(--page);resize:vertical;white-space:pre;tab-size:2}
+.win{border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;margin:6px 0}
+.win .bar{display:flex;align-items:center;gap:8px;background:var(--soft);padding:6px 10px;font:600 13px "JetBrains Mono",monospace;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.win .bar i{font-style:normal}
+.win iframe{display:block;width:100%;height:240px;border:0;background:#fff}
+.tree{font:600 13.5px/1.6 "JetBrains Mono",monospace;background:var(--soft);border-radius:14px;padding:8px 10px;overflow:auto;white-space:pre;max-height:260px}
+.tree b{color:light-dark(#a23b72,#ffb3dc)}
+.mis{list-style:none;padding:0;margin:6px 0}
+.mis li{padding:6px 10px;border-radius:12px;margin:0 0 4px;background:var(--soft);font-weight:700}
+.mis li.ok{background:light-dark(#dff5e6,#163d2a);color:var(--good)}
+.mis li.ok::before{content:"✅ "}
+.mis li:not(.ok)::before{content:"⬜ "}
+pre .on{background:#5a2ee0;border-radius:4px;box-shadow:0 0 0 2px #5a2ee0}
+pre .cm{color:#b9acf0}
+/* démo événements */
+.demo{border:3px dashed var(--c);border-radius:16px;padding:10px 12px;background:#fff;color:#22124f}
+.apercu[data-c=rouge]{color:#c0392b}.apercu[data-c=vert]{color:#17793f}.apercu[data-c=bleu]{color:#1d4e89}
+.demo.sombre .apercu[data-c=rouge]{color:#ff8a80}.demo.sombre .apercu[data-c=vert]{color:#7be0a3}.demo.sombre .apercu[data-c=bleu]{color:#9cc8ff}
+.demo.sombre{background:#1b1240;color:#f3eeff}
+.demo .row{margin:6px 0}
+.demo button.dbtn{min-height:46px;padding:6px 16px;border-radius:12px;background:var(--c);color:#fff;font-size:16px}
+.demo input[type=text],.demo select{min-height:44px;border-radius:10px;border:2px solid #9a91b8;padding:4px 8px;background:#fff;color:#22124f}
+.demo .out{font:800 22px "JetBrains Mono",monospace}
+.demo .apercu{font-weight:800;min-height:1.6em;overflow-wrap:anywhere}
+.demo .zone{border-radius:12px;padding:10px;background:#efe8ff;color:#22124f;text-align:center;font-weight:800;user-select:none}
+.demo.sombre .zone{background:#3a2a7a;color:#f3eeff}
+.demo .zone.in{background:#ffd23f;color:#22124f}
+.log{list-style:none;padding:0;margin:6px 0;font:600 13.5px/1.5 "JetBrains Mono",monospace;min-height:2em}
+.log li{padding:3px 8px;border-radius:8px;margin:0 0 3px;background:var(--soft);animation:pop .3s}
+.log li:first-child{background:var(--hl)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios label{display:inline-flex;gap:6px;align-items:center;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font:700 14px "JetBrains Mono",monospace;min-height:44px}
+/* http */
+.wire{position:relative;display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:16px;padding:10px 14px;margin:8px 0;font-weight:800}
+.wire .end{display:flex;flex-direction:column;align-items:center;font-size:30px;line-height:1.1;z-index:1}
+.wire .end span{font-size:13px}
+.wire .end.hot{filter:drop-shadow(0 0 6px var(--on))}
+.wire .ln{position:absolute;left:70px;right:70px;top:50%;border-top:4px dashed var(--line)}
+.wire .env{position:absolute;top:calc(50% - 17px);left:72px;font-size:26px;transition:left 1s ease-in-out;z-index:2}
+.wire .env.r{left:calc(100% - 106px)}
+.wire .env[hidden]{display:none}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.steps span{padding:4px 10px;border-radius:999px;background:var(--soft);font-weight:800;font-size:14px}
+.steps span.on{background:var(--c);color:#fff}
+.steps span.done{color:var(--good)}
+.addr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.addr input{flex:1;font:700 15px "JetBrains Mono",monospace}
+.spy{border:3px solid var(--bad);border-radius:14px;padding:8px 10px;margin:8px 0;background:light-dark(#fff5f5,#2a1020)}
+.spy pre{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.spy.safe{border-color:var(--good);background:light-dark(#f2fbf5,#10261a)}
+.hist{list-style:none;padding:0;margin:4px 0;font:600 13px/1.5 "JetBrains Mono",monospace}
+.hist li{padding:3px 8px;border-radius:8px;background:var(--soft);margin:0 0 3px;overflow-wrap:anywhere}
+.form{display:grid;gap:4px;background:var(--soft);border-radius:16px;padding:10px 12px}
+.form input,.form select{width:100%}
+html.calme .wire .env{transition:none}
+html.calme .log li{animation:none}
+@media (prefers-reduced-motion:reduce){.log li{animation:none}}
+</style>
+</head>
+<body>
+<div class="top"><div class="col"><a class="home" href="/?nointro"><img src="/icons/goat.svg" alt="">GOAT NSI</a></div></div>
+<main class="col">
+ <h1>🌐 Le Web</h1>
+ <p class="lead">Écris une page, fais-la réagir, puis suis les requêtes entre ton navigateur et le serveur.</p>
+ <p class="chap-h" id="chaph"></p>
+ <nav class="maps" id="maps" aria-label="Chapitres"></nav>
+ <div id="view"></div>
+ <footer>GOAT NSI · par Harry Kancel</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const calme = () => window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : matchMedia("(prefers-reduced-motion:reduce)").matches;
+function say(txt, cls, id = "say") { const s = $(id); if (!s) return; s.textContent = txt; s.className = "say" + (cls ? " " + cls : ""); }
+let timer = null; const stopTimer = () => { clearTimeout(timer); clearInterval(timer); timer = null; };
+
+const CHAPS = [
+  { id: "html", t: "HTML et CSS en direct", c: "#a23b72", u: "html", view: viewHtml },
+  { id: "js", t: "Les événements", c: "#5b3cc4", u: "evenements", view: viewJs },
+  { id: "http", t: "Client et serveur", c: "#1d4e89", u: "http", view: viewHttp },
+  { id: "formulaire", t: "Formulaires GET et POST", c: "#0b6e4f", u: "formulaires", view: viewForm }
+];
+const VUS = () => { try { return JSON.parse(localStorage.getItem("web-vus") || "[]"); } catch (e) { return []; } };
+
+// ======================= 1. HTML et CSS =======================
+const HTML0 = `<h1>Mon club</h1>
+<p>Bienvenue au club <b>NSI</b> du lycée !</p>
+<h2>Au programme</h2>
+<ul>
+  <li>Python</li>
+  <li>Robots</li>
+</ul>
+<p class="info">Rendez-vous le mardi.</p>`;
+const CSS0 = `body {
+  font-family: sans-serif;
+  background-color: #fffbe6;
+}
+h1 {
+  color: navy;
+}
+.info {
+  font-weight: bold;
+}`;
+function viewHtml(v) {
+  const rgb = s => (s.match(/\d+(\.\d+)?/g) || []).map(Number);
+  const DEFIS = [
+    ["Mets le titre h1 en rouge (dans le CSS).", d => { const h = d.querySelector("h1"); if (!h) return false; const [r, g, b] = rgb(getComputedStyle(h).color); return r >= 180 && g < 90 && b < 90; }],
+    ["Ajoute un 3e élément à la liste.", d => d.querySelectorAll("ul li").length >= 3],
+    ["Ajoute un lien vers https://goat-nsi.vercel.app", d => !!d.querySelector('a[href^="https://goat-nsi.vercel.app"]')],
+    ["Donne un fond jaune au paragraphe de classe info.", d => { const p = d.querySelector(".info"); if (!p) return false; const [r, g, b, a] = rgb(getComputedStyle(p).backgroundColor); return a !== 0 && r > 200 && g > 190 && b < 160; }],
+    ["Ajoute une image avec un texte alternatif (alt).", d => [...d.querySelectorAll("img")].some(i => (i.getAttribute("alt") || "").trim())]
+  ];
+  const done = DEFIS.map(() => false);
+  v.innerHTML = `<section class="card" aria-labelledby="h-h"><h2 id="h-h">HTML et CSS en direct</h2>
+   <p>Le <b>HTML</b> donne le contenu et la structure, le <b>CSS</b> la présentation. Modifie l'un ou l'autre : la page se met à jour à chaque frappe.</p>
+   <div class="two"><div><label class="lbl" for="whtml">index.html (le contenu du body)</label><textarea class="code" id="whtml" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(HTML0)}</textarea></div>
+    <div><label class="lbl" for="wcss">style.css</label><textarea class="code" id="wcss" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(CSS0)}</textarea></div></div>
+   <h3>Ce qu'affiche le navigateur</h3>
+   <div class="win"><div class="bar"><i aria-hidden="true">🔒</i>club-nsi.fr/index.html</div><iframe id="wprev" title="Aperçu de la page" sandbox="allow-same-origin"></iframe></div>
+   <div class="row"><button type="button" class="btn" id="wreset">↺ Revenir au code de départ</button></div>
+   <h3>L'arbre de la page (le DOM)</h3><div class="tree" id="wtree" tabindex="0" role="region" aria-label="Arbre des éléments de la page"></div>
+   <h3>🎯 Défis <span id="wnb" class="lead"></span></h3><ol class="mis" id="wmis" aria-live="polite"></ol>
+   <p class="memo">Une balise : &lt;p&gt;texte&lt;/p&gt; · un attribut : &lt;a href="adresse"&gt; · une règle CSS : sélecteur { propriété: valeur; } · .classe · #identifiant</p></section>`;
+  let t = null;
+  function render() {
+    const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>${$("wcss").value}</style></head><body>${$("whtml").value}</body></html>`;
+    $("wprev").srcdoc = doc;
+  }
+  $("wprev").onload = () => {
+    const d = $("wprev").contentDocument; if (!d || !d.body) return;
+    const lines = [];
+    (function walk(el, depth) {
+      for (const c of el.children) {
+        const own = [...c.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent.replace(/\s+/g, " ").trim()).join(" ").trim();
+        const at = [...c.attributes].map(a => ` ${a.name}="${a.value.length > 28 ? a.value.slice(0, 27) + "…" : a.value}"`).join("");
+        lines.push(`${"  ".repeat(depth)}<b>${esc(c.tagName.toLowerCase())}</b>${esc(at)}${own ? "  « " + esc(own.length > 30 ? own.slice(0, 29) + "…" : own) + " »" : ""}`);
+        walk(c, depth + 1);
+      }
+    })(d.body, 1);
+    $("wtree").innerHTML = "<b>body</b>\n" + lines.join("\n");
+    DEFIS.forEach((x, i) => { try { done[i] = done[i] || x[1](d); } catch (e) {} });
+    $("wmis").innerHTML = DEFIS.map((x, i) => `<li class="${done[i] ? "ok" : ""}">${esc(x[0])}</li>`).join("");
+    const n = done.filter(Boolean).length; $("wnb").textContent = `(${n}/${DEFIS.length})`;
+  };
+  const later = () => { clearTimeout(t); t = setTimeout(render, 250); };
+  $("whtml").oninput = later; $("wcss").oninput = later;
+  $("wreset").onclick = () => { $("whtml").value = HTML0; $("wcss").value = CSS0; render(); };
+  render();
+}
+
+// ======================= 2. Les événements =======================
+function viewJs(v) {
+  const VAR = ["n = n + 1;", "n = n + 2;", "n = n * 2;", "n = 0;"];
+  v.innerHTML = `<section class="card" aria-labelledby="h-j"><h2 id="h-j">Les événements : la page réagit</h2>
+   <p>Chaque action sur un composant produit un <b>événement</b>. Le JavaScript y associe une <b>fonction</b>, exécutée dans ton navigateur (côté client). Essaie chaque composant et regarde le journal et le code.</p>
+   <div class="demo" id="demo">
+    <div class="row"><button type="button" class="dbtn" id="dbtn">Clique-moi</button><span class="out" id="dout" aria-live="polite">n = 0</span></div>
+    <div class="row"><label for="dtxt" style="font-weight:800">Ton prénom :</label><input type="text" id="dtxt" autocomplete="off"></div>
+    <div class="apercu" id="dap" aria-live="polite">Aperçu : …</div>
+    <div class="row"><label style="font-weight:800;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="dchk"> Mode sombre</label>
+     <label for="dsel" style="font-weight:800">Couleur :</label><select id="dsel"><option value="encre">encre</option><option value="rouge">rouge</option><option value="vert">vert</option><option value="bleu">bleu</option></select></div>
+    <div class="row"><label for="dsize" style="font-weight:800">Taille :</label><input type="range" id="dsize" min="14" max="34" value="18"></div>
+    <div class="zone" id="dzone">👆 Survole-moi ou touche-moi</div>
+   </div>
+   <h3>Journal des événements</h3><ol class="log" id="dlog" aria-live="polite"></ol>
+   <h3>Le code JavaScript de la page</h3><pre id="dcode" tabindex="0"></pre>
+   <p class="say" id="say" role="status" aria-live="polite"></p></section>
+   <section class="card" aria-labelledby="h-m"><h2 id="h-m">Modifie la fonction exécutée lors du clic</h2>
+   <p>Choisis la ligne que quandClic() exécute, puis clique sur le bouton du haut.</p>
+   <div class="radios" role="radiogroup" aria-label="Instruction de quandClic">${VAR.map((x, i) => `<label><input type="radio" name="dvar" value="${i}"${i ? "" : " checked"}> ${esc(x)}</label>`).join("")}</div>
+   <p class="say" id="say2" role="status" aria-live="polite">🎯 Défi : fais afficher n = 8 en exactement 4 clics (tu peux changer de ligne entre deux clics).</p>
+   <div class="row"><button type="button" class="btn" id="dreset">↺ n = 0</button></div>
+   <p class="memo">element.addEventListener("click", fonction) : sans parenthèses après le nom de la fonction ! Avec fonction(), elle serait exécutée une seule fois, tout de suite.</p></section>`;
+  let n = 0, clics = 0, vi = 0, hot = "";
+  const CODE = () => [
+    ["", "let n = 0;"],
+    ["click", "function quandClic() {"], ["click", "  " + VAR[vi]], ["click", "  sortie.textContent = \"n = \" + n;"], ["click", "}"],
+    ["click", "bouton.addEventListener(\"click\", quandClic);"], ["", ""],
+    ["input", "champ.addEventListener(\"input\", () => {"], ["input", "  apercu.textContent = \"Aperçu : \" + champ.value.toUpperCase();"], ["input", "});"],
+    ["change", "caseSombre.addEventListener(\"change\", () => {"], ["change", "  demo.classList.toggle(\"sombre\");"], ["change", "});"],
+    ["couleur", "couleur.addEventListener(\"change\", () => {"], ["couleur", "  apercu.style.color = couleur.value;"], ["couleur", "});"],
+    ["taille", "taille.addEventListener(\"input\", () => {"], ["taille", "  apercu.style.fontSize = taille.value + \"px\";"], ["taille", "});"],
+    ["zone", "zone.addEventListener(\"pointerenter\", () => zone.classList.add(\"in\"));"],
+    ["zone", "zone.addEventListener(\"pointerleave\", () => zone.classList.remove(\"in\"));"]
+  ];
+  const drawCode = () => { $("dcode").innerHTML = CODE().map(([k, l]) => `<span class="${k && k === hot ? "on" : ""}">${esc(l)}</span>`).join("\n"); };
+  function log(ev, where, fn, k) {
+    hot = k; drawCode();
+    $("dlog").insertAdjacentHTML("afterbegin", `<li>⚡ ${esc(ev)} sur ${esc(where)} → ${esc(fn)}</li>`);
+    while ($("dlog").children.length > 6) $("dlog").lastChild.remove();
+  }
+  $("dbtn").addEventListener("click", () => {
+    const av = n; n = [n + 1, n + 2, n * 2, 0][vi]; clics++;
+    $("dout").textContent = "n = " + n; log("click", "bouton", "quandClic()", "click");
+    say(`Clic : l'instruction ${VAR[vi]} fait passer n de ${av} à ${n}.`);
+    if (n === 8 && clics === 4) say("✅ Défi réussi : n = 8 en 4 clics !", "ok", "say2");
+    else if (clics >= 4 && n !== 8) say(`🎯 ${clics} clics, n = ${n}. Défi : n = 8 en exactement 4 clics. Touche « n = 0 » pour réessayer.`, "", "say2");
+  });
+  $("dtxt").addEventListener("input", () => { $("dap").textContent = "Aperçu : " + $("dtxt").value.toUpperCase(); log("input", "champ", "fonction fléchée", "input"); say("L'événement input se produit à chaque modification du texte, lettre par lettre."); });
+  $("dtxt").addEventListener("keydown", e => { if (e.key.length === 1 || e.key === "Backspace") $("dlog").insertAdjacentHTML("afterbegin", `<li>⌨️ keydown « ${esc(e.key === " " ? "espace" : e.key)} » (aucune fonction associée)</li>`); });
+  $("dchk").addEventListener("change", () => { $("demo").classList.toggle("sombre", $("dchk").checked); log("change", "case à cocher", "classList.toggle", "change"); say("change : la case a changé d'état. Le JavaScript ajoute ou enlève la classe sombre, et le CSS de cette classe fait le reste."); });
+  $("dsel").addEventListener("change", () => { $("dap").dataset.c = $("dsel").value; log("change", "liste déroulante", "style.color", "couleur"); say("Le JavaScript modifie le CSS de l'aperçu, pendant que la page est affichée."); });
+  $("dsize").addEventListener("input", () => { $("dap").style.fontSize = $("dsize").value + "px"; log("input", "curseur", "style.fontSize", "taille"); say(`Le curseur vaut ${$("dsize").value} : la taille du texte suit.`); });
+  $("dzone").addEventListener("pointerenter", () => { $("dzone").classList.add("in"); log("pointerenter", "zone", "classList.add", "zone"); say("Le pointeur (souris ou doigt) entre dans la zone."); });
+  $("dzone").addEventListener("pointerleave", () => { $("dzone").classList.remove("in"); log("pointerleave", "zone", "classList.remove", "zone"); });
+  v.querySelectorAll('[name="dvar"]').forEach(r => r.addEventListener("change", () => { vi = +r.value; hot = "click"; drawCode(); say(`quandClic() exécute maintenant ${VAR[vi]}`); }));
+  $("dreset").onclick = () => { n = 0; clics = 0; $("dout").textContent = "n = 0"; say("🎯 Défi : fais afficher n = 8 en exactement 4 clics (tu peux changer de ligne entre deux clics).", "", "say2"); };
+  drawCode(); say("Touche un composant de la zone en pointillés.");
+}
+
+// ======================= 3. Client et serveur =======================
+const HOST = "club-nsi.fr";
+const PAGES = {
+  "/index.html": { code: 200, type: "text/html", body: '<h1>Club NSI</h1>\n<link rel="stylesheet" href="/style.css">\n<p>Bienvenue !</p>\n<img src="/chat.png" alt="Notre mascotte">', more: ["/style.css", "/chat.png"], srv: ["# le serveur lit le fichier", "contenu = open(\"index.html\").read()"] },
+  "/style.css": { code: 200, type: "text/css", body: "h1 { color: navy; }", srv: ["contenu = open(\"style.css\").read()"] },
+  "/chat.png": { code: 200, type: "image/png", body: "‰PNG… (12 400 octets d'image)", srv: ["contenu = open(\"chat.png\", \"rb\").read()"] },
+  "/bonjour.py": { dyn: 1 },
+  "/secret/": { code: 403, type: "text/html", body: "<h1>403 Accès interdit</h1>", srv: ["# ce dossier est protégé", "refuser(403)"] },
+  "/bug.py": { code: 500, type: "text/html", body: "<h1>500 Erreur interne du serveur</h1>", srv: ["moyenne = total / nombre   # nombre vaut 0 !", "# ZeroDivisionError : le programme plante"] }
+};
+const STATUS = { 200: "OK", 403: "Forbidden", 404: "Not Found", 500: "Internal Server Error" };
+function viewHttp(v) {
+  v.innerHTML = `<section class="card" aria-labelledby="h-c"><h2 id="h-c">Une requête, une réponse</h2>
+   <p>Ton navigateur (le <b>client</b>) envoie une <b>requête HTTP</b> au <b>serveur</b>, qui renvoie une <b>réponse</b>. Choisis une adresse et suis l'échange étape par étape.</p>
+   <div class="addr"><label for="haddr" style="font-weight:800">Adresse :</label><input type="text" id="haddr" list="hlist" value="/index.html" autocapitalize="off" spellcheck="false">
+    <datalist id="hlist"><option value="/index.html"><option value="/bonjour.py?prenom=Lina"><option value="/chat.png"><option value="/secret/"><option value="/page-perdue.html"><option value="/bug.py"></datalist></div>
+   <div class="row">${["/index.html", "/bonjour.py?prenom=Lina", "/page-perdue.html", "/secret/", "/bug.py"].map(u => `<button type="button" class="btn" data-u="${esc(u)}">${esc(u)}</button>`).join("")}</div>
+   <div class="row"><label style="font-weight:800;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="hhttps"> HTTPS (chiffré)</label></div>
+   <div class="row"><button type="button" class="btn main" id="hstep">Étape suivante ▶</button><button type="button" class="btn" id="hall">⏭ Tout l'échange</button></div>
+   <div class="steps" aria-hidden="true"><span data-s="0">1. Requête</span><span data-s="1">2. Le serveur travaille</span><span data-s="2">3. Réponse</span><span data-s="3">4. Affichage</span></div>
+   <div class="wire" aria-hidden="true"><div class="end" id="hcli">💻<span>Client</span></div><div class="ln"></div><div class="env" id="henv" hidden>✉️</div><div class="end" id="hsrv">🗄️<span>Serveur</span></div></div>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <div class="two"><div><h3>La requête</h3><pre id="hreq" tabindex="0">…</pre></div><div><h3>Le programme du serveur</h3><pre id="hsrvc" tabindex="0">…</pre></div></div>
+   <h3>La réponse</h3><pre id="hres" tabindex="0">…</pre>
+   <h3>Le navigateur affiche</h3><div class="win"><div class="bar" id="hbar"></div><iframe id="hview" title="Page affichée" sandbox="" style="height:150px"></iframe></div>
+   <div class="spy" id="hspy"><b>🕵️ Ce que voit un espion sur le même Wi-Fi</b><pre id="hspyt" tabindex="0">…</pre></div>
+   <p class="memo">Le code du serveur (Python, PHP…) s'exécute AVANT l'envoi de la réponse ; le JavaScript de la page s'exécute APRÈS, dans le navigateur. Codes : 200 OK · 403 interdit · 404 introuvable · 500 erreur du serveur.</p></section>`;
+  let st = -1, R = null, envR = false;
+  function prepare() {
+    const raw = $("haddr").value.trim() || "/";
+    const path0 = raw.replace(/^https?:\/\/[^/]+/, ""), [p, q = ""] = (path0.startsWith("/") ? path0 : "/" + path0).split("?");
+    const params = {}; q.split("&").filter(Boolean).forEach(x => { const [k, val = ""] = x.split("="); try { params[decodeURIComponent(k)] = decodeURIComponent(val.replace(/\+/g, " ")); } catch (e) { params[k] = val; } });
+    let P = PAGES[p];
+    if (P && P.dyn) {
+      const prenom = params.prenom;
+      P = prenom === undefined ? { code: 200, type: "text/html", body: "<h1>Bonjour inconnu !</h1>\n<p>Ajoute ?prenom=… à l'adresse.</p>", srv: ['prenom = params.get("prenom", "inconnu")', 'html = "<h1>Bonjour " + prenom + " !</h1>"'] }
+        : { code: 200, type: "text/html", body: `<h1>Bonjour ${esc(prenom)} !</h1>\n<p>Page fabriquée par bonjour.py à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.</p>`,
+          srv: ['prenom = params["prenom"]            # "' + prenom + '"', 'html = "<h1>Bonjour " + prenom + " !</h1>"', "envoyer(200, html)"] };
+    }
+    if (!P) P = { code: 404, type: "text/html", body: "<h1>404 Page introuvable</h1>", srv: [`# aucun fichier ${p} sur le serveur`, "refuser(404)"] };
+    R = { url: p + (q ? "?" + q : ""), p, P, https: $("hhttps").checked };
+  }
+  const reqTxt = () => `GET ${R.url} HTTP/1.1\nHost: ${HOST}\nUser-Agent: Mozilla/5.0 (Android)\nAccept: text/html`;
+  const resTxt = () => `HTTP/1.1 ${R.P.code} ${STATUS[R.P.code]}\nContent-Type: ${R.P.type}; charset=utf-8\nContent-Length: ${new Blob([R.P.body]).size}\n\n${R.P.body}`;
+  const hex = n => Array.from({ length: n }, () => Math.floor(Math.random() * 256).toString(16).padStart(2, "0")).join(" ");
+  function env(toR) { const e = $("henv"); e.hidden = false; e.classList.toggle("r", toR); envR = toR; }
+  function draw() {
+    v.querySelectorAll("[data-s]").forEach(x => { const k = +x.dataset.s; x.classList.toggle("on", k === st); x.classList.toggle("done", k < st); });
+    $("hcli").classList.toggle("hot", st === 0 || st === 3); $("hsrv").classList.toggle("hot", st === 1);
+  }
+  function step() {
+    if (st === -1 || st === 3) { prepare(); st = 0; } else st++;
+    const P = R.P;
+    if (st === 0) {
+      $("hreq").textContent = reqTxt(); $("hsrvc").textContent = "…"; $("hres").textContent = "…"; $("hview").srcdoc = ""; $("hbar").textContent = (R.https ? "🔒 https://" : "⚠️ http://") + HOST + R.url;
+      $("henv").hidden = true; $("henv").classList.remove("r"); void $("henv").offsetWidth; requestAnimationFrame(() => env(true));
+      const spy = $("hspy"); spy.classList.toggle("safe", R.https);
+      $("hspyt").textContent = R.https ? `🔒 connexion chiffrée vers ${HOST}\n${hex(16)}\n${hex(16)}…\n(il voit le nom du site, pas la page demandée)` : reqTxt();
+      say(`1. Le navigateur envoie la requête : la méthode GET, le chemin ${R.p}, et le nom du serveur (Host).${R.https ? " Elle part chiffrée (HTTPS)." : " Attention : sans HTTPS, elle circule en clair."}`);
+    } else if (st === 1) {
+      $("hsrvc").textContent = P.srv.join("\n");
+      say(P.code === 200 ? (R.p === "/bonjour.py" ? "2. Le serveur EXÉCUTE le programme bonjour.py : il fabrique une page différente selon le paramètre prenom." : `2. Le serveur cherche le fichier ${R.p} et le trouve.`)
+        : P.code === 404 ? `2. Le serveur cherche ${R.p}… et ne trouve rien.` : P.code === 403 ? "2. Le fichier existe, mais le serveur refuse de le donner." : "2. Le programme du serveur plante : division par zéro !", P.code === 200 ? "" : "ko");
+    } else if (st === 2) {
+      $("hres").textContent = resTxt(); env(false);
+      say(`3. Le serveur répond : code ${P.code} ${STATUS[P.code]}, puis des en-têtes (le type du contenu, sa taille), une ligne vide et le contenu.`, P.code === 200 ? "ok" : "ko");
+    } else {
+      $("henv").hidden = true;
+      const body = P.type === "image/png" ? '<p style="font:700 60px sans-serif;text-align:center;margin:10px">🐈</p>' : P.type === "text/css" ? `<pre>${esc(P.body)}</pre>` : P.body.replace(/<link[^>]*>\n?/, "").replace(/<img[^>]*>/, '<p style="font-size:40px;margin:0">🐈</p>');
+      $("hview").srcdoc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>body{font-family:sans-serif;margin:10px}h1{color:navy;font-size:24px;margin:0 0 6px}</style></head><body>${body}</body></html>`;
+      say(`4. Le navigateur affiche la réponse.${P.more ? ` En lisant le HTML, il découvre qu'il lui faut aussi ${P.more.join(" et ")} : il envoie ${P.more.length} autres requêtes. Puis il exécute le JavaScript de la page, s'il y en a.` : ""}`, "ok");
+    }
+    draw();
+  }
+  $("hstep").onclick = () => { stopTimer(); step(); };
+  $("hall").onclick = () => { stopTimer(); st = -1; step(); let k = 0; const go = () => { if (!$("hstep")) return; step(); if (++k < 3) timer = setTimeout(go, calme() ? 250 : 1300); }; timer = setTimeout(go, calme() ? 250 : 1300); };
+  v.querySelectorAll("[data-u]").forEach(b => b.onclick = () => { $("haddr").value = b.dataset.u; st = -1; $("hall").onclick(); });
+  $("haddr").onchange = () => { st = -1; }; $("hhttps").onchange = () => { st = -1; say("Touche « Étape suivante » pour renvoyer la requête."); };
+  $("hbar").textContent = "⚠️ http://" + HOST; say("Touche « Étape suivante » pour envoyer la requête.");
+}
+
+// ======================= 4. Formulaires =======================
+function viewForm(v) {
+  v.innerHTML = `<section class="card" aria-labelledby="h-f"><h2 id="h-f">Un formulaire de connexion</h2>
+   <p>Remplis le formulaire, choisis la méthode, et regarde ce qui part sur le réseau. Un formulaire envoie des paires <b>nom=valeur</b> : le nom vient de l'attribut <code>name</code> de chaque champ.</p>
+   <div class="two"><form class="form" id="fform" novalidate>
+     <label class="lbl" for="fpseudo">Pseudo</label><input type="text" id="fpseudo" value="lina" autocomplete="off" autocapitalize="off" required>
+     <label class="lbl" for="fmdp">Mot de passe</label><input type="password" id="fmdp" value="chat123" autocomplete="off" required>
+     <label class="lbl" for="fcl">Classe</label><select id="fcl"><option>1G3</option><option>1G4</option></select>
+     <div class="radios" role="radiogroup" aria-label="Méthode" style="margin-top:8px"><label><input type="radio" name="fm" value="GET" checked> method="get"</label><label><input type="radio" name="fm" value="POST"> method="post"</label></div>
+     <label style="font-weight:800;display:inline-flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="fhttps"> HTTPS</label>
+     <button class="btn main" type="submit">Envoyer</button></form>
+    <div><h3 style="margin-top:0">Le code HTML du formulaire</h3><pre id="fhtml" tabindex="0"></pre></div></div>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <h3>La barre d'adresse après l'envoi</h3><div class="win"><div class="bar" id="fbar">…</div></div>
+   <h3>La requête HTTP envoyée</h3><pre id="freq" tabindex="0">…</pre>
+   <div class="spy" id="fspy"><b>🕵️ Ce que voit un espion sur le même Wi-Fi</b><pre id="fspyt" tabindex="0">…</pre></div>
+   <h3>Côté serveur (Python)</h3><pre id="fsrv" tabindex="0">…</pre>
+   <h3>L'historique du navigateur</h3><ol class="hist" id="fhist"></ol>
+   <p class="memo">GET : les paramètres sont dans l'URL (visibles, gardés dans l'historique, partageables). POST : dans le corps de la requête. Mais seul HTTPS chiffre ! Mot de passe = POST + HTTPS.</p></section>`;
+  const hist = [];
+  const enc = s => encodeURIComponent(s).replace(/%20/g, "+");
+  const m = () => v.querySelector('[name="fm"]:checked').value;
+  function drawHtml() {
+    $("fhtml").textContent = `<form action="/connexion" method="${m().toLowerCase()}">\n  <input type="text" name="pseudo" required>\n  <input type="password" name="mdp" required>\n  <select name="classe">…</select>\n  <button type="submit">Envoyer</button>\n</form>`;
+  }
+  $("fform").onsubmit = e => {
+    e.preventDefault();
+    const ps = $("fpseudo").value, mdp = $("fmdp").value, cl = $("fcl").value, meth = m(), https = $("fhttps").checked;
+    if (!ps.trim() || !mdp) { say("⚠️ required : le navigateur refuse d'envoyer un formulaire avec un champ obligatoire vide. (Le serveur doit quand même vérifier, lui aussi !)", "ko"); return; }
+    const q = `pseudo=${enc(ps)}&mdp=${enc(mdp)}&classe=${enc(cl)}`, base = (https ? "https://" : "http://") + HOST + "/connexion";
+    const url = meth === "GET" ? base + "?" + q : base;
+    $("fbar").textContent = (https ? "🔒 " : "⚠️ ") + url.replace(/^https?:\/\//, "");
+    const req = meth === "GET" ? `GET /connexion?${q} HTTP/1.1\nHost: ${HOST}` : `POST /connexion HTTP/1.1\nHost: ${HOST}\nContent-Type: application/x-www-form-urlencoded\nContent-Length: ${q.length}\n\n${q}`;
+    $("freq").textContent = req;
+    $("fspy").classList.toggle("safe", https);
+    $("fspyt").textContent = https ? `🔒 connexion chiffrée vers ${HOST}\n(il ne voit ni l'adresse complète, ni les paramètres, ni le mot de passe)` : req;
+    $("fsrv").textContent = `params = parametres(${meth === "GET" ? "url.split(\"?\")[1]" : "corps"})\n# ${JSON.stringify({ pseudo: ps, mdp, classe: cl }).replace(/,/g, ", ").replace(/:/g, ": ")}\nif verifier(params["pseudo"], params["mdp"]):\n    envoyer(200, "Bienvenue " + params["pseudo"] + " !")`;
+    hist.unshift(url); $("fhist").innerHTML = hist.slice(0, 5).map(u => `<li>${esc(u)}</li>`).join("");
+    const encNote = q !== `pseudo=${ps}&mdp=${mdp}&classe=${cl}` ? " Remarque l'encodage : les espaces deviennent +, les accents et symboles des %…" : "";
+    if (meth === "GET") say(`⚠️ GET : le mot de passe est écrit dans l'URL ! Il reste dans la barre d'adresse et l'historique, et le serveur le note dans ses journaux.${https ? " HTTPS le chiffre en route, mais pas sur ton écran." : " Et sans HTTPS, l'espion le lit aussi."}${encNote}`, "ko");
+    else if (!https) say(`⚠️ POST : le mot de passe n'est plus dans l'URL… mais sans HTTPS, le corps de la requête circule en clair : l'espion le lit !${encNote}`, "ko");
+    else say(`✅ POST + HTTPS : rien dans l'URL ni l'historique, et tout est chiffré sur le réseau. C'est la bonne façon d'envoyer un mot de passe.${encNote}`, "ok");
+  };
+  v.querySelectorAll('[name="fm"]').forEach(r => r.onchange = drawHtml);
+  drawHtml(); say("Touche « Envoyer ». Essaie ensuite avec POST, puis avec HTTPS.");
+}
+
+// ======================= navigation =======================
+function route() {
+  stopTimer();
+  const ci = Math.max(0, CHAPS.findIndex(c => c.id === location.hash.slice(1))), C = CHAPS[ci];
+  document.documentElement.style.setProperty("--c", C.c);
+  document.querySelector('meta[name="theme-color"]').content = C.c;
+  document.title = `${C.t} · Le Web · GOAT NSI`;
+  const vus = VUS(); if (!vus.includes(C.id)) { vus.push(C.id); try { localStorage.setItem("web-vus", JSON.stringify(vus)); } catch (e) {} }
+  $("chaph").textContent = `📚 Chapitre ${ci + 1} sur ${CHAPS.length} · Touche un chapitre, ou glisse pour voir la suite ➜`;
+  $("maps").innerHTML = CHAPS.map((c, i) => `<a href="#${c.id}" ${i === ci ? 'aria-current="page"' : ""}>${vus.includes(c.id) && i !== ci ? "✓ " : ""}${i + 1}. ${c.t}</a>`).join("");
+  const v = $("view"); C.view(v);
+  const N = CHAPS[ci + 1];
+  v.insertAdjacentHTML("beforeend", `<div class="row" style="margin:0 0 6px"><a class="btn" href="/parcours/#u-${C.u}">🎓 S'entraîner dans le parcours</a><a class="btn" href="/cartes/#${C.u}">🧠 La carte mentale</a></div>`
+    + (N ? `<a class="next" href="#${N.id}">Chapitre suivant : ${N.t} ➜</a>` : `<a class="next" href="/parcours/#u-html">🏁 Fini ! Continuer dans le parcours ➜</a>`));
+  const cur = $("maps").querySelector("[aria-current]"); if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+}
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+route();
+</script>
+</body>
+</html>

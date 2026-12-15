@@ -235,6 +235,16 @@ La page `/archi/` a 4 chapitres :
 
 Les chapitres vus sont gardés dans `archi-vus`. Étapes du parcours : `portes`, `machine`, `systeme`, `reseau`.
 
+## Le Web
+
+La page `/web/` a 4 chapitres :
+- `#html` : éditeur HTML et CSS avec aperçu en direct, arbre du DOM et 5 défis. L'aperçu est isolé (iframe sandbox, sans scripts) ;
+- `#js` : composants graphiques et journal des événements (click, input, change, pointerenter, keydown), avec le code JavaScript surligné et un défi où l'on change la fonction exécutée au clic ;
+- `#http` : requête, travail du serveur (fichier ou programme Python), réponse et affichage, étape par étape. Codes 200, 403, 404 et 500, et vue de l'espion avec ou sans HTTPS ;
+- `#formulaire` : formulaire de connexion en GET ou en POST, avec ou sans HTTPS, en montrant la barre d'adresse, la requête brute, l'espion, le code serveur et l'historique.
+
+Les chapitres vus sont gardés dans `web-vus`. Étapes du parcours : `html`, `evenements`, `http`, `formulaires`.
+
 ## Pour donner envie de revenir
 
 - **Joker de série ❄️** (parcours) : un joker gagné tous les 7 jours d'affilée (2 au plus). Un jour raté est couvert par un joker et la série continue (`S.gel`). `S.act` garde le vrai dernier jour d'activité (utilisé par le suivi).

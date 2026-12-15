@@ -271,10 +271,10 @@ $("quiz").onclick = () => {
 $("replay").onclick = () => { closeSheet(); if (!unit) drawAll(!calme()); else if (quiz) { drawMap(unit, false); startQuiz(); } else drawMap(unit, !calme()); };
 
 // ---------------- vue d'ensemble ----------------
-const POS = { var: [0, 0], if: [-330, 1], for: [0, 1], conv: [330, 1], while: [-330, 2], listes: [-110, 2], fonc: [110, 2], repr: [330, 2], tuples: [-330, 3], listes2: [-110, 3], dico: [110, 3], fonc2: [330, 3], tri: [-330, 4], dicho: [-110, 4], glouton: [110, 4], kppv: [330, 4], tables: [-220, 5], requetes: [0, 5], trifus: [220, 5], portes: [-330, 6], machine: [-110, 6], systeme: [110, 6], reseau: [330, 6] };
+const POS = { var: [0, 0], if: [-330, 1], for: [0, 1], conv: [330, 1], while: [-330, 2], listes: [-110, 2], fonc: [110, 2], repr: [330, 2], tuples: [-330, 3], listes2: [-110, 3], dico: [110, 3], fonc2: [330, 3], tri: [-330, 4], dicho: [-110, 4], glouton: [110, 4], kppv: [330, 4], tables: [-220, 5], requetes: [0, 5], trifus: [220, 5], portes: [-330, 6], machine: [-110, 6], systeme: [110, 6], reseau: [330, 6], html: [-330, 7], evenements: [-110, 7], http: [110, 7], formulaires: [330, 7] };
 function drawAll(anim) {
   const W = 205, H = 104, Y = r => r * 190, ok = OK();
-  let h = `<svg id="svg" viewBox="-450 -70 900 ${Y(6) + 140}" role="group" aria-label="Vue d'ensemble des notions" class="${anim ? "grow" : ""}">`;
+  let h = `<svg id="svg" viewBox="-450 -70 900 ${Y(7) + 140}" role="group" aria-label="Vue d'ensemble des notions" class="${anim ? "grow" : ""}">`;
   h += window.CARTES_LIENS.map(([a, b], i) => { const [x1, r1] = POS[a], [x2, r2] = POS[b], y1 = Y(r1) + H / 2, y2 = Y(r2) - H / 2;
     return `<path class="lk" pathLength="1" d="M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}" stroke="var(--mute)" ${anim ? `style="animation-delay:${300 + r2 * 250}ms"` : ""}/>`; }).join("");
   h += UNITS.map(u => {
