@@ -115,6 +115,50 @@ const N = {
       { e: "🏦", t: "Banque", d: "On vérifie qu'un virement est possible avant de le faire.", code: "assert montant > 0 and montant <= solde" }
     ]
   },
+  tri: {
+    titre: "Trier un tableau",
+    objectif: "Ranger des données dans l'ordre, et comprendre ce que coûte un tri : deux méthodes à savoir écrire (sélection, insertion) et la preuve qu'elles marchent (l'invariant).",
+    savoir: ["dérouler et écrire le tri par sélection et le tri par insertion", "énoncer l'invariant qui prouve qu'un tri est correct", "expliquer pourquoi le coût est quadratique (n²)"],
+    cas: [
+      { e: "🏆", t: "Classement", d: "Afficher les meilleurs scores d'un jeu, du plus grand au plus petit.", code: "scores.sort(reverse=True)\nprint(scores[:3])" },
+      { e: "🛒", t: "Site marchand", d: "Trier les articles du moins cher au plus cher.", code: "articles.sort(key=lambda a: a[\"prix\"])" },
+      { e: "📇", t: "Annuaire", d: "Ranger les noms par ordre alphabétique pour retrouver quelqu'un vite.", code: "noms = sorted(noms)" },
+      { e: "🔎", t: "Avant de chercher", d: "Un tableau trié permet la recherche dichotomique, beaucoup plus rapide.", code: "t.sort()\ni = dicho(t, x)" }
+    ]
+  },
+  dicho: {
+    titre: "Recherche dichotomique",
+    objectif: "Chercher dans un tableau trié en coupant la zone en deux à chaque étape : 20 étapes suffisent pour un million de valeurs. Et prouver que la boucle s'arrête (le variant).",
+    savoir: ["dérouler une recherche dichotomique (g, d, m)", "écrire la fonction de recherche dichotomique", "utiliser un variant pour prouver la terminaison"],
+    cas: [
+      { e: "🎲", t: "Nombre mystère", d: "Deviner un nombre entre 1 et 100 en 7 questions au plus (« plus grand ? »).", code: "m = (g + d) // 2\nif m < secret:\n    g = m + 1" },
+      { e: "📖", t: "Dictionnaire papier", d: "On ouvre au milieu, puis on garde la bonne moitié.", code: "if mot < page_milieu:\n    d = m - 1" },
+      { e: "🐞", t: "Trouver un bug", d: "git bisect cherche par dichotomie la version qui a cassé un programme.", code: "git bisect start" },
+      { e: "🗄️", t: "Bases de données", d: "Les index triés permettent de retrouver une ligne parmi des millions.", code: "SELECT * FROM eleves WHERE nom = 'Lina'" }
+    ]
+  },
+  glouton: {
+    titre: "Algorithmes gloutons",
+    objectif: "Résoudre vite un problème d'optimisation en faisant, à chaque étape, le choix qui paraît le meilleur. Rapide, souvent bon… mais pas toujours optimal.",
+    savoir: ["rendre la monnaie avec un algorithme glouton", "résoudre le sac à dos avec le rapport valeur / masse", "trouver un exemple où le glouton n'est pas optimal"],
+    cas: [
+      { e: "🪙", t: "Caisse automatique", d: "Rendre la monnaie avec le moins de pièces possible.", code: "for p in [200, 100, 50, 20, 10, 5, 2, 1]:\n    while reste >= p:\n        reste = reste - p" },
+      { e: "🎒", t: "Sac de randonnée", d: "Emporter le plus utile sans dépasser 10 kg.", code: "objets.sort(key=rapport, reverse=True)" },
+      { e: "📅", t: "Planning", d: "Placer le plus de rendez-vous possible dans une journée.", code: "rdv.sort(key=heure_de_fin)" },
+      { e: "🗺️", t: "GPS", d: "L'algorithme de Dijkstra choisit à chaque étape la ville la plus proche.", code: "ville = la_plus_proche(a_visiter)" }
+    ]
+  },
+  kppv: {
+    titre: "Les k plus proches voisins",
+    objectif: "Prédire la catégorie d'une nouvelle donnée en regardant les exemples connus qui lui ressemblent le plus : une première idée de l'apprentissage automatique (l'intelligence artificielle).",
+    savoir: ["calculer une distance entre deux points", "trouver les k plus proches voisins et faire voter leur classe", "expliquer l'effet du choix de k"],
+    cas: [
+      { e: "🎬", t: "Recommandations", d: "Te proposer les films aimés par les spectateurs qui ont les mêmes goûts que toi.", code: "voisins = k_plus_proches(moi, spectateurs, 5)" },
+      { e: "🌸", t: "Reconnaître une fleur", d: "Deviner l'espèce d'un iris d'après la longueur et la largeur de ses pétales.", code: "espece = kppv(iris, (4.5, 1.5), 3)" },
+      { e: "✉️", t: "Anti-spam", d: "Un message qui ressemble aux spams connus est classé comme spam.", code: "if majoritaire(voisins) == \"spam\":" },
+      { e: "🩺", t: "Aide au diagnostic", d: "Comparer un cas à des cas déjà connus et proches.", code: "classe = majoritaire([v[2] for v in voisins])" }
+    ]
+  },
   repr: {
     titre: "Représenter les données",
     objectif: "Comprendre comment l'ordinateur range les nombres négatifs, les nombres à virgule, les booléens et le texte avec seulement des 0 et des 1, et pourquoi cela crée des surprises.",

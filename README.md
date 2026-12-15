@@ -15,7 +15,8 @@ s'installe comme une appli et fonctionne hors connexion après la première visi
 | Les dictionnaires : les tiroirs | `dictionnaires/` |
 | Les fonctions : recette et atelier | `fonctions/` |
 | Binaire, hexa, décimal | `conversion/` |
-| Le parcours (12 étapes, 39 leçons, 260 exercices, vies, XP, série, défi du jour, badges, évaluation blanche) | `parcours/` |
+| Les algorithmes : tris, coût, dichotomie, gloutons, k plus proches voisins (6 chapitres interactifs) | `algos/` |
+| Le parcours (16 étapes, 47 leçons, 312 exercices, vies, XP, série, défi du jour, badges, évaluation blanche) | `parcours/` |
 | Mon bilan (progression de l'élève, image ou texte à envoyer) | `bilan/` |
 | Espace prof, protégé par un code (liens directs vers chaque leçon, QR codes, évaluation blanche) | `prof/` |
 | Cartes mentales animées (une par étape + vue d'ensemble, mode « Complète la carte ») | `cartes/` |
@@ -112,7 +113,7 @@ Après une correction, vérifier les réponses : chaque exercice marqué `run: 1
   Cette page autorise `print` (option `print: true` de `anim/mission.js`) et montre ce qui s'affiche dans un « Écran ».
   Les autres missions refusent toujours `print`, comme avant.
 - **Liens de séance** : `/parcours/?lecon=listes-2` ouvre directement la leçon 2 de l'étape « listes »
-  (identifiants : `var`, `for`, `if`, `while`, `listes`, `listes2`, `tuples`, `dico`, `fonc`, `fonc2`, `conv`, `repr`). `/parcours/?defi` ouvre le défi du jour.
+  (identifiants : `var`, `for`, `if`, `while`, `listes`, `listes2`, `tuples`, `dico`, `fonc`, `fonc2`, `tri`, `dicho`, `glouton`, `kppv`, `conv`, `repr`). `/parcours/?defi` ouvre le défi du jour.
   La page `/prof/` liste tous ces liens, avec un bouton pour copier et un QR code à projeter.
 - **Défi du jour** : 3 exercices tirés (selon la date) parmi les leçons déjà terminées, +10 XP, une fois par jour.
 - **Badges** : définis dans `engine/badges.js` (une ligne emoji + titre par étape dans `BADGE` ; le nombre de leçons est lu
@@ -162,3 +163,12 @@ les curieux, pas quelqu'un de très motivé. La page ne contient de toute façon
 a un `code`. « Complète la carte » vide les titres des branches et une bulle par branche : l'élève replace les étiquettes.
 Le contenu est dans `cartes/cartes.js` (4 branches de 3 bulles par carte) ; les liens de la vue d'ensemble sont dans
 `CARTES_LIENS`. Le code d'une branche doit être compris par le moteur animé.
+
+## Les algorithmes
+
+`algos/` est une page autonome (elle n'utilise pas le moteur des boîtes) avec 6 chapitres, chacun ouvrable par lien :
+`#selection` et `#insertion` (barres animées, mode « Regarder » pas à pas ou « À toi », compteurs et invariant),
+`#cout` (l'ordinateur compte les comparaisons pour n = 10 à 10 000), `#dicho` (recherche guidée avec g, d, m et le variant,
+plus le nombre mystère), `#glouton` (rendu de monnaie, système de pièces où le glouton échoue, sac à dos comparé à la
+meilleure solution) et `#knn` (nuage de points : on touche pour placer un fruit, on choisit k).
+Les étapes du parcours correspondantes sont `tri`, `dicho`, `glouton` et `kppv`.

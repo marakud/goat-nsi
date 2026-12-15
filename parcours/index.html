@@ -368,7 +368,7 @@ function renderPath() {
   });
   $("units").querySelectorAll(".whyb").forEach(b => b.onclick = () => showWhy(UNITS.find(u => u.id === b.dataset.n)));
 }
-const NOTION = { var: "variables", for: "for", if: "if", while: "while", listes: "listes", listes2: "listes2", tuples: "tuples", dico: "dico", fonc: "fonctions", fonc2: "fonc2", conv: "conversion", repr: "repr" };
+const NOTION = { var: "variables", for: "for", if: "if", while: "while", listes: "listes", listes2: "listes2", tuples: "tuples", dico: "dico", fonc: "fonctions", fonc2: "fonc2", tri: "tri", dicho: "dicho", glouton: "glouton", kppv: "kppv", conv: "conversion", repr: "repr" };
 let whyThen = null;
 function showWhy(u, then) {
   if (!window.GOAT_POURQUOI || !$("why").showModal) { if (then) then(); return; }

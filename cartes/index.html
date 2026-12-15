@@ -271,17 +271,17 @@ $("quiz").onclick = () => {
 $("replay").onclick = () => { closeSheet(); if (!unit) drawAll(!calme()); else if (quiz) { drawMap(unit, false); startQuiz(); } else drawMap(unit, !calme()); };
 
 // ---------------- vue d'ensemble ----------------
-const POS = { var: [0, 0], if: [-330, 1], for: [0, 1], conv: [330, 1], while: [-330, 2], listes: [-110, 2], fonc: [110, 2], repr: [330, 2], tuples: [-330, 3], listes2: [-110, 3], dico: [110, 3], fonc2: [330, 3] };
+const POS = { var: [0, 0], if: [-330, 1], for: [0, 1], conv: [330, 1], while: [-330, 2], listes: [-110, 2], fonc: [110, 2], repr: [330, 2], tuples: [-330, 3], listes2: [-110, 3], dico: [110, 3], fonc2: [330, 3], tri: [-330, 4], dicho: [-110, 4], glouton: [110, 4], kppv: [330, 4] };
 function drawAll(anim) {
   const W = 205, H = 104, Y = r => r * 190, ok = OK();
-  let h = `<svg id="svg" viewBox="-450 -70 900 ${Y(3) + 140}" role="group" aria-label="Vue d'ensemble des notions" class="${anim ? "grow" : ""}">`;
+  let h = `<svg id="svg" viewBox="-450 -70 900 ${Y(4) + 140}" role="group" aria-label="Vue d'ensemble des notions" class="${anim ? "grow" : ""}">`;
   h += window.CARTES_LIENS.map(([a, b], i) => { const [x1, r1] = POS[a], [x2, r2] = POS[b], y1 = Y(r1) + H / 2, y2 = Y(r2) - H / 2;
     return `<path class="lk" pathLength="1" d="M${x1},${y1} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}" stroke="var(--mute)" ${anim ? `style="animation-delay:${300 + r2 * 250}ms"` : ""}/>`; }).join("");
   h += UNITS.map(u => {
     const [x, r] = POS[u.id] || [0, 0], n = lessonsDone(u), tot = u.lessons.length, started = n > 0, lines = wrap(u.title, 13);
     return `<g class="nd pop ov" data-u="${u.id}" transform="translate(${x},${Y(r)})" tabindex="0" role="link" aria-label="${esc(u.title)} : ${n} leçon${n > 1 ? "s" : ""} sur ${tot}${ok.includes(u.id) ? ", carte complétée" : ""}" ${anim ? `style="animation-delay:${r * 250}ms"` : ""}>
       <rect x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" rx="20" fill="${started ? u.color : "var(--panel)"}" stroke="${u.color}" stroke-width="5"/>
-      <text text-anchor="middle" dominant-baseline="central" font-size="26" y="-10" fill="${started ? "#fff" : "var(--ink)"}">${txt(lines, 26, 29)}</text>
+      <text text-anchor="middle" dominant-baseline="central" font-size="${lines.length > 2 ? 21 : 26}" y="${lines.length > 2 ? -13 : -10}" fill="${started ? "#fff" : "var(--ink)"}">${txt(lines, lines.length > 2 ? 21 : 26, lines.length > 2 ? 22 : 29)}</text>
       <text text-anchor="middle" font-size="18" y="${H / 2 - 12}" fill="${started ? "#fff" : "var(--mute)"}">${ok.includes(u.id) ? "🧠 ✓ · " : ""}${n}/${tot} leçons</text></g>`;
   }).join("");
   h += `</svg>`;

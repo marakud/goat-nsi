@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les algorithmes · GOAT NSI</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#b3261e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--lime:#c8f53a;--good:light-dark(#17793f,#5fdc8f);--bad:light-dark(#c62f35,#ff8a8f);--warn:light-dark(#8a5a00,#ffd23f);--c:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:800 15px Nunito,system-ui,sans-serif;border:0;cursor:pointer;color:inherit;background:none;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px;transition:background .3s}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif}
+.home img{width:34px;height:34px;border-radius:10px}
+h1{font:800 30px/1.1 "Baloo 2",sans-serif;margin:16px 0 4px}
+h2{font:800 25px/1.15 "Baloo 2",sans-serif;margin:6px 0 6px}
+.lead{margin:0 0 8px;color:var(--mute);font-weight:700}
+.chap-h{font-weight:800;margin:4px 0 2px;font-size:15px;color:var(--mute)}
+.maps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.maps a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--panel);border:3px solid var(--line);color:inherit;text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap}
+.maps a[aria-current]{background:var(--c);border-color:var(--c);color:#fff}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:14px 16px;margin:0 0 14px}
+.card p{margin:0 0 8px}
+.memo{background:#ffd23f;color:#22124f;border-radius:16px;padding:10px 14px;font-weight:800;margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.btn{min-height:46px;padding:6px 16px;border-radius:14px;background:var(--soft);border:3px solid var(--line);font-size:15px}
+.btn.main{background:var(--lime);border-color:var(--lime);color:#22124f}
+.btn[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.say{min-height:3em;font-weight:800;background:var(--soft);border-radius:14px;padding:8px 12px;margin:8px 0}
+.say.ok{background:light-dark(#dff5e6,#163d2a);color:var(--good)}
+.say.ko{background:light-dark(#fde2e3,#4a1a24);color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;font-weight:800;font-size:15px}
+.stats span{background:var(--soft);border-radius:999px;padding:4px 12px}
+code,.mono{font-family:"JetBrains Mono",monospace;font-variant-ligatures:none}
+pre{background:#1b1240;color:#efe9ff;border-radius:14px;padding:10px 14px;font:600 14px/1.5 "JetBrains Mono",monospace;overflow:auto;margin:8px 0;font-variant-ligatures:none}
+/* barres du tri */
+.bars{position:relative;height:250px;margin:6px 0 0}
+.bar{position:absolute;bottom:26px;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;transition:left .45s ease,transform .3s,background .2s;cursor:pointer;border-radius:10px 10px 4px 4px;background:light-dark(#c9bdf2,#5a4aa8);color:light-dark(#22124f,#fff);font:800 16px "JetBrains Mono",monospace;padding-top:4px;border:3px solid transparent}
+.bar .ix{position:absolute;bottom:-26px;font:700 13px "JetBrains Mono",monospace;color:var(--mute)}
+.bar.done{background:light-dark(#8fe0a8,#2f8f55)}
+.bar.part{background:light-dark(#c6efd2,#2a5e43)}
+.bar.cur{border-color:var(--c)}
+.bar.scan{background:#ffd23f;color:#22124f}
+.bar.min{background:#ff8a8f;color:#22124f}
+.bar.lift{transform:translateY(-22px);background:#ffd23f;color:#22124f}
+.bar.shake,.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.inv{font-weight:800;color:var(--good);font-size:15px;margin:4px 0 0}
+table.cost{border-collapse:collapse;width:100%;font-weight:800;margin:8px 0}
+table.cost th,table.cost td{border:2px solid var(--line);padding:6px 8px;text-align:right}
+table.cost th{background:var(--soft);text-align:center}
+/* dichotomie */
+.cards{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0 4px}
+.cards div{position:relative;background:var(--soft);border:3px solid var(--line);border-radius:10px;text-align:center;font:800 16px "JetBrains Mono",monospace;padding:8px 0 16px;transition:opacity .3s,background .3s}
+.cards div small{position:absolute;bottom:1px;left:0;right:0;font-size:11px;color:var(--mute)}
+.cards div.out{opacity:.25}
+.cards div.m{background:#ffd23f;color:#22124f;border-color:#22124f}
+.cards div.hit{background:var(--good);color:#fff}
+.ptr{display:flex;gap:10px;flex-wrap:wrap;font-weight:800}
+.vbar{height:14px;border-radius:7px;background:var(--c);transition:width .4s;margin:4px 0}
+.guess input{font:800 20px "JetBrains Mono",monospace;width:6ch;padding:6px 10px;border-radius:12px;border:3px solid var(--line);background:var(--page);color:var(--ink)}
+/* glouton */
+.coins{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.coin{min-width:58px;min-height:58px;border-radius:50%;background:#e2b23a;color:#22124f;font:800 16px Nunito,sans-serif;border:4px solid #a37a12;display:inline-flex;align-items:center;justify-content:center}
+.coin.bill{border-radius:10px;min-width:74px;background:#9fd8b0;border-color:#3b8f57}
+.given{display:flex;flex-wrap:wrap;gap:4px;min-height:40px;align-items:center}
+.given span{background:#e2b23a;color:#22124f;border-radius:999px;padding:3px 10px;font-weight:800;animation:pop .3s}
+@keyframes pop{from{transform:scale(0)}}
+.objs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.obj{border:3px solid var(--line);background:var(--soft);border-radius:14px;padding:8px;text-align:left;font-size:15px;line-height:1.3}
+.obj b{font-size:22px;display:block}
+.obj[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.gauge{height:18px;border-radius:9px;background:var(--soft);overflow:hidden;border:2px solid var(--line)}
+.gauge i{display:block;height:100%;background:var(--c);transition:width .3s}
+.gauge.over i{background:var(--bad)}
+/* k plus proches voisins */
+#knn{width:100%;height:auto;display:block;background:light-dark(#fbf9ff,#1d1150);border-radius:16px;border:3px solid var(--line);touch-action:manipulation;cursor:crosshair}
+#knn text{font:700 4px Nunito,sans-serif;fill:var(--mute)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;font-size:15px;margin:6px 0}
+.lg i{display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px}
+.next{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--c);color:#fff;font:800 18px "Baloo 2",sans-serif;text-align:center;text-decoration:none;padding:12px;margin:6px 0 0}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+html.calme .bar{transition:none}
+</style>
+</head>
+<body>
+<div class="top"><div class="col"><a class="home" href="/?nointro"><img src="/icons/goat.svg" alt="">GOAT NSI</a></div></div>
+<main class="col">
+ <h1>⚙️ Les algorithmes</h1>
+ <p class="lead">Trier, chercher vite, choisir malin, prédire : regarde l'algorithme travailler, puis fais-le toi-même.</p>
+ <p class="chap-h" id="chaph"></p>
+ <nav class="maps" id="maps" aria-label="Chapitres"></nav>
+ <div id="view"></div>
+ <footer>GOAT NSI · par Harry Kancel</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const calme = () => window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : matchMedia("(prefers-reduced-motion:reduce)").matches;
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const distinct = (n, lo, hi) => shuffle(Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)).slice(0, n);
+function shake(el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 450); }
+let timer = null; const stopTimer = () => { clearInterval(timer); timer = null; };
+
+const CHAPS = [
+  { id: "selection", t: "Tri par sélection", c: "#b3261e", u: "tri", view: viewSelection },
+  { id: "insertion", t: "Tri par insertion", c: "#b3261e", u: "tri", view: viewInsertion },
+  { id: "cout", t: "Le coût d'un tri", c: "#b3261e", u: "tri", view: viewCout },
+  { id: "dicho", t: "Dichotomie", c: "#7d5200", u: "dicho", view: viewDicho },
+  { id: "glouton", t: "Gloutons", c: "#4a5a12", u: "glouton", view: viewGlouton },
+  { id: "knn", t: "k plus proches voisins", c: "#0e5e73", u: "kppv", view: viewKnn }
+];
+const VUS = () => { try { return JSON.parse(localStorage.getItem("algos-vus") || "[]"); } catch (e) { return []; } };
+
+// ======================= TRIS : barres animées =======================
+function sorter(kind) {
+  const n = 7;
+  let t, ids, i, st, cmp, moves, gen, mode = "voir";
+  const box = $("bars"), W = () => box.clientWidth / n;
+  function reset() {
+    stopTimer(); t = distinct(n, 3, 30); ids = t.map((_, k) => k); i = kind === "sel" ? 0 : 1; cmp = 0; moves = 0; st = {}; gen = kind === "sel" ? selGen() : insGen();
+    box.innerHTML = t.map((v, k) => `<button type="button" class="bar" data-id="${k}" aria-label="${v}"><span>${v}</span><span class="ix"></span></button>`).join("");
+    box.querySelectorAll(".bar").forEach(b => b.onclick = () => tap(+b.dataset.id));
+    say(mode === "voir" ? "Appuie sur « Pas suivant » ou « Lecture » pour regarder l'algorithme." : kind === "sel" ? "Tour 0 : touche la barre qui doit venir dans la case 0 (le plus petit de la partie non triée)." : "Tour 1 : où va la barre levée ? Touche la case où elle doit se poser.");
+    draw();
+  }
+  function draw() {
+    if (!box.isConnected) return;
+    const w = W();
+    ids.forEach((id, k) => {
+      const b = box.querySelector(`[data-id="${id}"]`), v = t[k];
+      b.style.left = (k * w + 3) + "px"; b.style.width = (w - 6) + "px"; b.style.height = (24 + v * 5.6) + "px";
+      b.querySelector(".ix").textContent = k;
+      b.className = "bar";
+      if (kind === "sel" && k < i) b.classList.add("done");
+      if (kind === "ins" && k < i && !st.fin) b.classList.add("part");
+      if (st.fin) b.classList.add("done");
+      if (k === st.j) b.classList.add("scan");
+      if (kind === "sel" && k === st.m) b.classList.add("min");
+      if (kind === "ins" && k === st.x) b.classList.add("lift");
+      if (k === i && !st.fin) b.classList.add("cur");
+      b.setAttribute("aria-label", `case ${k} : ${v}`);
+    });
+    $("cmp").textContent = `Comparaisons : ${cmp}`; $("mv").textContent = kind === "sel" ? `Échanges : ${moves}` : `Décalages : ${moves}`;
+    $("inv").textContent = st.fin ? "✔ Tout est trié : l'invariant, vrai à chaque tour, le prouve." :
+      kind === "sel" ? `Invariant : les cases 0 à ${i - 1 < 0 ? "…" : i - 1} sont triées et plus petites que tout le reste.` : `Invariant : les cases 0 à ${i - 1} sont triées entre elles.`;
+  }
+  function swap(a, b) { [t[a], t[b]] = [t[b], t[a]]; [ids[a], ids[b]] = [ids[b], ids[a]]; }
+  function* selGen() {
+    for (i = 0; i < n - 1; i++) {
+      st = { m: i, j: null }; yield `Tour ${i} : on cherche le plus petit de la partie non triée (cases ${i} à ${n - 1}). Pour l'instant, le minimum est t[${i}] = ${t[i]}.`;
+      for (let j = i + 1; j < n; j++) {
+        st.j = j; cmp++;
+        const better = t[j] < t[st.m];
+        yield `On compare t[${j}] = ${t[j]} au minimum t[${st.m}] = ${t[st.m]} : ${better ? `${t[j]} est plus petit, c'est le nouveau minimum.` : "le minimum ne change pas."}`;
+        if (better) st.m = j;
+      }
+      st.j = null; const m = st.m;
+      if (m !== i) { swap(i, m); moves++; st.m = i; yield `On échange t[${i}] et t[${m}] : le minimum ${t[i]} arrive dans la case ${i}.`; }
+      else yield `Le minimum est déjà dans la case ${i} : pas d'échange.`;
+    }
+    st = { fin: true }; yield `Fini ! ${cmp} comparaisons pour ${n} éléments : toujours n(n − 1) / 2 = ${n * (n - 1) / 2}, même si le tableau était déjà trié.`;
+  }
+  function* insGen() {
+    for (i = 1; i < n; i++) {
+      let j = i; st = { x: j }; yield `Tour ${i} : on lève t[${i}] = ${t[i]} pour l'insérer dans la partie triée (cases 0 à ${i - 1}).`;
+      while (j > 0) {
+        cmp++; st = { x: j, j: j - 1 };
+        if (t[j - 1] > t[j]) { yield `${t[j - 1]} > ${t[j]} : on décale ${t[j - 1]} d'une case vers la droite.`; swap(j - 1, j); moves++; j--; st = { x: j }; }
+        else { yield `${t[j - 1]} ≤ ${t[j]} : on s'arrête, ${t[j]} est à sa place.`; break; }
+      }
+      st = {}; if (j === 0) yield `${t[0]} est le plus petit vu jusqu'ici : il se pose dans la case 0.`;
+    }
+    st = { fin: true }; yield `Fini ! ${cmp} comparaisons et ${moves} décalages. Un tableau déjà trié n'en demanderait que ${n - 1}.`;
+  }
+  function step() { const r = gen.next(); if (r.done) { stopTimer(); return; } say(r.value); draw(); if (st.fin) stopTimer(); }
+  function tap(id) {
+    if (mode !== "toi" || st.fin) return;
+    const k = ids.indexOf(id), b = box.querySelector(`[data-id="${id}"]`);
+    if (kind === "sel") {
+      let m = i; for (let j = i + 1; j < n; j++) if (t[j] < t[m]) m = j;
+      if (t[k] === t[m] && k >= i) { if (k !== i) { swap(i, k); moves++; } cmp += n - 1 - i; i++; st = {}; say(`Oui ! ${t[i - 1]} est le plus petit des cases ${i - 1} à ${n - 1}, il va dans la case ${i - 1}.`, "ok"); if (i >= n - 1) { i = n; st = { fin: true }; say(`Bravo, le tableau est trié ! Le tri par sélection a fait ${n * (n - 1) / 2} comparaisons.`, "ok"); } }
+      else { shake(b); say(k < i ? "Cette case est déjà triée : on ne la touche plus." : `Non : ${t[k]} n'est pas le plus petit de la partie non triée (cases ${i} à ${n - 1}).`, "ko"); }
+    } else {
+      const x = t[i]; let p = i; while (p > 0 && t[p - 1] > x) p--;
+      if (k === p && k <= i) { for (let q = i; q > p; q--) { swap(q - 1, q); moves++; } cmp += i - p + (p > 0 ? 1 : 0); say(`Oui ! ${x} se pose dans la case ${p}${p < i ? ` : les ${i - p} plus grands se décalent vers la droite` : ", il était déjà à sa place"}.`, "ok"); i++; if (i >= n) { st = { fin: true }; say("Bravo, le tableau est trié !", "ok"); } else st = { x: i }; }
+      else { shake(b); say(k > i ? "Cette partie n'est pas encore triée : choisis une case entre 0 et " + i + "." : `Non : ${x} doit se placer juste après le dernier élément plus petit ou égal à lui.`, "ko"); }
+    }
+    draw();
+    if (!st.fin && mode === "toi") $("hint2").textContent = kind === "sel" ? `Tour ${i} : touche la barre qui doit venir dans la case ${i}.` : `Tour ${i} : touche la case où ${t[i]} doit se poser (ou ${t[i]} lui-même s'il est déjà bien placé).`;
+  }
+  $("step").onclick = () => { stopTimer(); step(); };
+  $("play").onclick = () => { if (timer) { stopTimer(); return; } step(); timer = setInterval(step, calme() ? 400 : 900); };
+  $("new").onclick = reset;
+  $("mvoir").onclick = () => { mode = "voir"; $("mvoir").setAttribute("aria-pressed", true); $("mtoi").setAttribute("aria-pressed", false); $("auto").hidden = false; $("hint2").textContent = ""; reset(); if (kind === "ins") st = {}; draw(); };
+  $("mtoi").onclick = () => { mode = "toi"; $("mtoi").setAttribute("aria-pressed", true); $("mvoir").setAttribute("aria-pressed", false); $("auto").hidden = true; reset(); if (kind === "ins") st = { x: 1 }; draw(); $("hint2").textContent = kind === "sel" ? "Tour 0 : touche la barre qui doit venir dans la case 0." : `Tour 1 : touche la case où ${t[1]} doit se poser (ou ${t[1]} lui-même s'il est déjà bien placé).`; };
+  addEventListener("resize", draw);
+  reset();
+}
+function say(txt, cls) { const s = $("say"); s.textContent = txt; s.className = "say" + (cls ? " " + cls : ""); }
+const sortUI = `<div class="row" role="group" aria-label="Mode"><button type="button" class="btn" id="mvoir" aria-pressed="true">👀 Regarder</button><button type="button" class="btn" id="mtoi" aria-pressed="false">✋ À toi</button><button type="button" class="btn" id="new">🔀 Nouveau tableau</button></div>
+  <div class="row" id="auto"><button type="button" class="btn main" id="step">Pas suivant ▶</button><button type="button" class="btn" id="play">⏯ Lecture / pause</button></div>
+  <div class="bars" id="bars"></div>
+  <p class="say" id="say" role="status" aria-live="polite"></p><p class="mono" id="hint2" style="font-weight:800;margin:0"></p>
+  <div class="stats"><span id="cmp"></span><span id="mv"></span></div><p class="inv" id="inv"></p>`;
+function viewSelection(v) {
+  v.innerHTML = `<section class="card"><h2>Le tri par sélection</h2>
+   <p>À chaque tour, on <b>sélectionne le plus petit</b> élément de la partie non triée, et on l'<b>échange</b> avec la première case non triée. La partie verte grandit d'une case par tour.</p>${sortUI}
+   <pre tabindex="0">def tri_selection(t):
+    for i in range(len(t) - 1):
+        m = i                       # indice du minimum
+        for j in range(i + 1, len(t)):
+            if t[j] &lt; t[m]:
+                m = j
+        t[i], t[m] = t[m], t[i]     # échange</pre>
+   <p class="memo">Invariant : après le tour i, les cases 0 à i sont triées et plus petites que toutes les autres. Coût : n(n − 1) / 2 comparaisons, toujours.</p></section>`;
+  sorter("sel");
+}
+function viewInsertion(v) {
+  v.innerHTML = `<section class="card"><h2>Le tri par insertion</h2>
+   <p>Comme quand on range ses cartes : on <b>prend l'élément suivant</b> et on le fait <b>reculer</b> jusqu'à sa place dans la partie déjà triée, en décalant les plus grands vers la droite.</p>${sortUI}
+   <pre tabindex="0">def tri_insertion(t):
+    for i in range(1, len(t)):
+        x = t[i]
+        j = i - 1
+        while j >= 0 and t[j] > x:
+            t[j + 1] = t[j]          # décalage
+            j = j - 1
+        t[j + 1] = x</pre>
+   <p class="memo">Invariant : avant d'insérer t[i], les cases 0 à i − 1 sont triées entre elles. Très rapide si le tableau est presque trié.</p></section>`;
+  sorter("ins");
+}
+// ======================= COÛT =======================
+function viewCout(v) {
+  v.innerHTML = `<section class="card"><h2>Le coût d'un tri</h2>
+   <p>Combien de comparaisons pour trier n éléments ? Choisis le type de tableau, puis lance les tris : l'ordinateur compte pour toi.</p>
+   <div class="row" role="group" aria-label="Type de tableau"><button type="button" class="btn" data-k="hasard" aria-pressed="true">🎲 Au hasard</button><button type="button" class="btn" data-k="trie" aria-pressed="false">📶 Déjà trié</button><button type="button" class="btn" data-k="envers" aria-pressed="false">🔃 À l'envers</button></div>
+   <div class="row">${[10, 100, 1000, 10000].map(n => `<button type="button" class="btn main" data-n="${n}">n = ${n.toLocaleString("fr")}</button>`).join("")}</div>
+   <table class="cost"><thead><tr><th scope="col">n</th><th scope="col">tableau</th><th scope="col">sélection</th><th scope="col">insertion</th></tr></thead><tbody id="cb"></tbody></table>
+   <p class="say" id="say" role="status">Astuce : compare n = 100 et n = 1 000. Le nombre de comparaisons est-il multiplié par 10… ou par 100 ?</p>
+   <p class="memo">Coût quadratique : n multiplié par 10 → environ 100 fois plus de comparaisons. 1 million d'éléments : 500 milliards de comparaisons ! Python utilise un tri bien plus rapide (sort, sorted).</p></section>`;
+  let kind = "hasard";
+  v.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { kind = b.dataset.k; v.querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  const lab = { hasard: "au hasard", trie: "déjà trié", envers: "à l'envers" };
+  v.querySelectorAll("[data-n]").forEach(b => b.onclick = () => {
+    const n = +b.dataset.n, base = kind === "trie" ? Array.from({ length: n }, (_, i) => i) : kind === "envers" ? Array.from({ length: n }, (_, i) => n - i) : Array.from({ length: n }, () => Math.random());
+    let t = [...base], c1 = 0;
+    for (let i = 0; i < n - 1; i++) { let m = i; for (let j = i + 1; j < n; j++) { c1++; if (t[j] < t[m]) m = j; } const x = t[i]; t[i] = t[m]; t[m] = x; }
+    t = [...base]; let c2 = 0;
+    for (let i = 1; i < n; i++) { const x = t[i]; let j = i - 1; while (j >= 0) { c2++; if (t[j] > x) { t[j + 1] = t[j]; j--; } else break; } t[j + 1] = x; }
+    $("cb").insertAdjacentHTML("afterbegin", `<tr><td>${n.toLocaleString("fr")}</td><td style="text-align:center">${lab[kind]}</td><td>${c1.toLocaleString("fr")}</td><td>${c2.toLocaleString("fr")}</td></tr>`);
+    say(kind === "trie" ? `Déjà trié : la sélection fait quand même ${c1.toLocaleString("fr")} comparaisons, l'insertion seulement ${c2.toLocaleString("fr")} (n − 1).` : kind === "envers" ? "À l'envers : c'est le pire cas pour l'insertion, chaque élément recule jusqu'au début." : `n = ${n.toLocaleString("fr")} : environ n² / 2 = ${(n * n / 2).toLocaleString("fr")} pour la sélection.`);
+  });
+}
+// ======================= DICHOTOMIE =======================
+function viewDicho(v) {
+  v.innerHTML = `<section class="card"><h2>La recherche dichotomique</h2>
+   <p>Le tableau est <b>trié</b>. On regarde la case du <b>milieu</b> : selon qu'elle est plus petite ou plus grande que x, on garde la moitié droite ou la moitié gauche. À chaque étape, la moitié disparaît !</p>
+   <div class="row"><b style="font-size:20px">On cherche x = <span id="dx" class="mono"></span></b><button type="button" class="btn" id="dnew">🔀 Nouvelle recherche</button></div>
+   <div class="cards" id="dc"></div>
+   <div class="ptr mono"><span id="dg"></span><span id="dd"></span><span id="dm"></span></div>
+   <div class="stats" style="margin-top:6px"><span id="dv"></span><span id="ds"></span></div><div class="vbar" id="vb"></div>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <div class="row" id="dbtn"><button type="button" class="btn" id="dl">⬅️ x est à gauche</button><button type="button" class="btn main" id="df">🎯 Trouvé !</button><button type="button" class="btn" id="dr">x est à droite ➡️</button></div>
+   <pre tabindex="0">g, d = 0, len(t) - 1
+while g &lt;= d:   # variant : d - g
+    m = (g + d) // 2
+    if t[m] == x: return m
+    elif t[m] &lt; x: g = m + 1
+    else: d = m - 1
+return -1</pre>
+   <p class="memo">Variant : d − g diminue à chaque étape, donc la boucle s'arrête. 16 cases → 5 étapes au plus ; 1 million → 20 !</p></section>
+   <section class="card"><h2>🎲 Le nombre mystère</h2><p>J'ai choisi un nombre entre 1 et 100. Trouve-le ! Avec la dichotomie, 7 essais suffisent toujours.</p>
+   <form class="row guess" id="gf"><label>Ton essai : <input id="gi" inputmode="numeric" autocomplete="off" maxlength="3"></label><button type="submit" class="btn main">Proposer</button><button type="button" class="btn" id="gauto">🤖 Montre la dichotomie</button></form>
+   <p class="say" id="gs" role="status" aria-live="polite">À toi !</p></section>`;
+  let t, x, g, d, m, steps, over;
+  function reset() {
+    t = distinct(16, 1, 99).sort((a, b) => a - b); x = Math.random() < .8 ? t[rnd(0, 15)] : (() => { let y; do y = rnd(1, 99); while (t.includes(y)); return y; })();
+    g = 0; d = 15; steps = 0; over = false; $("dx").textContent = x; next(); say("Compare x à la case jaune (le milieu), puis choisis.");
+  }
+  function next() { m = Math.floor((g + d) / 2); draw(); }
+  function draw() {
+    $("dc").innerHTML = t.map((v, k) => `<div class="${k < g || k > d ? "out" : ""} ${k === m && !over ? "m" : ""} ${over && t[k] === x && k === m ? "hit" : ""}">${v}<small>${k}</small></div>`).join("");
+    $("dg").textContent = `g = ${g}`; $("dd").textContent = `d = ${d}`; $("dm").textContent = over ? "" : `m = (${g} + ${d}) // 2 = ${m}`;
+    $("dv").textContent = `Variant d − g = ${d - g}`; $("ds").textContent = `Étapes : ${steps}`;
+    $("vb").style.width = Math.max(0, (d - g + 1) / 16 * 100) + "%";
+    $("dbtn").querySelectorAll("button").forEach(b => b.disabled = over);
+  }
+  function choose(c) {
+    if (over) return;
+    const good = t[m] === x ? "f" : t[m] < x ? "r" : "l";
+    if (c !== good) { shake($("dbtn")); say(good === "f" ? `t[${m}] = ${t[m]}, c'est x !` : good === "r" ? `t[${m}] = ${t[m]} est plus petit que ${x} : x ne peut être qu'à droite.` : `t[${m}] = ${t[m]} est plus grand que ${x} : x ne peut être qu'à gauche.`, "ko"); return; }
+    steps++;
+    if (good === "f") { over = true; draw(); say(`Trouvé en ${steps} étape${steps > 1 ? "s" : ""} ! Une recherche case par case en aurait demandé ${m + 1}.`, "ok"); return; }
+    if (good === "r") g = m + 1; else d = m - 1;
+    if (g > d) { over = true; draw(); say(`La zone est vide (g > d) : ${x} n'est pas dans le tableau. La fonction renvoie -1, après ${steps} étapes seulement.`, "ok"); return; }
+    next(); say(good === "r" ? `Oui : g = m + 1 = ${g}. Il reste ${d - g + 1} case${d - g ? "s" : ""}.` : `Oui : d = m − 1 = ${d}. Il reste ${d - g + 1} case${d - g ? "s" : ""}.`, "ok");
+  }
+  $("dl").onclick = () => choose("l"); $("dr").onclick = () => choose("r"); $("df").onclick = () => choose("f"); $("dnew").onclick = reset;
+  reset();
+  // nombre mystère
+  let secret = rnd(1, 100), tries = 0, lo = 1, hi = 100, done = false;
+  const gs = (s, c) => { $("gs").textContent = s; $("gs").className = "say" + (c ? " " + c : ""); };
+  const guess = n => {
+    if (done) { secret = rnd(1, 100); tries = 0; lo = 1; hi = 100; done = false; }
+    tries++;
+    if (n === secret) { done = true; gs(`🎉 ${n}, c'est ça ! Trouvé en ${tries} essai${tries > 1 ? "s" : ""}${tries <= 7 ? "." : ". Avec la dichotomie, 7 suffisent toujours."} Propose un nombre pour rejouer.`, "ok"); return; }
+    if (n < secret) lo = Math.max(lo, n + 1); else hi = Math.min(hi, n - 1);
+    gs(`${n} : c'est ${n < secret ? "PLUS GRAND" : "PLUS PETIT"}. (Essai ${tries}. Il reste entre ${lo} et ${hi}.)`);
+  };
+  $("gf").onsubmit = ev => { ev.preventDefault(); const n = parseInt($("gi").value, 10); if (!(n >= 1 && n <= 100)) { gs("Propose un nombre entre 1 et 100.", "ko"); return; } guess(n); $("gi").select(); };
+  $("gauto").onclick = () => {
+    stopTimer(); if (done || tries) { secret = rnd(1, 100); tries = 0; lo = 1; hi = 100; done = false; }
+    timer = setInterval(() => { const n = Math.floor((lo + hi) / 2); $("gi").value = n; guess(n); if (done) { stopTimer(); gs($("gs").textContent.replace(" Propose un nombre pour rejouer.", "") + " L'ordinateur a toujours pris le milieu de la zone restante.", "ok"); } }, calme() ? 300 : 900);
+  };
+}
+// ======================= GLOUTON =======================
+function minCoins(sys, s) { const best = [0]; for (let v = 1; v <= s; v++) { best[v] = Infinity; for (const p of sys) if (p <= v && best[v - p] + 1 < best[v]) best[v] = best[v - p] + 1; } return best[s]; }
+function viewGlouton(v) {
+  const SYS = { euro: [200, 100, 50, 20, 10, 5, 2, 1], bizarre: [4, 3, 1] };
+  v.innerHTML = `<section class="card"><h2>Rendre la monnaie</h2>
+   <p>Un algorithme <b>glouton</b> fait, à chaque étape, le choix qui paraît le meilleur tout de suite : ici, <b>la plus grande pièce qui ne dépasse pas</b> ce qu'il reste à rendre.</p>
+   <div class="row" role="group" aria-label="Système de pièces"><button type="button" class="btn" data-s="euro" aria-pressed="true">💶 Euros</button><button type="button" class="btn" data-s="bizarre" aria-pressed="false">🪐 Pièces de 4, 3 et 1</button><button type="button" class="btn" id="gnew">🔀 Autre montant</button></div>
+   <p style="font-size:20px;font-weight:800;margin:4px 0">À rendre : <span id="gm" class="mono"></span> · reste : <span id="gr" class="mono"></span></p>
+   <div class="coins" id="gc"></div>
+   <div class="given" id="gg" role="group" aria-label="Pièces rendues"></div>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <div class="row"><button type="button" class="btn" id="gwatch">🤖 Regarder le glouton</button></div>
+   <p class="memo">Avec les euros, le glouton rend toujours le moins de pièces possible. Avec des pièces de 4, 3 et 1, essaie 6 : le glouton donne 4 + 1 + 1, alors que 3 + 3 suffit !</p></section>
+   <section class="card"><h2>🎒 Le sac à dos</h2><p>Ton sac supporte <b>15 kg</b>. Touche les objets pour les mettre dans le sac : quelle valeur peux-tu emporter ?</p>
+   <div class="objs" id="so"></div>
+   <div class="gauge" id="sgg"><i></i></div><p class="stats" style="margin:6px 0"><span id="sm"></span><span id="sv"></span></p>
+   <div class="row"><button type="button" class="btn" id="sg">🤖 Glouton (meilleur valeur / masse d'abord)</button><button type="button" class="btn" id="sb">🏆 Meilleure solution</button></div>
+   <p class="say" id="ss" role="status" aria-live="polite">Compose ton sac, puis compare avec le glouton et avec la meilleure solution.</p></section>`;
+  let sys = "euro", amount, reste, given;
+  function reset(a) { stopTimer(); amount = a || (sys === "euro" ? rnd(13, 389) : [6, 6, 10, 7, 13][rnd(0, 4)]); reste = amount; given = []; drawM(); say(`Touche les pièces pour rendre ${amount}${sys === "euro" ? " €" : ""}, à la manière du glouton.`); }
+  function drawM() {
+    $("gm").textContent = amount; $("gr").textContent = reste;
+    $("gc").innerHTML = SYS[sys].map(p => `<button type="button" class="coin ${sys === "euro" && p >= 5 ? "bill" : ""}" data-p="${p}" aria-label="${p}">${p}</button>`).join("");
+    $("gc").querySelectorAll("button").forEach(b => b.onclick = () => give(+b.dataset.p, b));
+    $("gg").innerHTML = given.map(p => `<span>${p}</span>`).join("");
+  }
+  function give(p, b) {
+    if (!reste) return;
+    const best = SYS[sys].find(q => q <= reste);
+    if (p > reste) { shake(b); say(`${p} dépasse ce qu'il reste à rendre (${reste}).`, "ko"); return; }
+    if (p !== best) { shake(b); say(`Un glouton prend la plus grande pièce possible : ici ${best}, pas ${p}.`, "ko"); return; }
+    reste -= p; given.push(p); drawM();
+    if (!reste) { const opt = minCoins(SYS[sys], amount); say(`Rendu en ${given.length} pièce${given.length > 1 ? "s" : ""} : ${given.join(" + ")}. ${opt === given.length ? "C'est le minimum possible ✔" : `Mais le minimum possible était ${opt} pièces : le glouton n'est pas optimal ici !`}`, opt === given.length ? "ok" : "ko"); }
+    else say(`Bien : ${p}. Il reste ${reste} à rendre.`);
+  }
+  v.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sys = b.dataset.s; v.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); reset(sys === "bizarre" ? 6 : 0); });
+  $("gnew").onclick = () => reset();
+  $("gwatch").onclick = () => { reset(amount); timer = setInterval(() => { const p = SYS[sys].find(q => q <= reste); if (!p) return stopTimer(); give(p, null); if (!reste) stopTimer(); }, calme() ? 250 : 700); };
+  reset();
+  // sac à dos
+  const O = [{ e: "💻", n: "Ordinateur", v: 73, m: 7 }, { e: "📷", n: "Appareil photo", v: 79, m: 4 }, { e: "🎧", n: "Casque", v: 40, m: 3 }, { e: "📚", n: "Livres", v: 46, m: 9 }, { e: "⌚", n: "Montre", v: 48, m: 1 }, { e: "📱", n: "Tablette", v: 78, m: 2 }];
+  let pick = new Set();
+  const tot = s => [...s].reduce((a, i) => ({ v: a.v + O[i].v, m: a.m + O[i].m }), { v: 0, m: 0 });
+  function drawS() {
+    $("so").innerHTML = O.map((o, i) => `<button type="button" class="obj" data-i="${i}" aria-pressed="${pick.has(i)}"><b>${o.e}</b>${o.n}<br>${o.v} € · ${o.m} kg<br><small>${(o.v / o.m).toFixed(1).replace(".", ",")} €/kg</small></button>`).join("");
+    $("so").querySelectorAll("button").forEach(b => b.onclick = () => { const i = +b.dataset.i; pick.has(i) ? pick.delete(i) : pick.add(i); drawS(); });
+    const T = tot(pick); $("sm").textContent = `Masse : ${T.m} / 15 kg`; $("sv").textContent = `Valeur : ${T.v} €`;
+    $("sgg").classList.toggle("over", T.m > 15); $("sgg").firstChild.style.width = Math.min(100, T.m / 15 * 100) + "%";
+    if (T.m > 15) { $("ss").textContent = "Trop lourd ! Le sac déborde."; $("ss").className = "say ko"; }
+  }
+  $("sg").onclick = () => {
+    pick = new Set(); let m = 0;
+    O.map((o, i) => i).sort((a, b) => O[b].v / O[b].m - O[a].v / O[a].m).forEach(i => { if (m + O[i].m <= 15) { pick.add(i); m += O[i].m; } });
+    drawS(); const T = tot(pick); $("ss").textContent = `Le glouton trie par €/kg et prend chaque objet s'il rentre : ${T.v} € pour ${T.m} kg. Est-ce le mieux possible ?`; $("ss").className = "say";
+  };
+  $("sb").onclick = () => {
+    let best = null;
+    for (let mask = 0; mask < 1 << O.length; mask++) { const s = new Set(O.map((_, i) => i).filter(i => mask >> i & 1)), T = tot(s); if (T.m <= 15 && (!best || T.v > best.T.v)) best = { s, T }; }
+    pick = best.s; drawS(); $("ss").textContent = `En essayant les ${1 << O.length} combinaisons possibles, le meilleur sac vaut ${best.T.v} €. Le glouton est rapide, mais pas toujours optimal !`; $("ss").className = "say ok";
+  };
+  drawS();
+}
+// ======================= K PLUS PROCHES VOISINS =======================
+function viewKnn(v) {
+  v.innerHTML = `<section class="card"><h2>Les k plus proches voisins</h2>
+   <p>Des fruits déjà connus sont placés selon leur <b>largeur</b> et leur <b>hauteur</b>. <b>Touche le graphique</b> pour placer un fruit inconnu : ses k plus proches voisins votent pour deviner si c'est une pomme ou une poire.</p>
+   <div class="lg"><span><i style="background:#d6336c;border-radius:50%"></i>pomme</span><span><i style="background:#2f9e44;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>poire</span><span><i style="border:2px dashed var(--ink);border-radius:50%"></i>zone des k voisins</span></div>
+   <div class="row" role="group" aria-label="Valeur de k">${[1, 3, 5, 7].map(k => `<button type="button" class="btn" data-k="${k}" aria-pressed="${k === 3}">k = ${k}</button>`).join("")}<button type="button" class="btn" id="knew">🔀 Autres fruits</button></div>
+   <svg id="knn" viewBox="0 0 100 80" role="img" aria-label="Nuage de points : touche pour placer un fruit inconnu"></svg>
+   <p class="say" id="say" role="status" aria-live="polite">Touche le graphique pour placer un fruit inconnu.</p>
+   <p class="memo">1. Calculer la distance du nouveau point à tous les autres. 2. Garder les k plus proches. 3. Voter : la classe majoritaire gagne. Choisis k impair pour éviter les égalités.</p></section>`;
+  let pts, k = 3, q = null;
+  function gen() {
+    pts = [];
+    for (let i = 0; i < 13; i++) pts.push({ x: 12 + Math.random() * 42, y: 12 + Math.random() * 30, c: 0 });
+    for (let i = 0; i < 13; i++) pts.push({ x: 42 + Math.random() * 46, y: 34 + Math.random() * 36, c: 1 });
+    q = null; draw(); say("Touche le graphique pour placer un fruit inconnu.");
+  }
+  function draw() {
+    const S = $("knn"); let h = `<line x1="8" y1="74" x2="96" y2="74" stroke="var(--mute)" stroke-width=".4"/><line x1="8" y1="4" x2="8" y2="74" stroke="var(--mute)" stroke-width=".4"/><text x="96" y="78" text-anchor="end">hauteur →</text><text x="9" y="7">largeur ↑</text>`;
+    let near = [];
+    if (q) {
+      near = pts.map(p => ({ p, d: Math.hypot(p.x - q.x, p.y - q.y) })).sort((a, b) => a.d - b.d).slice(0, k);
+      const r = near[near.length - 1].d;
+      h += `<circle cx="${q.x}" cy="${q.y}" r="${r + 1.5}" fill="none" stroke="var(--ink)" stroke-width=".5" stroke-dasharray="1.5 1"/>`;
+      h += near.map(n => `<line x1="${q.x}" y1="${q.y}" x2="${n.p.x}" y2="${n.p.y}" stroke="var(--ink)" stroke-width=".4"/>`).join("");
+    }
+    h += pts.map(p => p.c ? `<polygon points="${p.x},${p.y - 2.2} ${p.x + 2},${p.y + 1.6} ${p.x - 2},${p.y + 1.6}" fill="#2f9e44" stroke="${near.some(n => n.p === p) ? "var(--ink)" : "none"}" stroke-width=".6"/>` : `<circle cx="${p.x}" cy="${p.y}" r="1.8" fill="#d6336c" stroke="${near.some(n => n.p === p) ? "var(--ink)" : "none"}" stroke-width=".6"/>`).join("");
+    if (q) {
+      const a = near.filter(n => !n.p.c).length, b = k - a, res = a > b ? 0 : 1;
+      h += `<circle cx="${q.x}" cy="${q.y}" r="2.4" fill="${res ? "#2f9e44" : "#d6336c"}" stroke="var(--ink)" stroke-width=".8"/><text x="${q.x}" y="${q.y + 1.3}" text-anchor="middle" style="fill:#fff;font-size:3.5px;font-weight:800">?</text>`;
+      say(`Les ${k} plus proches voisin${k > 1 ? "s" : ""} : ${a} pomme${a > 1 ? "s" : ""} et ${b} poire${b > 1 ? "s" : ""}. Prédiction : ${res ? "🍐 poire" : "🍎 pomme"} ! ${k === 1 ? "(k = 1 : seul le plus proche décide.)" : "Change k pour voir si la prédiction change."}`, "ok");
+    }
+    S.innerHTML = h;
+  }
+  $("knn").onclick = ev => { const S = $("knn"), r = S.getBoundingClientRect(); q = { x: (ev.clientX - r.left) / r.width * 100, y: (ev.clientY - r.top) / r.height * 80 }; draw(); };
+  v.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { k = +b.dataset.k; v.querySelectorAll("[data-k]").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+  $("knew").onclick = gen;
+  gen();
+}
+
+// ======================= navigation =======================
+function route() {
+  stopTimer();
+  const ci = Math.max(0, CHAPS.findIndex(c => c.id === location.hash.slice(1))), C = CHAPS[ci];
+  document.documentElement.style.setProperty("--c", C.c);
+  document.querySelector('meta[name="theme-color"]').content = C.c;
+  document.title = `${C.t} · Les algorithmes · GOAT NSI`;
+  const vus = VUS(); if (!vus.includes(C.id)) { vus.push(C.id); localStorage.setItem("algos-vus", JSON.stringify(vus)); }
+  $("chaph").textContent = `📚 Chapitre ${ci + 1} sur ${CHAPS.length} · Touche un chapitre, ou glisse pour voir la suite ➜`;
+  $("maps").innerHTML = CHAPS.map((c, i) => `<a href="#${c.id}" ${i === ci ? 'aria-current="page"' : ""}>${vus.includes(c.id) && i !== ci ? "✓ " : ""}${i + 1}. ${c.t}</a>`).join("");
+  const v = $("view"); C.view(v);
+  const N = CHAPS[ci + 1];
+  v.insertAdjacentHTML("beforeend", `<div class="row" style="margin:0 0 6px"><a class="btn" href="/parcours/#u-${C.u}" style="text-decoration:none;display:inline-flex;align-items:center">🎓 S'entraîner dans le parcours</a><a class="btn" href="/cartes/#${C.u}" style="text-decoration:none;display:inline-flex;align-items:center">🧠 Carte mentale</a></div>`
+    + (N ? `<a class="next" href="#${N.id}">Chapitre suivant : ${N.t} ➜</a>` : `<a class="next" href="/parcours/#u-tri">🏁 Fini ! Continuer dans le parcours ➜</a>`));
+  const cur = $("maps").querySelector("[aria-current]"); if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+}
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+route();
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
+</script>
+</body>
+</html>

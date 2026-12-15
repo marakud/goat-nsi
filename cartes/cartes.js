@@ -62,6 +62,30 @@ window.CARTES = {
   {t: "Tester", f: ["cas normaux", "cas limites : 0, [], négatif", "comparer au résultat attendu"]},
   {t: "Bugs fréquents", f: ["return dans la boucle", "un cas oublié", "un indice de trop"]}
  ],
+ tri: [
+  {t: "Tri par sélection", f: ["chercher le minimum du reste", "l'échanger avec la case i", "recommencer avec i + 1"], code: "t = [4, 3, 1, 2]\nfor i in range(len(t) - 1):\n    m = i\n    for j in range(i + 1, len(t)):\n        if t[j] < t[m]:\n            m = j\n    tmp = t[i]\n    t[i] = t[m]\n    t[m] = tmp"},
+  {t: "Tri par insertion", f: ["prendre l'élément suivant", "décaler les plus grands", "le poser à sa place"], code: "t = [4, 3, 1, 2]\nfor i in range(1, len(t)):\n    x = t[i]\n    j = i - 1\n    while j >= 0 and t[j] > x:\n        t[j + 1] = t[j]\n        j = j - 1\n    t[j + 1] = x"},
+  {t: "Invariant", f: ["vrai avant et après chaque tour", "sélection : début trié et minimal", "insertion : début trié"]},
+  {t: "Coût", f: ["environ n² / 2 comparaisons", "10 fois plus grand → 100 fois plus long", "sort() : bien plus rapide"]}
+ ],
+ dicho: [
+  {t: "Condition", f: ["le tableau doit être trié", "zone de recherche [g, d]", "milieu m = (g + d) // 2"]},
+  {t: "Une étape", f: ["t[m] == x : trouvé", "t[m] < x : g = m + 1", "t[m] > x : d = m - 1"], code: "t = [3, 7, 9, 14, 20]\nx = 14\ng = 0\nd = len(t) - 1\nr = -1\nwhile g <= d and r == -1:\n    m = (g + d) // 2\n    if t[m] == x:\n        r = m\n    elif t[m] < x:\n        g = m + 1\n    else:\n        d = m - 1"},
+  {t: "Variant", f: ["d - g diminue à chaque tour", "la boucle s'arrête forcément", "g = m oublié : boucle infinie"]},
+  {t: "Rapidité", f: ["la moitié éliminée à chaque fois", "1 000 éléments : 10 étapes", "1 million : 20 étapes"]}
+ ],
+ glouton: [
+  {t: "Principe", f: ["le meilleur choix tout de suite", "jamais de retour en arrière", "rapide"]},
+  {t: "Rendu de monnaie", f: ["la plus grande pièce possible", "tant qu'elle ne dépasse pas", "puis la pièce suivante"], code: "reste = 38\nn = 0\nfor p in [20, 10, 5, 2, 1]:\n    while reste >= p:\n        reste = reste - p\n        n = n + 1"},
+  {t: "Sac à dos", f: ["masse maximale à respecter", "trier par valeur / masse", "prendre si ça rentre"]},
+  {t: "Limite", f: ["pas toujours optimal", "pièces 1, 3, 4 pour rendre 6", "4 + 1 + 1 au lieu de 3 + 3"]}
+ ],
+ kppv: [
+  {t: "Idée", f: ["prédire la classe d'un nouveau point", "d'après les exemples connus", "une première IA"]},
+  {t: "Distance", f: ["√((x₂ − x₁)² + (y₂ − y₁)²)", "plus petite = plus ressemblant", "on peut comparer les carrés"], code: "a = (2, 3)\nb = (5, 7)\ndx = b[0] - a[0]\ndy = b[1] - a[1]\nd2 = dx * dx + dy * dy"},
+  {t: "Algorithme", f: ["calculer toutes les distances", "garder les k plus proches", "vote : classe majoritaire"]},
+  {t: "Choisir k", f: ["k impair : pas d'égalité", "k trop petit : sensible aux erreurs", "k trop grand : la classe la plus nombreuse gagne"]}
+ ],
  conv: [
   {t: "Binaire (base 2)", f: ["deux chiffres : 0 et 1", "poids 1, 2, 4, 8, 16…", "1101 = 8 + 4 + 1 = 13"]},
   {t: "Décimal → binaire", f: ["divisions successives par 2", "lire les restes à l'envers", "13 → 1101"], code: "n = 13\nb = \"\"\nwhile n > 0:\n    b = str(n % 2) + b\n    n = n // 2"},
@@ -77,4 +101,5 @@ window.CARTES = {
 };
 // Liens entre notions pour la carte globale : [de, vers]
 window.CARTES_LIENS = [["var", "for"], ["var", "if"], ["var", "conv"], ["if", "while"], ["for", "listes"], ["for", "fonc"], ["conv", "repr"],
- ["listes", "tuples"], ["listes", "listes2"], ["listes", "dico"], ["fonc", "fonc2"]];
+ ["listes", "tuples"], ["listes", "listes2"], ["listes", "dico"], ["fonc", "fonc2"],
+ ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"]];
