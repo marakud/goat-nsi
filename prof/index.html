@@ -88,6 +88,14 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
 .evth{border:2px solid var(--line);border-radius:14px;padding:6px 10px 10px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .evth legend{font-weight:800;padding:0 6px}
 .evth legend button{margin-left:6px;min-height:36px;padding:2px 10px;border-radius:10px;background:var(--soft);font-size:13px}
+.pth{font:800 18px "Baloo 2",sans-serif;margin:14px 0 6px}
+.ptab{width:100%;border-collapse:collapse;font-size:15px}
+.ptab th,.ptab td{text-align:left;padding:6px 8px;border-top:2px solid var(--soft);vertical-align:top}
+.ptab thead th{background:var(--soft);border-top:0}
+.ptab td.pc{white-space:nowrap;font-weight:800;text-align:right}
+.pchip{display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;background:var(--soft);color:inherit;text-decoration:none;font-weight:800;font-size:13.5px}
+.pchip.m{border:2px solid var(--line);background:none}
+@media print{body.pp main>*:not(#prog):not(h1){display:none!important}body.pp .sbar{display:none}body.pp .pchip{background:none;border:1px solid #999}}
 </style>
 </head>
 <body>
@@ -121,6 +129,11 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
   <label style="font-weight:800">Code du sujet <input id="evcode" maxlength="20" style="font:700 16px 'JetBrains Mono',monospace;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--page);color:var(--ink);width:10ch"></label>
   <div id="evlink"></div>
  </section>
+ <section class="card" id="prog"><h2>📋 Couverture du programme officiel</h2>
+  <p style="margin:0 0 8px;font-weight:700">Les contenus du programme de NSI en 1ère (BO spécial n° 1 du 22 janvier 2019) et où les trouver dans l'appli. Si ton tableau de suivi contient des élèves, la dernière colonne donne la part des leçons faites par la classe.</p>
+  <div id="progc"></div>
+  <div class="sbar"><button type="button" class="sbtn" id="progp">🖨️ Imprimer cette page</button></div>
+ </section>
  <div id="list"></div>
  <footer>GOAT NSI · par Harry Kancel</footer>
 </main>
@@ -143,6 +156,7 @@ document.getElementById("gform").onsubmit = async ev => {
 <script src="/engine/config.js"></script>
 <script src="/engine/nuage.js"></script>
 <script src="/engine/badges.js"></script>
+<script src="/engine/programme.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -157,7 +171,7 @@ $("list").innerHTML = `<section class="card"><h2>Liens généraux</h2>${general.
       + u.lessons.map((l, li) => item(`Leçon ${li + 1} : ${l.title}`, `/parcours/?lecon=${u.id}-${li + 1}`)).join("")
       + item(`Mission animée : ${u.title}`, u.mission) + item(`Carte mentale : ${u.title}`, `/cartes/#${u.id}`) + `</section>`;
   }).join("")).join("")
-  + `<p class="th" style="font-size:16px">🔜 Bientôt : ${GOAT_THEMES.filter(t => t.soon).map(t => esc(t.t)).join(" · ")}.</p>`;
+  + (GOAT_THEMES.some(t => t.soon) ? `<p class="th" style="font-size:16px">🔜 Bientôt : ${GOAT_THEMES.filter(t => t.soon).map(t => esc(t.t)).join(" · ")}.</p>` : "");
 
 // évaluation blanche : lien avec un code de sujet et les étapes cochées
 const U = window.PARCOURS.units;
@@ -346,6 +360,24 @@ async function actualiser() {
   } catch (x) { renderNuage(x.message, true); }
 }
 window.onUnlock = () => { fromHash(); actualiser(); }; window.addEventListener("hashchange", fromHash);
+// couverture du programme : contenus du BO → étapes et pages de l'appli, avec la part des leçons faites par la classe
+function renderProg() {
+  const eleves = Object.values(loadS()).map(x => x.o);
+  const part = ids => {
+    const us = ids.map(id => U.find(u => u.id === id)).filter(Boolean), tot = us.reduce((a, u) => a + u.lessons.length, 0);
+    if (!eleves.length || !tot) return "";
+    const fait = eleves.reduce((a, o) => a + us.reduce((b, u) => { let m = ((o.d || {})[u.id] || 0) & ((1 << u.lessons.length) - 1), c = 0; for (; m; m &= m - 1) c++; return b + c; }, 0), 0);
+    return Math.round(100 * fait / (tot * eleves.length)) + " %";
+  };
+  $("progc").innerHTML = GOAT_THEMES.map(t => {
+    const L = (window.GOAT_PROGRAMME || []).filter(x => x.th === t.id); if (!L.length) return "";
+    return `<h3 class="pth">${t.e} ${esc(t.o || t.t)}</h3><div style="overflow-x:auto"><table class="ptab"><thead><tr><th scope="col">Contenu du programme</th><th scope="col">Dans l'appli</th><th scope="col">Classe</th></tr></thead><tbody>`
+      + L.map(x => `<tr><td>${esc(x.c)}</td><td>${x.u.map(id => { const i = U.findIndex(u => u.id === id); return i < 0 ? "" : `<a class="pchip" href="/parcours/#u-${id}">Étape ${i + 1} · ${esc(U[i].title)}</a>`; }).join("")}${x.p.map(([ti, h]) => `<a class="pchip m" href="${esc(h)}">▶ ${esc(ti)}</a>`).join("")}</td><td class="pc">${part(x.u) || "–"}</td></tr>`).join("")
+      + `</tbody></table></div>`;
+  }).join("") + `<p style="font-weight:700;margin:10px 0 0">✅ ${(window.GOAT_PROGRAMME || []).length} contenus du programme, tous traités dans l'appli : ${U.length} étapes, ${U.reduce((a, u) => a + u.lessons.reduce((b, l) => b + l.ex.length, 0), 0)} exercices.</p>`;
+}
+$("progp").onclick = () => { document.body.classList.add("pp"); print(); document.body.classList.remove("pp"); };
+{ const rs0 = renderSuivi; renderSuivi = function () { rs0(); renderProg(); }; }
 renderSuivi(); fromHash(); if (!document.documentElement.classList.contains("locked")) actualiser();
 </script>
 </body>

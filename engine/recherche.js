@@ -32,6 +32,12 @@ const WEB = [
   ["http", "Client et serveur", "client serveur requête réponse HTTP HTTPS GET code 200 404 403 500 URL en-tête chiffrement cadenas certificat espion"],
   ["formulaire", "Formulaires GET et POST", "formulaire form action method name input password GET POST paramètres URL encodage mot de passe sécurité"]
 ];
+const HIST = [
+  ["frise", "La frise chronologique", "histoire dates Pascal Pascaline Jacquard Babbage Ada Lovelace Boole Turing Shannon Zuse ENIAC von Neumann transistor Grace Hopper FORTRAN Dreyfus Moore ARPANET Hamilton UNIX microprocesseur Pouzin Cyclades Gernelle Micral TCP/IP Minitel Stallman GNU Berners-Lee Web Linux Torvalds Python van Rossum Google iPhone IA"],
+  ["ordre", "Remets dans l'ordre", "jeu dates chronologie ordre événements"],
+  ["qui", "Qui a fait quoi ?", "jeu inventeurs protagonistes personnes pionnières"],
+  ["roles", "Matériel et logiciel", "évolution rôles matériel logiciel programme enregistré langages système d'exploitation logiciel libre cloud"]
+];
 const PAGES = [
   { i: "▶", t: "Le parcours", u: "/parcours/", x: "leçons XP vies série jours révision exercices" },
   { i: "⭐", t: "Défi du jour", u: "/parcours/?defi", x: "défi quotidien 3 questions XP" },
@@ -123,6 +129,7 @@ async function build() {
   TABLES.forEach(([id, t, x], n) => add(list, { g: "Données en tables", i: "📊", c: "#1d6b4f", t, s: `Les données en tables · chapitre ${n + 1}`, x, u: `/tables/#${id}` }));
   ARCHI.forEach(([id, t, x], n) => add(list, { g: "Architecture et systèmes", i: "🖥️", c: "#0a5c7a", t, s: `Architecture et systèmes · chapitre ${n + 1}`, x, u: `/archi/#${id}` }));
   WEB.forEach(([id, t, x], n) => add(list, { g: "Le Web", i: "🌐", c: "#a23b72", t, s: `Le Web · chapitre ${n + 1}`, x, u: `/web/#${id}` }));
+  HIST.forEach(([id, t, x], n) => add(list, { g: "Histoire", i: "📜", c: "#7a4a2a", t, s: `Histoire de l'informatique · chapitre ${n + 1}`, x, u: `/histoire/#${id}` }));
   ALGOS.forEach(([id, t, x], n) => add(list, { g: "Algorithmes", i: "⚙️", c: "#b3261e", t, s: `Les algorithmes · chapitre ${n + 1}`, x, u: `/algos/#${id}` }));
   const P = await load("/parcours/lecons.js", "PARCOURS");
   if (P) P.PARCOURS.units.forEach((u, ui) => {
@@ -156,7 +163,7 @@ function mark(txt, ftxt, words) {
   for (let j = 0; j < txt.length; j++) { if (hit[j] !== on) { out += hit[j] ? "<mark>" : "</mark>"; on = hit[j]; } out += esc(txt[j]); }
   return out + (on ? "</mark>" : "");
 }
-const GROUPS = ["Missions", "Algorithmes", "Données en tables", "Architecture et systèmes", "Le Web", "Parcours", "Cartes mentales", "Pages"];
+const GROUPS = ["Missions", "Algorithmes", "Données en tables", "Architecture et systèmes", "Le Web", "Histoire", "Parcours", "Cartes mentales", "Pages"];
 function search() {
   const raw = q.value.trim(); clr.hidden = !raw; document.getElementById("rsug").hidden = !!raw;
   if (raw.length < 2) { res.hidden = true; res.innerHTML = ""; cnt.textContent = raw ? "Tape au moins 2 lettres." : ""; return; }

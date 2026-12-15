@@ -245,6 +245,17 @@ La page `/web/` a 4 chapitres :
 
 Les chapitres vus sont gardés dans `web-vus`. Étapes du parcours : `html`, `evenements`, `http`, `formulaires`.
 
+## Histoire de l'informatique et compléments
+
+La page `/histoire/` a 4 chapitres : `#frise` (36 événements filtrables par période), `#ordre` (remettre 5 événements dans l'ordre),
+`#qui` (retrouver l'apport d'une personne) et `#roles` (évolution des rôles du matériel et du logiciel). Les chapitres vus sont gardés dans `histoire-vus`.
+Étapes du parcours : `histoire`, et `complements` (p-uplets nommés, bibliothèques et diversité des langages, encodages ISO-8859-1 et UTF-8).
+
+## Couverture du programme (Espace prof)
+
+`engine/programme.js` liste les contenus du programme de 1ère (BO spécial n° 1 du 22 janvier 2019) et, pour chacun, les étapes et les pages de l'appli.
+L'Espace prof l'affiche dans « 📋 Couverture du programme officiel », avec la part des leçons faites par les élèves du tableau de suivi. La section s'imprime seule.
+
 ## Pour donner envie de revenir
 
 - **Joker de série ❄️** (parcours) : un joker gagné tous les 7 jours d'affilée (2 au plus). Un jour raté est couvert par un joker et la série continue (`S.gel`). `S.act` garde le vrai dernier jour d'activité (utilisé par le suivi).

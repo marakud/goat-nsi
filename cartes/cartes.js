@@ -163,9 +163,21 @@ window.CARTES = {
   {t: "GET", f: ["paramètres dans l'URL", "visible, partageable", "recherches, filtres"]},
   {t: "POST", f: ["paramètres dans le corps", "rien dans l'URL", "mots de passe : POST + HTTPS"]},
   {t: "Côté serveur", f: ["toujours vérifier", "valeurs reçues = du texte", "int() pour les nombres"]}
+ ],
+ complements: [
+  {t: "p-uplets nommés", f: ["chaque valeur a un nom", "{\"x\": 3, \"y\": 5}", "p[\"y\"] plutôt que p[1]"]},
+  {t: "Bibliothèques", f: ["import math · from random import randint", "lire la documentation : help()", "éviter import *"]},
+  {t: "Langages", f: ["mêmes idées, autre écriture", "compilé (C) ou interprété (Python)", "assembleur, JavaScript, Python…"]},
+  {t: "Encodages", f: ["ASCII : 128 car., 7 bits", "ISO-8859-1 : 256 car., 1 octet", "UTF-8 : tout Unicode, 1 à 4 octets"]}
+ ],
+ histoire: [
+  {t: "Avant 1945", f: ["1642 Pascaline · 1801 Jacquard", "1843 Ada Lovelace · 1854 Boole", "1936 machine de Turing"]},
+  {t: "Premiers ordinateurs", f: ["1945 ENIAC · von Neumann", "1947 transistor", "1952 Grace Hopper · 1957 FORTRAN"]},
+  {t: "Puces et réseaux", f: ["1969 ARPANET, UNIX", "1971 microprocesseur", "1973 Micral N · 1974 TCP/IP"]},
+  {t: "Le Web et après", f: ["1989 le Web (Berners-Lee)", "1991 Linux, Python", "2007 smartphone · IA"]}
  ]
 };
 // Liens entre notions pour la carte globale : [de, vers]
 window.CARTES_LIENS = [["var", "for"], ["var", "if"], ["var", "conv"], ["if", "while"], ["for", "listes"], ["for", "fonc"], ["conv", "repr"],
  ["listes", "tuples"], ["listes", "listes2"], ["listes", "dico"], ["fonc", "fonc2"],
- ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"], ["repr", "portes"], ["portes", "machine"], ["machine", "systeme"], ["systeme", "reseau"], ["reseau", "http"], ["html", "evenements"], ["evenements", "formulaires"], ["http", "formulaires"]];
+ ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"], ["repr", "portes"], ["portes", "machine"], ["machine", "systeme"], ["systeme", "reseau"], ["reseau", "http"], ["html", "evenements"], ["evenements", "formulaires"], ["http", "formulaires"], ["tuples", "complements"], ["machine", "histoire"]];

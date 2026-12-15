@@ -291,6 +291,28 @@ const N = {
       { e: "🛡️", t: "Sécurité", d: "Un serveur vérifie toujours ce qu'il reçoit.", code: "age = int(params[\"age\"])" }
     ]
   },
+  complements: {
+    titre: "Compléments du programme",
+    objectif: "Trois outils qui servent partout : nommer les valeurs d'un p-uplet, réutiliser le code des autres grâce aux bibliothèques, et comprendre pourquoi un texte s'affiche parfois avec des « Ã© ».",
+    savoir: ["représenter un p-uplet nommé par un dictionnaire", "importer un module et lire sa documentation", "distinguer ASCII, ISO-8859-1 et UTF-8"],
+    cas: [
+      { e: "🗺️", t: "Coordonnées GPS", d: "Un point avec une latitude et une longitude nommées.", code: "{\"lat\": 48.85, \"lon\": 2.35}" },
+      { e: "🎲", t: "Un jeu de dés", d: "Le hasard en une ligne grâce au module random.", code: "randint(1, 6)" },
+      { e: "📧", t: "E-mail illisible", d: "« FÃ©licitations » : un problème d'encodage.", code: "texte.decode(\"utf-8\")" },
+      { e: "📚", t: "Projets", d: "Des milliers de bibliothèques : images, son, IA, jeux…", code: "import pygame" }
+    ]
+  },
+  histoire: {
+    titre: "Histoire de l'informatique",
+    objectif: "Situer dans le temps les grandes inventions et les personnes qui les ont faites, et comprendre comment le logiciel a pris le pas sur le matériel.",
+    savoir: ["situer les principaux événements et leurs protagonistes", "expliquer l'apport de Turing, de von Neumann, de Berners-Lee", "décrire l'évolution des rôles du matériel et du logiciel"],
+    cas: [
+      { e: "🎬", t: "Culture", d: "Imitation Game (Turing), Les Figures de l'ombre (les calculatrices de la NASA).", code: "# 1936 · 1945 · 1969" },
+      { e: "👩‍💻", t: "Des pionnières", d: "Ada Lovelace, Grace Hopper, Margaret Hamilton : l'informatique s'est aussi faite avec des femmes.", code: "# 1843 · 1952 · 1969" },
+      { e: "🇫🇷", t: "Des Français", d: "Pascal, Jacquard, Pouzin, Gernelle, Dreyfus : des inventions françaises.", code: "# 1642 · 1801 · 1972 · 1973" },
+      { e: "🔮", t: "Comprendre l'avenir", d: "La loi de Moore ralentit : comment les machines vont-elles encore progresser ?", code: "# 1965 → aujourd'hui" }
+    ]
+  },
   conversion: {
     titre: "Binaire, hexa, décimal",
     objectif: "Comprendre comment l'ordinateur représente les nombres : tout est stocké en binaire, avec des 0 et des 1. L'hexadécimal sert à écrire ces nombres de façon plus courte et lisible.",
