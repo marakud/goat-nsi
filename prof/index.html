@@ -77,6 +77,14 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
 #sd{text-align:left}#sd .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:0 0 6px;font-weight:700}
 #sd .bar{grid-column:1/-1;height:10px;border-radius:999px;background:#efe8ff;overflow:hidden}#sd .bar i{display:block;height:100%;background:var(--c,#5a2ee0)}
 #sd em{font-style:normal}#sd .sbar button{background:#efe8ff;color:#22124f}#sd #sdx{background:#c8f53a}#sd h3{font:800 18px "Baloo 2",sans-serif;margin:12px 0 4px}
+#nuage{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:0 0 12px}
+#nuage h3{font:800 19px "Baloo 2",sans-serif;margin:0 0 6px}
+#nuage form{display:grid;gap:8px;max-width:420px}
+#nuage input{font:700 16px Nunito,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--page);color:var(--ink)}
+.cls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:2px solid var(--soft)}
+.cls code{font:700 20px "JetBrains Mono",monospace;letter-spacing:.12em}
+.cls .sbar{margin:0}
+.ko{color:light-dark(#b3261e,#ff8a80)}
 .evth{border:2px solid var(--line);border-radius:14px;padding:6px 10px 10px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .evth legend{font-weight:800;padding:0 6px}
 .evth legend button{margin-left:6px;min-height:36px;padding:2px 10px;border-radius:10px;background:var(--soft);font-size:13px}
@@ -100,6 +108,7 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
   </ul>
  </section>
  <section class="card suivi" id="suivi"><h2>👥 Suivi de la classe</h2>
+  <div id="nuage" hidden></div>
   <p style="margin:0 0 8px;font-weight:700">Scanne le QR code d'un élève avec l'appareil photo de ton téléphone, ou colle ici les codes reçus (un message entier ou tout un fil : les codes <code>GOAT1:…</code> sont repérés tout seuls).</p>
   <label for="simp" class="sr">Codes de suivi à importer</label><textarea id="simp" placeholder="Colle ici un ou plusieurs codes GOAT1:…"></textarea>
   <div class="sbar"><button type="button" class="sbtn go" id="sadd">Ajouter au tableau</button><span id="sres" role="status" style="font-weight:800"></span></div>
@@ -131,6 +140,8 @@ document.getElementById("gform").onsubmit = async ev => {
 <script src="/engine/themes.js"></script>
 <script src="/engine/qrcode.js"></script>
 <script src="/engine/suivi.js"></script>
+<script src="/engine/config.js"></script>
+<script src="/engine/nuage.js"></script>
 <script src="/engine/badges.js"></script>
 <script>
 "use strict";
@@ -177,10 +188,21 @@ function showQR(title, url) {
 $("qx").onclick = () => $("dq").close();
 
 // ---------- suivi de la classe (codes GOAT1 donnés par les élèves) ----------
-const SK = "prof-suivi", fold = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const SK = "prof-suivi", fold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const MTIT = Object.fromEntries(GOAT_BADGES.missions().map(m => [m.key, m.title]));
 const NLES = U.reduce((a, u) => a + u.lessons.length, 0);
-const loadS = () => { try { return JSON.parse(localStorage.getItem(SK) || "{}"); } catch (e) { return {}; } };
+const UIDS = new Set(U.map(u => u.id)), DATE = /^\d{4}-\d\d-\d\d$/;
+const int = (v, max = 1e7) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0)), str = (v, n) => String(v ?? "").slice(0, n);
+const obj = (v, f) => Object.fromEntries(Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {}).map(f).filter(Boolean));
+function clean(o) {   // tout ce qui vient d'un élève est remis au bon type avant d'être affiché
+  o = o && typeof o === "object" ? o : {};
+  return { v: 1, n: str(o.n, 30), c: str(o.c, 30), t: DATE.test(o.t) ? o.t : "", l: DATE.test(o.l) ? o.l : "",
+    x: int(o.x), s: int(o.s, 9999), b: int(o.b, 9999), f: int(o.f, 99999), g: int(o.g, 999), k: int(o.k, 99), a: int(o.a, 99),
+    d: obj(o.d, ([k, v]) => UIDS.has(k) && [k, int(v, 2 ** 30)]), e: obj(o.e, ([k, v]) => UIDS.has(k) && int(v, 9999) > 0 && [k, int(v, 9999)]),
+    ev: (Array.isArray(o.ev) ? o.ev : []).slice(-20).filter(e => Array.isArray(e) && DATE.test(e[0])).map(e => [e[0], Math.min(20, Math.max(0, Number(e[1]) || 0)), int(e[2], 99)]),
+    m: obj(o.m, ([k, v]) => MTIT[k] && Array.isArray(v) && [k, [int(v[0], 999), int(v[1], 999)]]) };
+}
+const loadS = () => { try { const D = JSON.parse(localStorage.getItem(SK) || "{}"); Object.values(D).forEach(x => x.o = clean(x.o)); return D; } catch (e) { return {}; } };
 const saveS = d => localStorage.setItem(SK, JSON.stringify(d));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const days = s => s ? Math.round((new Date(today() + "T12:00") - new Date(s + "T12:00")) / 864e5) : Infinity;
@@ -193,10 +215,10 @@ const weak = o => Object.entries(o.e || {}).sort((a, b) => b[1] - a[1]).slice(0,
 function importer(text) {
   const codes = GOAT_SUIVI.findAll(text), D = loadS(); let ok = 0, bad = 0, old = 0;
   codes.forEach(c => {
-    const o = GOAT_SUIVI.decode(c); if (!o || !o.n.trim()) { bad++; return; }
+    const d = GOAT_SUIVI.decode(c), o = d && clean(d); if (!o || !o.n.trim()) { bad++; return; }
     const k = fold(o.c) + "|" + fold(o.n), cur = D[k];
     if (cur && cur.o.t > o.t) { old++; return; }
-    D[k] = { o, r: today() }; ok++;
+    D[k] = { o, r: today(), j: cur && cur.o.t === o.t ? cur.j : undefined, m: cur && cur.o.t === o.t ? cur.m : undefined }; ok++;
   });
   saveS(D); renderSuivi();
   const t = [ok ? `${ok} élève${ok > 1 ? "s" : ""} ajouté${ok > 1 ? "s" : ""} ou mis à jour ✅` : "", bad ? `${bad} code${bad > 1 ? "s" : ""} abîmé${bad > 1 ? "s" : ""} (mal copié ?)` : "", old ? `${old} code${old > 1 ? "s" : ""} plus ancien${old > 1 ? "s" : ""} que celui déjà reçu` : ""].filter(Boolean).join(" · ");
@@ -221,7 +243,7 @@ function renderSuivi() {
     ${top.length ? `<p style="margin:0 0 8px;font-weight:700">📌 Notions les plus ratées : <b>${top.map(esc).join(", ")}</b></p>` : ""}
     <div class="tw" tabindex="0" role="region" aria-label="Tableau de la classe"><table class="cl"><thead><tr><th scope="col">Élève</th><th scope="col">Classe</th><th scope="col">Actif le</th><th scope="col">Leçons</th><th scope="col">XP</th><th scope="col">Série</th><th scope="col">Dern. éval.</th><th scope="col">Moy. éval.</th><th scope="col">À retravailler</th><th scope="col">Code du</th></tr></thead><tbody>`
     + L.map(([k, x]) => { const o = x.o, j = days(o.l); return `<tr><td><button type="button" data-sk="${esc(k)}">${esc(o.n)}</button></td><td>${esc(o.c || "—")}</td><td${j > 7 ? ` class="late"` : ""}>${fdate(o.l)}${j > 7 ? " ⚠" : ""}</td><td>${nDone(o)}/${NLES}</td><td>${o.x}</td><td>${o.s} j</td><td>${lastEv(o) == null ? "–" : fN(lastEv(o)) + "/20"}</td><td>${fN(moyEv(o))}</td><td class="weak">${esc(weak(o).join(", ") || "rien")}</td><td>${fdate(o.t)}</td></tr>`; }).join("")
-    + `</tbody></table></div><div class="sbar"><button type="button" id="scsv">⬇ Exporter (tableur CSV)</button><button type="button" id="sclr">🗑 Tout effacer</button></div>`;
+    + `</tbody></table></div><div class="sbar"><button type="button" id="scsv">⬇ Exporter (tableur CSV)</button><button type="button" id="sclr">🗑 Vider le tableau</button></div>`;
   $("scl").onchange = e => { sFiltre = e.target.value; renderSuivi(); };
   $("stri").onchange = e => { sTri = e.target.value; renderSuivi(); };
   $("scsv").onclick = () => {
@@ -230,7 +252,7 @@ function renderSuivi() {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.map(r => r.map(q).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     a.download = `suivi-goat-nsi${sFiltre ? "-" + sFiltre : ""}-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  $("sclr").onclick = () => { if (confirm(`Effacer les ${all.length} élèves du tableau ? (Les élèves gardent leur progression sur leur téléphone.)`)) { saveS({}); renderSuivi(); } };
+  $("sclr").onclick = () => { if (confirm(`Vider le tableau sur cet appareil (${all.length} élèves) ? Les élèves gardent leur progression sur leur téléphone.${GOAT_NUAGE.connecte() ? " Les élèves publiés en ligne reviendront à la prochaine actualisation." : ""}`)) { saveS({}); renderSuivi(); } };
 }
 let sCur = null;
 document.addEventListener("click", e => { const b = e.target.closest("[data-sk]"); if (b) detail(b.dataset.sk); });
@@ -249,7 +271,13 @@ function detail(k) {
   $("sd").showModal();
 }
 $("sdx").onclick = () => $("sd").close();
-$("sdel").onclick = () => { const D = loadS(); if (sCur && D[sCur] && confirm(`Retirer ${D[sCur].o.n} du tableau ?`)) { delete D[sCur]; saveS(D); $("sd").close(); renderSuivi(); } };
+$("sdel").onclick = async () => {
+  const D = loadS(), x = sCur && D[sCur]; if (!x) return;
+  const enLigne = x.j && GOAT_NUAGE.connecte();
+  if (!confirm(`Retirer ${x.o.n} du tableau ?${enLigne ? " Sa publication en ligne sera aussi effacée." : ""}`)) return;
+  if (enLigne) { try { await GOAT_NUAGE.supprimerSuivi(x.j); } catch (e) { toast(e.message); return; } }
+  delete D[sCur]; saveS(D); $("sd").close(); renderSuivi();
+};
 // un QR code d'élève ouvre /prof/#suivi=GOAT1:… : on l'importe (après le code d'accès si besoin)
 function fromHash() {
   if (!/^#suivi=/.test(location.hash) || document.documentElement.classList.contains("locked")) return;
@@ -257,8 +285,55 @@ function fromHash() {
   history.replaceState(null, "", location.pathname + location.search);
   toast(t); $("suivi").scrollIntoView();
 }
-window.onUnlock = fromHash; window.addEventListener("hashchange", fromHash);
-renderSuivi(); fromHash();
+
+// ---------- suivi en ligne (Supabase) ----------
+let CLS = [];
+function renderNuage(msg = "", ko = false) {
+  const N = GOAT_NUAGE, box = $("nuage"); if (!N.actif) return; box.hidden = false;
+  const m = msg ? `<p role="status" style="font-weight:800;margin:6px 0 0" class="${ko ? "ko" : ""}">${esc(msg)}</p>` : `<p role="status" style="margin:0"></p>`;
+  if (!N.connecte()) {
+    box.innerHTML = `<h3>☁️ Suivi en ligne</h3><p style="margin:0 0 8px;font-weight:700">Connecte-toi pour recevoir les publications des élèves (bouton « Publier » de Mon bilan).</p>
+      <form id="nform"><label style="font-weight:800">E-mail <input id="nmail" type="email" autocomplete="username" required></label><label style="font-weight:800">Mot de passe <input id="nmdp" type="password" autocomplete="current-password" required></label><button type="submit" class="sbtn go">Se connecter</button></form>${m}`;
+    $("nform").onsubmit = async e => {
+      e.preventDefault(); const mail = $("nmail").value.trim(), mdp = $("nmdp").value, st = box.querySelector("[role=status]");
+      st.className = ""; st.style.cssText = "font-weight:800;margin:6px 0 0"; st.textContent = "Connexion…";
+      try { await N.connexion(mail, mdp); actualiser(); } catch (x) { renderNuage(x.message, true); $("nmail").value = mail; }
+    };
+    return;
+  }
+  box.innerHTML = `<h3>☁️ Suivi en ligne</h3><div class="sbar" style="margin-top:0"><span style="font-weight:700">Connecté : ${esc(N.connecte())}</span><button type="button" id="nout">Se déconnecter</button></div>
+    <div class="sbar"><button type="button" class="sbtn go" id="nmaj">🔄 Actualiser le tableau</button></div>
+    <p style="margin:8px 0 2px;font-weight:800">Mes classes</p><p style="margin:0 0 4px;font-size:14px;font-weight:700;color:var(--mute)">Donne à chaque classe son lien (ou son QR code) : le code de la classe est déjà rempli dans Mon bilan.</p>
+    ${CLS.map(c => `<div class="cls"><div><b>${esc(c.nom)}</b> · <code>${esc(c.code)}</code></div><div class="sbar"><button type="button" data-copy="/bilan/?classe=${esc(c.code)}">Lien</button><button type="button" class="sbtn go" data-qr="/bilan/?classe=${esc(c.code)}" data-t="${esc("Classe " + c.nom + " : publie ton avancement")}">QR</button><button type="button" data-delc="${esc(c.code)}" aria-label="Supprimer la classe ${esc(c.nom)}">🗑</button></div></div>`).join("") || `<p style="margin:0;font-weight:700">Aucune classe : crée la première ci-dessous.</p>`}
+    <form id="ncls" style="grid-template-columns:1fr auto;margin-top:8px;max-width:none"><input id="nnom" aria-label="Nom de la nouvelle classe" maxlength="30" placeholder="Nom de la classe, ex. 1G3" required><button type="submit" class="sbtn go">+ Créer</button></form>${m}`;
+  $("nout").onclick = async () => { await N.deconnexion(); CLS = []; renderNuage("Déconnecté."); };
+  $("nmaj").onclick = () => actualiser();
+  $("ncls").onsubmit = async e => { e.preventDefault(); try { const c = await N.creerClasse($("nnom").value.trim()); CLS.push(c); CLS.sort((a, b) => a.nom.localeCompare(b.nom, "fr")); renderNuage(`Classe ${c.nom} créée : code ${c.code}.`); } catch (x) { renderNuage(x.message, true); } };
+  box.querySelectorAll("[data-delc]").forEach(b => b.onclick = async () => {
+    const c = CLS.find(x => x.code === b.dataset.delc);
+    if (!c || !confirm(`Supprimer la classe ${c.nom} ? Toutes les publications de ses élèves seront effacées du serveur.`)) return;
+    try { await N.supprimerClasse(c.code); CLS = CLS.filter(x => x !== c); renderNuage(`Classe ${c.nom} supprimée.`); } catch (x) { renderNuage(x.message, true); }
+  });
+}
+async function actualiser() {
+  const N = GOAT_NUAGE; if (!N.actif || !N.connecte()) return renderNuage();
+  renderNuage("Actualisation…");
+  try {
+    const [cl, rows] = await Promise.all([N.classes(), N.suivis()]); CLS = cl;
+    const nomDe = Object.fromEntries(cl.map(c => [c.code, c.nom])), D = loadS(); let n = 0;
+    rows.forEach(r => {
+      const d = new Date(r.maj), t = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const o = clean(Object.assign({}, r.data, { n: r.prenom, c: nomDe[r.classe] || r.classe, t }));
+      const k = fold(o.c) + "|" + fold(o.n), cur = D[k];
+      if (cur && (cur.m ? cur.m >= r.maj : cur.o.t > t)) return;
+      D[k] = { o, r: today(), j: r.jeton, m: r.maj }; n++;
+    });
+    saveS(D); renderSuivi();
+    renderNuage(`${rows.length} publication${rows.length > 1 ? "s" : ""} en ligne · ${n} mise${n > 1 ? "s" : ""} à jour dans le tableau ✅`);
+  } catch (x) { renderNuage(x.message, true); }
+}
+window.onUnlock = () => { fromHash(); actualiser(); }; window.addEventListener("hashchange", fromHash);
+renderSuivi(); fromHash(); if (!document.documentElement.classList.contains("locked")) actualiser();
 </script>
 </body>
 </html>

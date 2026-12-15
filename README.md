@@ -101,7 +101,7 @@ Après une modification, augmenter `VERSION` dans `sw.js`.
 
 ## Données des élèves
 
-Aucune donnée n'est envoyée : la progression (étoiles, chapitre, XP du parcours) reste dans le navigateur de l'élève (`localStorage`).
+Aucune donnée n'est envoyée (sauf si l'élève touche « Publier », voir Suivi en ligne) : la progression (étoiles, chapitre, XP du parcours) reste dans le navigateur de l'élève (`localStorage`).
 Les polices viennent de Google Fonts.
 
 ## Le parcours
@@ -200,3 +200,20 @@ Dans l'**Espace prof**, section « 👥 Suivi de la classe » : on colle un ou p
 
 - Encodage : `engine/suivi.js` (JSON en base64url + 2 caractères de contrôle). Le contrôle repère un code mal copié, **pas** un code trafiqué.
 - Le tableau est gardé sur l'appareil du professeur (`prof-suivi`). Un code est une photo de la progression le jour où il est créé : le redemander pour mettre à jour (le plus récent remplace l'ancien).
+
+## Suivi en ligne (Supabase)
+
+Bouton **☁️ Publier mon avancement** dans Mon bilan : la progression arrive dans l'Espace prof, sans que l'élève ait de compte.
+
+**Mise en place (une seule fois)**
+1. Créer un projet sur supabase.com, **région Europe (Paris : eu-west-3)**.
+2. *SQL Editor* → coller tout `supabase/schema.sql` → *Run*.
+3. *Authentication → Users → Add user* : l'e-mail et le mot de passe du professeur (cocher « Auto Confirm User »).
+4. *Authentication → Sign In / Providers* : **désactiver « Allow new users to sign up »** (personne d'autre ne peut créer de compte).
+5. *Project Settings → API Keys* : copier l'URL du projet et la clé **publishable** (ou « anon ») dans `engine/config.js`. Jamais la clé « secret » / « service_role ».
+
+**Utilisation** : Espace prof → « ☁️ Suivi en ligne » → se connecter → créer une classe. Chaque classe a un code de 6 caractères ; son lien `/bilan/?classe=CODE` (ou son QR) remplit le code chez l'élève. L'élève touche « Publier » ; le prof touche « 🔄 Actualiser ».
+
+**Sécurité** (règles dans `supabase/schema.sql`, testées) : un élève peut seulement publier, par la fonction `publier()`, avec un code de classe existant ; il ne peut rien lire. Un professeur ne voit que ses classes. 60 appareils au plus par classe. Chaque appareil d'élève a un identifiant au hasard (`suivi-jeton`) : republier met à jour sa ligne. Les données reçues sont vérifiées avant affichage.
+
+**RGPD** : données de mineurs (prénom, classe, progression). Prévenir l'établissement (chef d'établissement, délégué à la protection des données) et informer les familles. Sans `engine/config.js` rempli, rien n'est envoyé et le bouton n'apparaît pas.

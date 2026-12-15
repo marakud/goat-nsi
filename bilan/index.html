@@ -57,6 +57,8 @@ label.name input{font:700 18px Nunito,sans-serif;padding:10px 14px;border-radius
 .big.alt{background:var(--panel);color:var(--ink);box-shadow:0 5px 0 var(--line);border:3px solid var(--line)}
 .suivi label{display:flex;flex-direction:column;gap:4px;font-weight:800;margin:0 0 10px}
 .suivi input{font:700 18px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--page);color:var(--ink)}
+#pub .ok{color:light-dark(#17793f,#7be0a3)}#pub .ko{color:light-dark(#b3261e,#ff8a80)}
+#ccode{font:700 22px "JetBrains Mono",monospace;letter-spacing:.15em;text-transform:uppercase;max-width:12ch}
 .suivi .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #scode{font:500 13px/1.4 "JetBrains Mono",monospace;background:var(--soft);border-radius:12px;padding:8px 10px;overflow-wrap:anywhere;max-height:5.8em;overflow:auto;margin:0 0 10px}
 dialog{border:0;border-radius:24px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:#22124f;text-align:center}
@@ -79,6 +81,14 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
  <p class="lead">Tout ce que tu as fait dans GOAT NSI. Montre-le à ton professeur, ou enregistre-le en image.</p>
  <label class="name">Ton prénom (sur l'image et dans le code de suivi) <input id="nom" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom"></label>
 
+ <section class="card suivi" id="pub" aria-labelledby="ph" hidden><h2 id="ph">☁️ Publier mon avancement</h2>
+  <p style="margin:0 0 10px;font-weight:700">Un toucher, et ton professeur voit ta progression. Publie à nouveau quand tu as avancé : ta ligne se met à jour.</p>
+  <label>Code de ta classe (donné par ton professeur) <input id="ccode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. K7M2QX"></label>
+  <button type="button" class="big" id="pubb">☁️ Publier mon avancement</button>
+  <p id="pmsg" role="status" style="font-weight:800;margin:10px 0 0"></p>
+  <p class="note" style="text-align:left">Ce qui est envoyé : ton prénom, ta classe et ta progression dans GOAT NSI. Rien d'autre. Seul ton professeur peut le lire.</p>
+ </section>
+
  <section class="card"><h2>En bref</h2><div class="tiles" id="tiles"></div></section>
  <section class="card"><h2>Le parcours, étape par étape</h2><div id="units"></div></section>
  <section class="card"><h2>📝 Évaluations blanches</h2><div id="evals"></div></section>
@@ -100,12 +110,14 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
  <img id="preview" alt="Aperçu de l'image du bilan" hidden>
  <p class="note" id="msg" role="status"></p>
  <dialog id="dq" aria-labelledby="dqt"><h2 id="dqt">Montre ce QR code à ton professeur</h2><canvas id="sqr" width="560" height="560" aria-label="QR code de ton suivi"></canvas><p id="dqn" style="font-weight:800;margin:0 0 12px"></p><button type="button" id="dqx">Fermer</button></dialog>
- <footer>Rien n'est envoyé sur Internet : ton bilan est calculé sur ton appareil, et c'est toi qui choisis de le donner. · GOAT NSI · par Harry Kancel</footer>
+<footer id="foot">Rien n'est envoyé sur Internet : ton bilan est calculé sur ton appareil, et c'est toi qui choisis de le donner. · GOAT NSI · par Harry Kancel</footer>
 </main>
 
 <script src="/parcours/lecons.js"></script>
 <script src="/engine/badges.js"></script>
 <script src="/engine/suivi.js"></script>
+<script src="/engine/config.js"></script>
+<script src="/engine/nuage.js"></script>
 <script src="/engine/qrcode.js"></script>
 <script>
 "use strict";
@@ -193,6 +205,31 @@ $("scopy").onclick = async () => {
   try { await navigator.clipboard.writeText(t); $("msg").textContent = "Code copié ✅ Colle-le dans un message à ton professeur (ENT, mail)."; }
   catch (e) { $("msg").textContent = "Copie impossible ici : sélectionne le code à la main, ou montre le QR code."; }
 };
+
+// ---------- publier en ligne (Supabase), si c'est configuré ----------
+if (GOAT_NUAGE.actif) {
+  $("pub").hidden = false; $("foot").firstChild.textContent = "Ton bilan est calculé sur ton appareil. Il n'est envoyé que si tu touches « Publier ». "; $("sh").textContent = "📤 Autre moyen : QR code ou code à envoyer";
+  const q = new URLSearchParams(location.search).get("classe");   // lien donné par le prof : /bilan/?classe=K7M2QX
+  if (q) try { localStorage.setItem("suivi-classe-code", q.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)); } catch (e) {}
+  try { $("ccode").value = localStorage.getItem("suivi-classe-code") || ""; } catch (e) {}
+  const der = readLS("suivi-publie");
+  if (der) $("pmsg").innerHTML = `<span class="ok">Dernière publication : ${esc(new Date(der.t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} · classe ${esc(der.c)}</span>`;
+  $("ccode").oninput = () => { const v = $("ccode").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v !== $("ccode").value) $("ccode").value = v; try { localStorage.setItem("suivi-classe-code", v); } catch (e) {} };
+  $("pubb").onclick = async () => {
+    const nom = $("nom").value.trim(), cc = $("ccode").value.trim();
+    const dire = (t, ok) => { $("pmsg").innerHTML = `<span class="${ok ? "ok" : "ko"}">${esc(t)}</span>`; };
+    if (!nom) { dire("Écris d'abord ton prénom, tout en haut de la page."); $("nom").focus(); return; }
+    if (cc.length !== 6) { dire("Écris le code de ta classe (6 caractères, donné par ton professeur)."); $("ccode").focus(); return; }
+    $("pubb").disabled = true; dire("Envoi…", true);
+    try {
+      const classe = await GOAT_NUAGE.publier(cc, nom, suivi());
+      try { localStorage.setItem("suivi-publie", JSON.stringify({ t: Date.now(), c: classe })); localStorage.setItem("bilan-classe", classe); } catch (e) {}
+      if (!$("classe").value.trim()) { $("classe").value = classe; majCode(); }
+      dire(`Publié ✅ Ton professeur voit ta progression (classe ${classe}).`, true);
+    } catch (e) { dire(e.message); }
+    finally { $("pubb").disabled = false; }
+  };
+}
 
 // ---------- résumé texte ----------
 function texte() {
