@@ -9,17 +9,18 @@ s'installe comme une appli et fonctionne hors connexion après la première visi
 | Les variables, ce sont des boîtes | `variables/` |
 | La boucle for, le tapis roulant | `boucle-for/` |
 | Les conditions : if, elif, else | `conditions/` |
+| La boucle while : tant que… | `boucle-while/` |
 | Les listes : la boîte à cases | `listes/` |
 | Les tuples : la boîte scellée | `tuples/` |
 | Les dictionnaires : les tiroirs | `dictionnaires/` |
 | Les fonctions : recette et atelier | `fonctions/` |
 | Binaire, hexa, décimal | `conversion/` |
-| Le parcours (8 étapes, 24 leçons, 168 exercices, vies, XP, série, défi du jour, badges) | `parcours/` |
+| Le parcours (12 étapes, 39 leçons, 260 exercices, vies, XP, série, défi du jour, badges, évaluation blanche) | `parcours/` |
 | Mon bilan (progression de l'élève, image ou texte à envoyer) | `bilan/` |
 | Espace prof (liens directs vers chaque leçon, QR codes) | `prof/` |
 | Rejouer le code (animation ouverte par « Voir l'animation ») | `anim/` |
 
-C'est un site statique : du HTML, du CSS et du JavaScript, sans compilation ni dépendance.
+C'est un site statique : du HTML, du CSS et du JavaScript, sans compilation. Seule bibliothèque embarquée : Brython (voir plus bas).
 
 ## Essayer sur son ordinateur
 
@@ -90,8 +91,8 @@ automatiquement avant la toute première leçon d'une étape.
 
 `parcours/` propose des leçons de 2 minutes : 7 exercices, 3 vies, des XP, un objectif de 20 XP par jour,
 une série de jours et une révision des exercices ratés. Tout le contenu est dans `parcours/lecons.js`
-(une étape = un thème, une leçon = une liste d'exercices). Six types d'exercices : `qcm`, `trous`, `ordre`,
-`bug`, `saisie`, `paires` ; le format est décrit en haut du fichier. Pour les `qcm`, la première option est la bonne.
+(une étape = un thème, une leçon = une liste d'exercices). Huit types d'exercices : `qcm`, `trous`, `ordre`,
+`bug`, `saisie`, `paires`, `fonction` (écrire une fonction, testée par le vrai Python), `tableau` (tableau de suivi à remplir) ; le format est décrit en haut du fichier. Pour les `qcm`, la première option est la bonne.
 
 Pour ouvrir une étape marquée « bientôt », remplacer `soon: true, lessons: []` par ses leçons.
 Après une modification, augmenter `VERSION` dans `sw.js`.
@@ -110,11 +111,11 @@ Après une correction, vérifier les réponses : chaque exercice marqué `run: 1
   Cette page autorise `print` (option `print: true` de `anim/mission.js`) et montre ce qui s'affiche dans un « Écran ».
   Les autres missions refusent toujours `print`, comme avant.
 - **Liens de séance** : `/parcours/?lecon=listes-2` ouvre directement la leçon 2 de l'étape « listes »
-  (identifiants : `var`, `for`, `if`, `listes`, `tuples`, `dico`, `fonc`, `conv`). `/parcours/?defi` ouvre le défi du jour.
+  (identifiants : `var`, `for`, `if`, `while`, `listes`, `listes2`, `tuples`, `dico`, `fonc`, `fonc2`, `conv`, `repr`). `/parcours/?defi` ouvre le défi du jour.
   La page `/prof/` liste tous ces liens, avec un bouton pour copier et un QR code à projeter.
 - **Défi du jour** : 3 exercices tirés (selon la date) parmi les leçons déjà terminées, +10 XP, une fois par jour.
-- **Badges** : définis dans `engine/badges.js`. Si une étape gagne ou perd des leçons, mettre à jour le nombre de leçons
-  dans la liste `UNITS` de ce fichier.
+- **Badges** : définis dans `engine/badges.js` (une ligne emoji + titre par étape dans `BADGE` ; le nombre de leçons est lu
+  directement dans `parcours/lecons.js`).
 
 ## Fichier commun à toutes les pages
 
@@ -128,3 +129,20 @@ Une nouvelle page doit charger `<script src="/engine/commun.js"></script>` juste
 et être ajoutée à `PAGES` dans `sw.js`.
 
 `engine/qrcode.js` est la bibliothèque qrcode-generator de Kazuhiko Arase (licence MIT).
+
+## Écrire une fonction : le vrai Python dans le navigateur
+
+Les exercices `fonction` sont exécutés par **Brython 3.15.1** (`engine/brython.min.js`, licence BSD-3, texte dans
+`engine/BRYTHON-LICENCE.txt`), dans un Web Worker (`engine/python-worker.js`) piloté par `engine/python.js`.
+Rien n'est envoyé sur Internet, et ça marche hors connexion. Un programme qui tourne plus de 3 secondes est arrêté
+(boucle infinie). Les tests sont des couples `[expression, résultat attendu en repr]`, par exemple `["somme(3)", "6"]` ;
+`interdit` liste des expressions régulières refusées (par exemple `max(` quand on demande d'écrire le maximum soi-même).
+
+## Évaluation blanche
+
+Bouton « 📝 Évaluation blanche » du parcours : 16 questions (1 point) + 2 fonctions à écrire (2 points),
+25 minutes, sans vies ni correction pendant l'épreuve, puis la note sur 20, le détail par étape et la correction.
+Les questions ratées rejoignent la révision ; les notes apparaissent dans le bilan.
+
+Pour donner **le même sujet à toute la classe**, l'Espace prof fabrique un lien (et un QR code) :
+`/parcours/?eval=CODE&etapes=while,listes2` — même code et mêmes étapes = mêmes questions pour tout le monde.

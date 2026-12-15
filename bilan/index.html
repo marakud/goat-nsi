@@ -72,6 +72,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 
  <section class="card"><h2>En bref</h2><div class="tiles" id="tiles"></div></section>
  <section class="card"><h2>Le parcours, étape par étape</h2><div id="units"></div></section>
+ <section class="card"><h2>📝 Évaluations blanches</h2><div id="evals"></div></section>
  <section class="card"><h2>À retravailler</h2><div id="errs"></div></section>
  <section class="card"><h2>Les missions animées</h2><div id="miss"></div></section>
  <section class="card"><h2>Mes badges <span id="bn" style="color:var(--mute)"></span></h2><div class="bgrid" id="badges"></div></section>
@@ -121,6 +122,10 @@ else {
     + Object.values(byUnit).map(g => `<li><b>${esc(g.u.title)} · ${g.list.length}</b>${g.list.slice(0, 3).map(x => esc(x.e.q)).join("<br>")}${g.list.length > 3 ? "<br>…" : ""}</li>`).join("") + "</ul>";
 }
 
+const EV = (P.evals || []).slice().reverse(), fmtN = n => String(n).replace(".", ",");
+$("evals").innerHTML = EV.length ? `<div class="tiles" style="margin-bottom:10px"><div class="st" style="--c:#5a2ee0"><small>Dernière</small><b>${fmtN(EV[0].note)}/20</b></div><div class="st" style="--c:#17793f"><small>Meilleure</small><b>${fmtN(Math.max(...EV.map(e => e.note)))}/20</b></div><div class="st" style="--c:#b04a12"><small>Nombre</small><b>${EV.length}</b></div></div>`
+  + EV.slice(0, 6).map(e => `<div class="row"><span>${new Date(e.d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} · ${e.ids.length === UNITS.length ? "toutes les étapes" : e.ids.map(id => (UNITS.find(u => u.id === id) || { title: id }).title).join(", ")}</span><em>${fmtN(e.note)} / 20</em><div class="bar"><i style="width:${e.note * 5}%"></i></div></div>`).join("")
+  : `<p class="ok-msg" style="color:var(--mute)">Pas encore d'évaluation blanche. Tu la trouves dans le parcours (📝).</p>`;
 $("miss").innerHTML = M.map(m => `<div class="row"><span>${esc(m.title)}</span><em>${m.total ? `★ ${m.got} / ${m.total}` : "pas commencée"}</em><div class="bar"><i style="width:${m.total ? m.got / m.total * 100 : 0}%;background:var(--sun)"></i></div></div>`).join("");
 
 $("bn").textContent = `${B.filter(b => b.ok).length} / ${B.length}`;
@@ -137,6 +142,7 @@ function texte() {
   return [`GOAT NSI · Bilan${nom ? " de " + nom : ""} · ${dateFr}`,
     `Leçons : ${nDone}/${nLessons} · XP : ${P.xp || 0} · Série : ${streak} j (record ${Math.max(P.best || 0, P.streak || 0)} j) · Défis : ${P.defis || 0} · Étoiles : ${stars}/${starsTot}`,
     ...UNITS.map(u => `- ${u.title} : ${u.lessons.filter((_, li) => P.done && P.done[`${u.id}-${li}`]).length}/${u.lessons.length}`),
+    `Évaluations blanches : ${EV.length ? EV.map(e => fmtN(e.note) + "/20").join(", ") : "aucune"}`,
     `À retravailler : ${errs.length ? errs.length + " exercice(s)" : "rien"}`,
     `Badges : ${B.filter(b => b.ok).map(b => b.e + " " + b.t).join(", ") || "aucun pour l'instant"}`].join("\n");
 }
@@ -148,7 +154,7 @@ $("copy").onclick = async () => {
 // ---------- image du bilan (dessinée sur l'appareil) ----------
 async function dessiner() {
   try { await document.fonts.load('800 60px "Baloo 2"'); await document.fonts.load('800 30px Nunito'); } catch (e) {}
-  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const W = 1080, H = 1080 + Math.ceil(UNITS.length / 2) * 78, c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d");
   const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#5a2ee0"); grad.addColorStop(1, "#140a33");
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
@@ -175,7 +181,8 @@ async function dessiner() {
     g.fillStyle = "#e9e2ff"; g.font = '800 28px Nunito, sans-serif'; g.fillText(`${u.title}  ${d}/${n}`, x, y2 + 30);
     rr(x, y2 + 44, 440, 18, 9, "rgba(255,255,255,.18)"); if (d) rr(x, y2 + 44, 440 * d / n, 18, 9, "#c8f53a");
   });
-  yy += 4 * 78 + 30;
+  yy += Math.ceil(UNITS.length / 2) * 78 + 30;
+  if (EV.length) { g.fillStyle = "#c8f53a"; g.font = '800 34px "Baloo 2", sans-serif'; g.fillText(`📝 Évaluation blanche : ${fmtN(EV[0].note)}/20 (meilleure : ${fmtN(Math.max(...EV.map(e => e.note)))}/20)`, 70, yy); yy += 70; }
   g.fillStyle = "#fff"; g.font = '800 36px "Baloo 2", sans-serif'; g.fillText(`Badges (${B.filter(b => b.ok).length}/${B.length})`, 70, yy);
   const got = B.filter(b => b.ok); g.font = '56px sans-serif';
   got.slice(0, 15).forEach((b, i) => g.fillText(b.e, 70 + i * 64, yy + 76));

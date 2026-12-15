@@ -83,7 +83,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 .x{width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--mute)}
 .prog{flex:1;height:18px;border-radius:999px;background:var(--soft);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--lime);border-radius:999px;transition:width .4s;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
-.hearts{font-weight:800;color:var(--bad);font-size:18px;white-space:nowrap}
+.hearts{font-weight:800;color:var(--bad);font-size:19px;white-space:nowrap}
 .hearts.hit{animation:shake .4s}
 .ex{flex:1;padding-top:14px;padding-bottom:150px}
 .kind{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--violet)}
@@ -184,6 +184,45 @@ dialog.anim iframe{flex:1;border:0;width:100%;background:var(--page)}
 .bdg.off b{color:var(--mute)}
 .newb{display:flex;flex-direction:column;gap:8px;align-items:center}
 .newb span{background:var(--sun);color:var(--deep);border-radius:999px;padding:6px 16px;font-weight:800;box-shadow:0 4px 0 #c9a20f}
+.sheet{max-height:82dvh;overflow:auto;overscroll-behavior:contain}
+.consigne{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-weight:700}
+.consigne pre{margin:8px 0 0;font:700 15px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;color:var(--mute)}
+.editor{display:block;width:100%;min-height:190px;font:700 16px/1.5 "JetBrains Mono",monospace;background:#1b1240;color:#efe9ff;border-radius:16px;padding:12px 14px;border:3px solid #1b1240;resize:vertical;tab-size:4;white-space:pre;overflow:auto;font-variant-ligatures:none}
+.editor:focus{border-color:var(--lime);outline:none}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.keys button{min-height:42px;min-width:42px;padding:4px 10px;border-radius:10px;background:var(--panel);border:2px solid var(--line);font:700 15px "JetBrains Mono",monospace;font-variant-ligatures:none}
+.keys button:active{transform:translateY(1px)}
+.forbid{margin:8px 0 0;font-weight:700;font-size:14px;color:var(--mute)}
+ul.tres{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}
+ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,255,.55);color:var(--deep);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
+@media(prefers-color-scheme:dark){ul.tres li{background:rgba(0,0,0,.3);color:inherit}}
+:root[data-theme=dark] ul.tres li{background:rgba(0,0,0,.3);color:inherit}
+.trace{width:100%;border-collapse:separate;border-spacing:4px;margin:0 0 6px}
+.trace th{background:var(--violet);color:#fff;font:800 14px Nunito,sans-serif;padding:6px 4px;border-radius:10px}
+.trace td{background:var(--panel);border:2px solid var(--line);border-radius:10px;text-align:center;font:700 15px "JetBrains Mono",monospace;padding:6px 4px;overflow-wrap:anywhere}
+.trace td.in{padding:2px;border-style:dashed}
+.trace input{width:100%;min-width:2.5ch;font:700 16px "JetBrains Mono",monospace;text-align:center;border:0;background:transparent;color:var(--ink);padding:6px 2px;border-radius:8px}
+.trace input:focus{outline:3px solid var(--lime)}
+.trace td.okc{border-color:var(--ok);background:light-dark(#d9f7e6,#163d2a)}
+.trace td.koc{border-color:var(--bad);background:light-dark(#ffe1e1,#4a1f3a)}
+.sheet .trace td{background:rgba(255,255,255,.6);color:var(--deep);border-color:transparent}
+.timer{font-weight:800;font-size:19px;white-space:nowrap;color:var(--ink)}
+.timer.low{color:var(--bad)}
+.examnote{font:800 clamp(56px,16vw,80px)/1 "Baloo 2",sans-serif;color:var(--violet)}
+@media(prefers-color-scheme:dark){.examnote{color:var(--lime)}}
+.corr{width:100%;max-width:560px;text-align:left;display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.corr details{background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:8px 12px}
+.corr details.ko{border-color:var(--bad)}
+.corr details.ok{border-color:var(--ok)}
+.corr summary{font-weight:800;cursor:pointer}
+.corr pre{font:700 14px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:8px 10px;margin:6px 0}
+.corr p{margin:4px 0;font-weight:700;color:var(--ink)}
+.byunit{width:100%;max-width:560px;display:flex;flex-direction:column;gap:6px}
+.byunit div{display:flex;justify-content:space-between;background:var(--panel);border-radius:12px;padding:6px 12px;font-weight:800}
+.evsel{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
+.evsel label{display:flex;align-items:center;gap:10px;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:800}
+.evsel input{width:22px;height:22px;accent-color:var(--violet)}
+.evrules{margin:0 0 10px;padding-left:20px;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -202,6 +241,7 @@ dialog.anim iframe{flex:1;border:0;width:100%;background:var(--page)}
   <div class="intro"><img src="/icons/goat.svg" alt=""><div class="bubble" id="say"></div></div>
   <div class="chips"><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/">📊 Mon bilan</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
   <button type="button" class="review defi" id="defi"><span style="font-size:30px">⭐</span><span><b>Défi du jour</b><span id="defitxt"></span></span></button>
+  <button type="button" class="review" id="evalb" style="background:var(--deep);color:#fff;box-shadow:0 5px 0 #000"><span style="font-size:30px">📝</span><span><b>Évaluation blanche</b><span id="evaltxt">20 points · 25 minutes · comme un vrai contrôle</span></span></button>
   <button type="button" class="review" id="review" hidden><span style="font-size:30px">🔁</span><span><b>Révision</b><span id="revtxt"></span></span></button>
   <div id="units"></div>
   <footer>Objectif du jour : 20 XP · Progression gardée sur ton appareil, rien n'est envoyé.</footer>
@@ -228,8 +268,12 @@ dialog.anim iframe{flex:1;border:0;width:100%;background:var(--page)}
 
 <dialog class="why" id="why" aria-labelledby="whyt"><div class="whyin"><div class="whytop"><h2 id="whyt"></h2><button type="button" class="x" id="whyx" aria-label="Fermer">✕</button></div><div id="whyb"></div><button type="button" class="big" id="whyok">J'ai compris</button></div></dialog>
 <dialog class="why" id="bdgd" aria-labelledby="bdgt"><div class="whyin"><div class="whytop"><h2 id="bdgt">🏅 Mes badges</h2><button type="button" class="x" id="bdgx" aria-label="Fermer">✕</button></div><div id="bdgbody"></div><button type="button" class="big" id="bdgok">Fermer</button></div></dialog>
+<dialog class="why" id="evd" aria-labelledby="evt"><div class="whyin"><div class="whytop"><h2 id="evt">📝 Évaluation blanche</h2><button type="button" class="x" id="evx" aria-label="Fermer">✕</button></div>
+ <ul class="evrules"><li>20 points : des questions (1 point) et 2 fonctions à écrire (2 points chacune).</li><li>25 minutes. Pas de vies, pas d'aide, pas de correction pendant l'épreuve.</li><li>À la fin : ta note sur 20 et la correction détaillée.</li></ul>
+ <div id="evsub"></div><button type="button" class="big" id="evgo">Commencer l'évaluation</button></div></dialog>
 <dialog class="anim" id="anim" aria-label="Animation du code"><div class="animbar">▶ Animation<button type="button" class="back" id="animback">↩ Retour à la leçon</button></div><iframe id="animf" title="Animation du code, ligne par ligne"></iframe></dialog>
 <script src="/engine/pourquoi.js"></script>
+<script src="/engine/python.js"></script>
 <script src="/engine/badges.js"></script>
 <script src="lecons.js"></script>
 <script>
@@ -324,7 +368,7 @@ function renderPath() {
   });
   $("units").querySelectorAll(".whyb").forEach(b => b.onclick = () => showWhy(UNITS.find(u => u.id === b.dataset.n)));
 }
-const NOTION = { var: "variables", for: "for", if: "if", listes: "listes", tuples: "tuples", dico: "dico", fonc: "fonctions", conv: "conversion" };
+const NOTION = { var: "variables", for: "for", if: "if", while: "while", listes: "listes", listes2: "listes2", tuples: "tuples", dico: "dico", fonc: "fonctions", fonc2: "fonc2", conv: "conversion", repr: "repr" };
 let whyThen = null;
 function showWhy(u, then) {
   if (!window.GOAT_POURQUOI || !$("why").showModal) { if (then) then(); return; }
@@ -379,19 +423,23 @@ function startReview() {
   show("lesson"); renderHearts(); nextEx();
 }
 function renderHearts(hit) { $("hearts").textContent = "❤️ " + L.hearts; $("hearts").setAttribute("aria-label", L.hearts + " vies"); if (hit) { $("hearts").classList.remove("hit"); void $("hearts").offsetWidth; $("hearts").classList.add("hit"); } }
-$("quit").onclick = () => { if (L.good && !confirm("Quitter la leçon ? Tu perds ta progression dans cette leçon.")) return; L = null; show("path"); renderPath(); };
+$("quit").onclick = () => {
+  if (L.exam) { if (!confirm("Abandonner l'évaluation blanche ? Elle ne sera pas notée.")) return; clearInterval(L.tick); $("hearts").className = "hearts"; }
+  else if (L.good && !confirm("Quitter la leçon ? Tu perds ta progression dans cette leçon.")) return;
+  L = null; show("path"); renderPath();
+};
 
-const KIND = { qcm: "Choisis la bonne réponse", trous: "Complète le code", ordre: "Remets dans l'ordre", bug: "Trouve le bug", saisie: "Écris la réponse", paires: "Associe les paires" };
+const KIND = { qcm: "Choisis la bonne réponse", trous: "Complète le code", ordre: "Remets dans l'ordre", bug: "Trouve le bug", saisie: "Écris la réponse", paires: "Associe les paires", fonction: "Écris la fonction", tableau: "Remplis le tableau" };
 function nextEx() {
   $("bar").style.width = (L.good / L.total * 100) + "%";
-  if (!L.queue.length) return finish();
+  if (!L.queue.length) return L.exam ? examFinish(false) : finish();
   const e = L.queue[0];
   cur = { e, ready: false, wrongOnce: false };
   $("check").disabled = true; $("check").hidden = false;
   $("sheet").className = "sheet";
   const box = $("ex"); box.style.pointerEvents = "";
-  box.innerHTML = `<div class="kind">${L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
-  ({ qcm: viewQcm, trous: viewTrous, ordre: viewOrdre, bug: viewBug, saisie: viewSaisie, paires: viewPaires })[e.t](e, box);
+  box.innerHTML = `<div class="kind">${L.exam ? `📝 Question ${L.results.length + 1} / ${L.total}${e.t === "fonction" ? " (2 points)" : ""} · ` : L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
+  ({ qcm: viewQcm, trous: viewTrous, ordre: viewOrdre, bug: viewBug, saisie: viewSaisie, paires: viewPaires, fonction: viewFonction, tableau: viewTableau })[e.t](e, box);
   $("check").hidden = e.t === "paires";
 }
 function ready(v) { cur.ready = v; $("check").disabled = !v; }
@@ -455,12 +503,79 @@ function viewBug(e, box) {
 
 const norm = s => String(s).toLowerCase().replace(/["'«»]/g, "").replace(/\s+/g, " ").trim();
 function viewSaisie(e, box) {
-  box.insertAdjacentHTML("beforeend", codeBlock(e.code) + `<input class="inp" id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse" aria-label="Ta réponse">`);
+  box.insertAdjacentHTML("beforeend", (e.code ? codeBlock(e.code) : "") + `<input class="inp" id="inp" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ta réponse" aria-label="Ta réponse">`);
   const inp = $("inp");
   inp.oninput = () => ready(inp.value.trim() !== "");
   if (matchMedia("(pointer:fine)").matches) inp.focus();
   cur.check = () => e.a.some(a => norm(a) === norm(inp.value));
   cur.solution = () => `<pre>${esc(e.a[0])}</pre>`;
+}
+
+// « Écris la fonction » : le code est testé par du vrai Python (engine/python.js)
+const PYERR = {
+  SyntaxError: "Erreur de syntaxe : vérifie les deux-points, les parenthèses, les guillemets.",
+  IndentationError: "Erreur d'indentation : les lignes d'un bloc doivent être décalées de 4 espaces.",
+  NameError: "Un nom inconnu : une variable ou une fonction mal écrite, ou utilisée avant d'exister.",
+  TypeError: "Erreur de type : une opération entre des valeurs incompatibles (texte + nombre ?).",
+  IndexError: "Indice hors de la liste : une case qui n'existe pas.",
+  KeyError: "Clé absente du dictionnaire.",
+  ZeroDivisionError: "Division par zéro.",
+  ValueError: "Valeur incorrecte pour cette opération.",
+  UnboundLocalError: "Une variable est utilisée dans la fonction avant d'avoir reçu une valeur.",
+  RecursionError: "La fonction s'appelle elle-même sans fin."
+};
+function pyErrTxt(r) { return `${r.err}${r.line > 0 ? ` (ligne ${r.line})` : ""} : ${PYERR[r.err] || r.msg}`; }
+function viewFonction(e, box) {
+  const ex = e.tests.slice(0, 2).map(([x, w]) => `>>> ${x}\n${w}`).join("\n");
+  box.insertAdjacentHTML("beforeend", `<div class="consigne">${esc(e.enonce)}<pre>${esc(ex)}</pre></div>
+   <textarea class="editor" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Ton code Python"></textarea>
+   <div class="keys" aria-label="Touches rapides">${["⇥", ":", "( )", "[ ]", '" "', "=", "==", "return", "for", "if", "while", "⌫ ligne"].map(k => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+   ${(e.interdit || []).length ? `<p class="forbid">🚫 ${esc(e.interdit.map(x => x[1].split(" :")[0].replace(/ est interdit.*| sont interdit.*/, "")).join(" · "))} : interdit ici.</p>` : ""}`);
+  const ta = $("ed"); ta.value = e._last || e.start || "";
+  const upd = () => { e._last = ta.value; ready(ta.value.trim() !== "" && ta.value.trim() !== (e.start || "").trim()); };
+  const ins = (txt, back = 0) => { const a = ta.selectionStart, b = ta.selectionEnd; ta.setRangeText(txt, a, b, "end"); ta.selectionStart = ta.selectionEnd = a + txt.length - back; ta.focus(); upd(); };
+  ta.addEventListener("input", upd);
+  ta.addEventListener("keydown", ev => {
+    if (ev.key === "Tab") { ev.preventDefault(); ins("    "); }
+    else if (ev.key === "Enter") { ev.preventDefault(); const line = ta.value.slice(0, ta.selectionStart).split("\n").pop(); ins("\n" + line.match(/^ */)[0] + (/:\s*$/.test(line) ? "    " : "")); }
+  });
+  box.querySelectorAll(".keys button").forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === "⇥") ins("    ");
+    else if (k === "⌫ ligne") { const a = ta.value.lastIndexOf("\n", ta.selectionStart - 1) + 1, z = ta.value.indexOf("\n", ta.selectionStart); ta.setRangeText("", a, z < 0 ? ta.value.length : z + 1, "start"); ta.focus(); upd(); }
+    else if (k.length === 3 && k[1] === " ") ins(k[0] + k[2], 1);
+    else if (k === "=" || k === "==") ins(` ${k} `);
+    else ins(k + " ");
+  });
+  setTimeout(() => { const n = ta.value.length; if (matchMedia("(pointer:fine)").matches) { ta.focus(); ta.setSelectionRange(n, n); } }, 30);
+  upd();
+  cur.check = async () => {
+    const code = ta.value.replace(/\t/g, "    ");
+    for (const [rx, msg] of e.interdit || []) if (new RegExp(rx).test(code)) { cur.res = { forbid: msg, res: [] }; return false; }
+    $("check").textContent = "Python teste ton code…";
+    const r = await GOAT_PY.test(code, e.tests);
+    $("check").textContent = "Vérifier";
+    cur.res = r; return r.ok;
+  };
+  cur.extra = () => {
+    const r = cur.res || { res: [] };
+    if (r.forbid) return `<p>🚫 ${esc(r.forbid)}</p>`;
+    let h = r.crashed && !r.res.some(x => x.got !== undefined) ? `<p>⚠️ ${esc(pyErrTxt(r))}</p>` : "";
+    h += `<ul class="tres">${r.res.map(x => `<li>${x.ok ? "✅" : "❌"} ${esc(x.expr)} → ${x.ok ? esc(x.want) : `attendu ${esc(x.want)}, obtenu ${x.got === undefined ? "rien" : esc(x.got.startsWith("!") ? x.got.slice(1) : x.got)}`}</li>`).join("")}</ul>`;
+    return h;
+  };
+  cur.solution = () => `<p>Une solution possible :</p><pre>${esc(e.sol)}</pre>`;
+  cur.points = 2;
+}
+// « Remplis le tableau » : suivi de variables, divisions successives, tables de vérité…
+const cellOk = (want, got) => want.split("|").some(w => norm(w).replace(/\s/g, "") === norm(got).replace(/\s/g, ""));
+function viewTableau(e, box) {
+  if (e.code) box.insertAdjacentHTML("beforeend", codeBlock(e.code));
+  box.insertAdjacentHTML("beforeend", `<table class="trace"><thead><tr>${e.cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${e.rows.map((r, i) => `<tr>${r.map((c, j) => c.startsWith("?") ? `<td class="in"><input data-w="${esc(c.slice(1))}" aria-label="${esc(e.cols[j])}, ligne ${i + 1}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="${/^[?]-?\d+$/.test(c) ? "numeric" : "text"}"></td>` : `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+  const ins = [...box.querySelectorAll(".trace input")];
+  ins.forEach((x, k) => { x.oninput = () => ready(ins.every(y => y.value.trim() !== "")); x.onkeydown = ev => { if (ev.key === "Enter" && k < ins.length - 1) { ev.preventDefault(); ev.stopPropagation(); ins[k + 1].focus(); } }; });
+  cur.check = () => { let all = true; ins.forEach(x => { const ok = cellOk(x.dataset.w, x.value); all = all && ok; x.parentNode.classList.add(ok ? "okc" : "koc"); }); return all; };
+  cur.solution = () => `<table class="trace"><tr>${e.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr>${e.rows.map(r => `<tr>${r.map(c => `<td>${esc(c.startsWith("?") ? c.slice(1).split("|")[0] : c)}</td>`).join("")}</tr>`).join("")}</table>`;
 }
 
 function viewPaires(e, box) {
@@ -488,9 +603,15 @@ function loseHeart() {
   const id = cur.e.id; if (!S.err.includes(id)) S.err.push(id); save();
 }
 
-$("check").onclick = () => { if (!cur || !cur.ready || $("sheet").classList.contains("show")) return; answer(cur.check()); };
+$("check").onclick = async () => {
+  if (!cur || !cur.ready || cur.busy || $("sheet").classList.contains("show")) return;
+  const c = cur; c.busy = true; $("check").disabled = true;
+  const ok = await c.check(); c.busy = false;
+  if (cur === c && L) answer(!!ok);
+};
 function answer(ok) {
   const e = cur.e;
+  if (L.exam) return examAnswer(ok);
   $("check").disabled = true; $("ex").style.pointerEvents = "none";
   if (e.t === "qcm") $("ex").querySelectorAll(".opt").forEach((b, k) => { b.classList.remove("sel"); if (cur.opts[k].i === 0) b.classList.add("right"); else if (k === cur.sel) b.classList.add("wrong"); });
   if (e.t !== "paires") { if (ok) sndOk(); else { loseHeart(); L.queue.push(e); } }
@@ -499,7 +620,7 @@ function answer(ok) {
   const out = L.hearts <= 0;
   const praise = ["Bien joué !", "Excellent !", "Parfait !", "Bravo !", "Exactement !"];
   $("shtitle").innerHTML = ok ? `✅ ${cur.wrongOnce ? "Toutes les paires sont trouvées" : praise[Math.floor(Math.random() * praise.length)]}` : out ? "💔 Plus de vies" : "❌ Pas tout à fait";
-  $("shbody").innerHTML = (ok ? "" : (e.t === "paires" ? "<p>Les bonnes paires :</p>" : e.t === "bug" ? "" : "<p>Bonne réponse :</p>") + cur.solution()) + (e.why ? `<p>${esc(e.why)}</p>` : "");
+  $("shbody").innerHTML = (cur.extra ? cur.extra() : "") + (ok ? "" : (e.t === "paires" ? "<p>Les bonnes paires :</p>" : e.t === "bug" || e.t === "fonction" ? "" : "<p>Bonne réponse :</p>") + cur.solution()) + (e.why ? `<p>${esc(e.why)}</p>` : "");
   const ac = animCode(e);
   if (ac) { $("shbody").insertAdjacentHTML("beforeend", `<button type="button" class="animb" id="animb">▶ Voir l'animation</button>`); $("animb").onclick = () => openAnim(ac); }
   $("next").textContent = out ? "Voir le résultat" : "Continuer";
@@ -508,7 +629,8 @@ function answer(ok) {
 }
 // ---------- « Voir l'animation » : le code de l'exercice rejoué par le moteur des boîtes ----------
 function animCode(e) {
-  if (e.noanim) return null;
+  if (e.noanim || e.t === "fonction") return null;
+  if (e.t === "tableau") return e.code || null;
   if (e.t === "trous") { const p = e.code.split("___"); return p[0] + e.a[0].map((x, j) => x + p[j + 1]).join(""); }
   if (e.t === "ordre") return [...(e.pre || []), ...e.lines, ...(e.post || [])].join("\n");
   if (e.t === "bug") return e.lines.join("\n");
@@ -530,9 +652,93 @@ $("next").onclick = () => {
 
 addEventListener("keydown", ev => {
   if ($("lesson").hidden || !L || document.querySelector("dialog[open]")) return;
+  if (ev.key === "Enter" && document.activeElement && document.activeElement.id === "ed" && !$("sheet").classList.contains("show")) return;
   if (ev.key === "Enter") { ev.preventDefault(); if ($("sheet").classList.contains("show")) $("next").click(); else $("check").click(); }
-  else if (/^[1-9]$/.test(ev.key) && cur && cur.key && !$("sheet").classList.contains("show") && document.activeElement.id !== "inp") cur.key(+ev.key);
+  else if (/^[1-9]$/.test(ev.key) && cur && cur.key && !$("sheet").classList.contains("show") && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) cur.key(+ev.key);
 });
+
+// ================= ÉVALUATION BLANCHE =================
+// 16 questions (1 point) + 2 fonctions à écrire (2 points) = 20 points, 25 minutes, sans aide.
+// Le sujet dépend d'un code (seed) : même code + mêmes étapes = mêmes questions pour toute la classe.
+const EXAM_MIN = 25, EXAM_Q = 16, EXAM_F = 2;
+function seeded(seed) { let h = hashStr(String(seed)) || 1; return () => { h = (Math.imul(h ^ (h >>> 15), 2246822519) + 374761393) >>> 0; h ^= h >>> 13; return h / 4294967296; }; }
+function examPick(ids, seed) {
+  const rnd = seeded(seed), units = UNITS.filter(u => ids.includes(u.id) && u.lessons.length);
+  const draw = (arr, n) => { arr = [...arr]; const out = []; while (out.length < n && arr.length) out.push(arr.splice(Math.floor(rnd() * arr.length), 1)[0]); return out; };
+  const fns = draw(units.flatMap(u => u.lessons.flatMap(l => l.ex)).filter(e => e.t === "fonction"), EXAM_F);
+  const pools = units.map(u => u.lessons.flatMap(l => l.ex).filter(e => e.t !== "fonction" && e.t !== "paires"));
+  const nQ = EXAM_Q + (EXAM_F - fns.length) * 2, qs = [];
+  let k = Math.floor(rnd() * pools.length);
+  while (qs.length < nQ && pools.some(p => p.length)) { const p = pools[k % pools.length]; if (p.length) qs.push(p.splice(Math.floor(rnd() * p.length), 1)[0]); k++; }
+  return draw(qs, qs.length).concat(fns);
+}
+let examPreset = null;
+function openExam(preset) {
+  examPreset = preset || null;
+  const ids = preset ? preset.ids : UNITS.map(u => u.id);
+  $("evsub").innerHTML = (preset ? `<p style="margin:0 0 6px;font-weight:800">Sujet donné par ton professeur (code ${esc(preset.seed)}).</p>` : `<p style="margin:0 0 6px;font-weight:800">Sur quelles étapes ?</p>`)
+    + `<div class="evsel">${UNITS.map((u, i) => preset && !ids.includes(u.id) ? "" : `<label><input type="checkbox" value="${u.id}" ${ids.includes(u.id) ? "checked" : ""} ${preset ? "disabled" : ""}> Étape ${i + 1} · ${esc(u.title)}</label>`).join("")}</div>`;
+  $("evd").showModal();
+}
+$("evalb").onclick = () => openExam();
+$("evx").onclick = () => $("evd").close();
+$("evgo").onclick = () => {
+  const ids = [...$("evsub").querySelectorAll("input:checked")].map(x => x.value);
+  if (!ids.length) { alert("Choisis au moins une étape."); return; }
+  const seed = examPreset ? examPreset.seed : Math.random().toString(36).slice(2, 8);
+  $("evd").close(); startExam(ids, seed);
+};
+function startExam(ids, seed) {
+  const list = examPick(ids, seed);
+  L = { exam: true, ids, seed, queue: list, total: list.length, good: 0, hearts: HEARTS, mistakes: 0, results: [], end: Date.now() + EXAM_MIN * 60000 };
+  show("lesson");
+  const tick = () => {
+    if (!L || !L.exam) return;
+    const r = Math.max(0, L.end - Date.now()), m = Math.floor(r / 60000), sec = Math.floor(r / 1000) % 60;
+    $("hearts").textContent = `⏱ ${m}:${String(sec).padStart(2, "0")}`; $("hearts").className = "timer" + (r < 120000 ? " low" : "");
+    $("hearts").setAttribute("aria-label", `Temps restant : ${m} minutes`);
+    if (r <= 0) examFinish(true);
+  };
+  L.tick = setInterval(tick, 1000); tick();
+  nextEx();
+}
+function examAnswer(ok) {
+  const e = cur.e, max = e.t === "fonction" ? 2 : 1;
+  L.results.push({ e, ok, pts: ok ? max : 0, max, sol: cur.solution(), extra: cur.extra ? cur.extra() : "" });
+  if (!ok && !S.err.includes(e.id)) { S.err.push(e.id); save(); }
+  L.good++; $("bar").style.width = (L.good / L.total * 100) + "%";
+  sndTap(); L.queue.shift(); nextEx();
+}
+function examFinish(timeUp) {
+  if (!L || !L.exam || L.done) return;
+  L.done = true; clearInterval(L.tick); $("hearts").className = "hearts";
+  L.queue.forEach(e => L.results.push({ e, ok: false, pts: 0, max: e.t === "fonction" ? 2 : 1, skip: true, sol: "", extra: "" }));
+  const pts = L.results.reduce((a, r) => a + r.pts, 0), max = L.results.reduce((a, r) => a + r.max, 0);
+  const note = Math.round(pts / max * 40) / 2, noteTxt = String(note).replace(".", ",");
+  const t = dayStr();
+  if (S.day !== t) { S.day = t; S.dayXp = 0; }
+  if (S.last !== t) { S.streak = S.last === yesterday() ? S.streak + 1 : 1; S.last = t; }
+  S.xp += 10; S.dayXp += 10; S.best = Math.max(S.best || 0, S.streak);
+  S.evals = (S.evals || []).concat({ d: t, note, ids: L.ids, seed: L.seed }).slice(-30);
+  save();
+  S.badges = S.badges || [];
+  const fresh = GOAT_BADGES.list().filter(b => b.ok && !S.badges.includes(b.id)); fresh.forEach(b => S.badges.push(b.id)); save();
+  const by = {};
+  L.results.forEach(r => { const u = r.e.unit; (by[u.id] = by[u.id] || { u, p: 0, m: 0 }); by[u.id].p += r.pts; by[u.id].m += r.max; });
+  const avis = note >= 16 ? "Très bien : le contrôle peut venir ! 💪" : note >= 12 ? "Bien. Revois les questions ratées : elles sont dans ta révision 🔁." : note >= 8 ? "C'est un début : refais les leçons des étapes où tu as perdu des points." : "Courage : reprends le parcours étape par étape, puis réessaie.";
+  const num = (src) => src ? `<pre>${esc(src)}</pre>` : "";
+  $("endbox").innerHTML = `<h2>${timeUp ? "⏱ Temps écoulé !" : "Évaluation terminée"}</h2>
+   <div class="examnote">${noteTxt}<small style="font-size:.4em"> / 20</small></div>
+   <p>${avis}</p>
+   ${fresh.length ? `<div class="newb">${fresh.map(b => `<span>Nouveau badge : ${b.e} ${esc(b.t)}</span>`).join("")}</div>` : ""}
+   <div class="byunit">${Object.values(by).map(x => `<div><span>${esc(x.u.title)}</span><span>${String(x.p).replace(".", ",")} / ${x.m}</span></div>`).join("")}</div>
+   <h3 style="margin:10px 0 0;font:800 22px 'Baloo 2',sans-serif">Correction</h3>
+   <div class="corr">${L.results.map((r, i) => `<details class="${r.ok ? "ok" : "ko"}"><summary>${r.ok ? "✅" : r.skip ? "⏳" : "❌"} ${i + 1}. ${esc(r.e.q)} <small>(${r.pts}/${r.max})</small></summary>
+     ${r.e.enonce ? `<p>${esc(r.e.enonce)}</p>` : ""}${num(r.e.code || (r.e.lines ? r.e.lines.join("\n") : ""))}${r.skip ? "<p>Pas eu le temps d'y répondre.</p>" : ""}${r.extra}${r.ok ? "" : `<p>Bonne réponse :</p>${r.sol || (r.e.o ? `<pre>${esc(r.e.o[0])}</pre>` : r.e.a && r.e.t === "saisie" ? `<pre>${esc(r.e.a[0])}</pre>` : r.e.sol ? `<pre>${esc(r.e.sol)}</pre>` : "")}`}${r.e.why ? `<p>${esc(r.e.why)}</p>` : ""}</details>`).join("")}</div>
+   <button type="button" class="big" id="endgo">Retour au parcours</button>`;
+  show("end"); if (note >= 10) { sndWin(); }
+  $("endgo").onclick = () => { L = null; show("path"); renderPath(); };
+}
 
 // ================= FIN =================
 function finish() {
@@ -588,14 +794,15 @@ renderPath();
 // ---------- liens de séance : /parcours/?lecon=listes-2 ouvre directement la leçon 2 de l'étape « listes » ; ?defi ouvre le défi du jour ----------
 (() => {
   const q = new URLSearchParams(location.search);
-  if (!q.has("lecon") && !q.has("defi")) return;
+  if (!q.has("lecon") && !q.has("defi") && !q.has("eval")) return;
   history.replaceState(null, "", location.pathname + location.hash);
-  const m = (q.get("lecon") || "").match(/^([a-z]+)-(\d+)$/), u = m && UNITS.find(x => x.id === m[1]), li = m ? +m[2] - 1 : -1;
+  const m = (q.get("lecon") || "").match(/^([a-z0-9]+)-(\d+)$/), u = m && UNITS.find(x => x.id === m[1]), li = m ? +m[2] - 1 : -1;
   if (u && u.lessons[li]) { if (li === 0 && !S.why[u.id]) showWhy(u, () => startLesson(u, li)); else startLesson(u, li); }
   else if (q.has("defi") && S.defiDay !== dayStr()) startDefi();
+  else if (q.has("eval")) { const ids = (q.get("etapes") || "").split(",").filter(id => UNITS.some(u => u.id === id)); openExam({ seed: q.get("eval") || "classe", ids: ids.length ? ids : UNITS.map(u => u.id) }); }
 })();
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
-window.PARC = { get S() { return S; }, get L() { return L; }, get cur() { return cur; }, EX, startLesson, startReview, startDefi, defiIds, animCode, UNITS }; // pour les tests
+window.PARC = { get S() { return S; }, get L() { return L; }, get cur() { return cur; }, EX, startLesson, nextEx, startReview, startDefi, defiIds, animCode, UNITS, examPick, startExam, examFinish }; // pour les tests
 </script>
 </body>
 </html>

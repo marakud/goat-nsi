@@ -4,7 +4,7 @@
 (() => {
 "use strict";
 const MISSIONS = [
-  ["vars-boites", "Les variables"], ["for-boites", "La boucle for"], ["if-boites", "Les conditions"], ["listes-boites", "Les listes"],
+  ["vars-boites", "Les variables"], ["for-boites", "La boucle for"], ["if-boites", "Les conditions"], ["while-boites", "La boucle while"], ["listes-boites", "Les listes"],
   ["tuples-boites", "Les tuples"], ["dico-boites", "Les dictionnaires"], ["fonctions-boites", "Les fonctions"], ["conv-boites", "Binaire, hexa, décimal"]
 ];
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
@@ -15,12 +15,15 @@ function missions() {
   });
 }
 function parcours() { return Object.assign({ xp: 0, done: {}, streak: 0, best: 0, perfect: 0, reviews: 0, defis: 0, err: [], badges: [] }, read("parcours") || {}); }
-// nombre de leçons de chaque étape (doit suivre parcours/lecons.js)
-const UNITS = [["var", 3, "📦", "Maître des boîtes", "les variables"], ["for", 3, "🔄", "Roi de la boucle", "la boucle for"], ["if", 3, "🔀", "As des conditions", "les conditions"],
-  ["listes", 3, "📋", "Dompteur de listes", "les listes"], ["tuples", 3, "🔒", "Gardien des tuples", "les tuples"], ["dico", 3, "🗂️", "Maître des tiroirs", "les dictionnaires"],
-  ["fonc", 3, "🧑‍🍳", "Chef des fonctions", "les fonctions"], ["conv", 3, "💡", "Maître du binaire", "binaire et hexa"]];
+// un badge par étape ; le nombre de leçons vient de parcours/lecons.js quand la page l'a chargé
+const BADGE = { var: ["📦", "Maître des boîtes"], for: ["🔄", "Roi de la boucle"], if: ["🔀", "As des conditions"], while: ["⏳", "Maître du while"],
+  listes: ["📋", "Dompteur de listes"], listes2: ["🧮", "Architecte des tableaux"], tuples: ["🔒", "Gardien des tuples"], dico: ["🗂️", "Maître des tiroirs"],
+  fonc: ["🧑‍🍳", "Chef des fonctions"], fonc2: ["🧪", "Testeur en chef"], conv: ["💡", "Maître du binaire"], repr: ["🔢", "Expert des données"] };
+const unitsInfo = () => (window.PARCOURS ? window.PARCOURS.units : Object.keys(BADGE).map(id => ({ id, title: id, lessons: [1, 2, 3] })))
+  .map(u => [u.id, u.lessons.length, (BADGE[u.id] || ["🏅", u.title])[0], (BADGE[u.id] || ["🏅", u.title])[1], u.title.charAt(0).toLowerCase() + u.title.slice(1)]);
 
 function list(P = parcours(), M = missions()) {
+  const UNITS = unitsInfo();
   const nDone = Object.keys(P.done || {}).length, best = Math.max(P.best || 0, P.streak || 0);
   const stars = M.reduce((s, m) => s + m.got, 0);
   const unitDone = (id, n) => Array.from({ length: n }, (_, i) => P.done[`${id}-${i}`]).every(Boolean);
@@ -35,11 +38,13 @@ function list(P = parcours(), M = missions()) {
     ["revision", "🔁", "Le retour", "Termine une révision de tes erreurs.", (P.reviews || 0) >= 1],
     ["defi", "⭐", "Défi relevé", "Réussis un défi du jour.", (P.defis || 0) >= 1],
     ["defi7", "🏆", "Champion des défis", "Réussis 7 défis du jour.", (P.defis || 0) >= 7],
-    ...UNITS.map(([id, n, e, t, notion]) => [`u-${id}`, e, t, `Termine toutes les leçons sur ${notion}.`, unitDone(id, n)]),
+    ["eval", "📝", "Prêt pour le contrôle", "Termine une évaluation blanche.", (P.evals || []).length >= 1],
+    ["eval16", "🎓", "Mention très bien", "Obtiens au moins 16/20 à une évaluation blanche.", (P.evals || []).some(x => x.note >= 16)],
+    ...UNITS.map(([id, n, e, t, notion]) => [`u-${id}`, e, t, `Termine l'étape « ${notion} ».`, unitDone(id, n)]),
     ["etoiles", "✨", "Collectionneur", "Gagne 20 étoiles dans les missions animées.", stars >= 20],
     ["goat", "🐐", "GOAT", "Termine tout le parcours.", UNITS.every(([id, n]) => unitDone(id, n))]
   ];
   return B.map(([id, e, t, d, ok]) => ({ id, e, t, d, ok: !!ok }));
 }
-window.GOAT_BADGES = { list, missions, parcours, UNITS };
+window.GOAT_BADGES = { list, missions, parcours };
 })();

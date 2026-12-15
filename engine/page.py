@@ -38,7 +38,7 @@ src = io.open(f"{folder}/mission.js", encoding="utf-8").read().strip()
 title = re.search(r'title:\s*"([^"]+)"', src).group(1)
 theme = re.search(r'theme:\s*"([^"]+)"', src).group(1)
 key = re.search(r'key:\s*"([^"]+)"', src).group(1)
-notion = {"for-boites": "for", "if-boites": "if", "listes-boites": "listes", "tuples-boites": "tuples", "dico-boites": "dico", "fonctions-boites": "fonctions"}.get(key, "")
+notion = {"for-boites": "for", "if-boites": "if", "while-boites": "while", "listes-boites": "listes", "tuples-boites": "tuples", "dico-boites": "dico", "fonctions-boites": "fonctions"}.get(key, "")
 io.open(f"{folder}/index.html", "w", encoding="utf-8", newline="\n").write(
     HEAD.format(title=title, theme=theme, mission=src, notion=notion))
 print("ok", folder)

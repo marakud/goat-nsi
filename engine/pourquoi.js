@@ -82,6 +82,50 @@ const N = {
       { e: "🛠️", t: "Corriger une seule fois", d: "Une fonction appelée 1 000 fois : en cas de bug, on la corrige à un seul endroit.", code: "for article in panier:\n    print(prix_ttc(article))" }
     ]
   },
+  while: {
+    titre: "La boucle while",
+    objectif: "Répéter tant qu'une condition est vraie, quand on ne sait pas à l'avance combien de tours il faudra : attendre une bonne réponse, chercher jusqu'à trouver, simuler jusqu'à un seuil.",
+    savoir: ["écrire une boucle while qui s'arrête", "repérer et corriger une boucle infinie", "choisir entre for et while"],
+    cas: [
+      { e: "🔑", t: "Code PIN", d: "On redemande le code tant qu'il est faux, avec 3 essais au plus.", code: "essais = 0\nwhile essais < 3 and code != bon:\n    essais = essais + 1" },
+      { e: "💰", t: "Épargne", d: "Combien d'années pour doubler son argent ?", code: "while capital < 2 * depart:\n    capital = capital * 1.05\n    annees = annees + 1" },
+      { e: "🎮", t: "Boucle de jeu", d: "Le jeu tourne tant que le joueur a des vies.", code: "while vies > 0:\n    jouer_un_tour()" },
+      { e: "🔍", t: "Recherche", d: "Avancer dans une liste jusqu'à trouver ce qu'on cherche.", code: "i = 0\nwhile i < len(l) and l[i] != x:\n    i = i + 1" }
+    ]
+  },
+  listes2: {
+    titre: "Compréhension et tableaux",
+    objectif: "Fabriquer une liste en une ligne (en transformant ou en filtrant une autre), et ranger des données en lignes et colonnes : une grille, une image, un tableau de notes.",
+    savoir: ["écrire une liste en compréhension, avec ou sans filtre", "lire et modifier une case t[ligne][colonne]", "parcourir un tableau avec deux boucles"],
+    cas: [
+      { e: "🧹", t: "Nettoyer des données", d: "Garder seulement les mesures valides d'un capteur.", code: "ok = [m for m in mesures if m >= 0]" },
+      { e: "♟️", t: "Plateau de jeu", d: "Un morpion ou des échecs : une grille de cases.", code: "plateau = [[\" \"] * 3 for i in range(3)]\nplateau[1][1] = \"X\"" },
+      { e: "🖼️", t: "Image", d: "Une image est un tableau de pixels : lignes et colonnes.", code: "pixel = image[y][x]" },
+      { e: "📊", t: "Tableur", d: "Un tableau de notes : une ligne par élève.", code: "moyennes = [sum(l) / len(l) for l in notes]" }
+    ]
+  },
+  fonc2: {
+    titre: "Spécifier et tester",
+    objectif: "Écrire le contrat d'une fonction (ce qu'elle attend, ce qu'elle renvoie) et vérifier qu'elle marche avec des tests. C'est ce que font tous les développeurs pour éviter les bugs.",
+    savoir: ["écrire une docstring avec les préconditions", "tester une fonction avec assert", "choisir des tests qui couvrent tous les cas"],
+    cas: [
+      { e: "🧪", t: "Tests automatiques", d: "Chaque modification du code relance les tests : un bug est repéré tout de suite.", code: "assert moyenne([10, 20]) == 15" },
+      { e: "📖", t: "Documentation", d: "Une autre personne peut utiliser ta fonction sans lire son code.", code: "def tva(prix):\n    \"\"\"prix : nombre positif. Renvoie le prix TTC.\"\"\"" },
+      { e: "🚀", t: "Fusée Ariane 5", d: "En 1996, un nombre trop grand pour sa variable a fait exploser la fusée : une précondition non vérifiée.", code: "assert vitesse < 32768" },
+      { e: "🏦", t: "Banque", d: "On vérifie qu'un virement est possible avant de le faire.", code: "assert montant > 0 and montant <= solde" }
+    ]
+  },
+  repr: {
+    titre: "Représenter les données",
+    objectif: "Comprendre comment l'ordinateur range les nombres négatifs, les nombres à virgule, les booléens et le texte avec seulement des 0 et des 1, et pourquoi cela crée des surprises.",
+    savoir: ["écrire un entier négatif en complément à 2", "expliquer pourquoi 0.1 + 0.2 != 0.3", "utiliser ord et chr, et connaître ASCII et Unicode"],
+    cas: [
+      { e: "🌡️", t: "Températures négatives", d: "Un capteur stocke -12 °C sur un octet, en complément à 2.", code: "# -12 → 11110100" },
+      { e: "💶", t: "Calculs d'argent", d: "Les banques comptent en centimes (entiers) pour éviter les erreurs des flottants.", code: "prix = 1999   # 19,99 €" },
+      { e: "😀", t: "Emojis", d: "Chaque emoji a un numéro Unicode, enregistré sur plusieurs octets.", code: "ord(\"😀\")   # 128512" },
+      { e: "🔐", t: "Chiffre de César", d: "Décaler les lettres avec leurs codes pour coder un message.", code: "chr(ord(\"a\") + 3)   # 'd'" }
+    ]
+  },
   conversion: {
     titre: "Binaire, hexa, décimal",
     objectif: "Comprendre comment l'ordinateur représente les nombres : tout est stocké en binaire, avec des 0 et des 1. L'hexadécimal sert à écrire ces nombres de façon plus courte et lisible.",
