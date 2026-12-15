@@ -86,6 +86,24 @@ window.CARTES = {
   {t: "Algorithme", f: ["calculer toutes les distances", "garder les k plus proches", "vote : classe majoritaire"]},
   {t: "Choisir k", f: ["k impair : pas d'égalité", "k trop petit : sensible aux erreurs", "k trop grand : la classe la plus nombreuse gagne"]}
  ],
+ tables: [
+  {t: "Une table", f: ["lignes = enregistrements", "colonnes = descripteurs", "une ligne = un dictionnaire"], code: "e = {\"nom\": \"Lina\", \"note\": 15}\nn = e[\"note\"]"},
+  {t: "Le fichier CSV", f: ["un fichier texte", "1re ligne : l'en-tête", "valeurs séparées par ;"]},
+  {t: "Lire une ligne", f: ["ligne.split(\";\")", "tout est du texte (str)", "convertir : int(), float()"]},
+  {t: "La table", f: ["liste de dictionnaires", "table[i][\"nom\"]", "module csv : DictReader"], code: "e = {\"nom\": \"Tom\", \"note\": \"9\"}\nn = int(e[\"note\"])\ne[\"note\"] = n + 1"}
+ ],
+ requetes: [
+  {t: "Sélection", f: ["garder des LIGNES", "selon une condition", "[e for e in table if …]"]},
+  {t: "Projection", f: ["garder des COLONNES", "[e[\"note\"] for e in table]", "une colonne = une liste"]},
+  {t: "Calculer", f: ["compter, additionner", "moyenne = total / nombre", "meilleur : garder le max vu"], code: "notes = [15, 9, 17]\ntotal = 0\nfor n in notes:\n    total = total + n\nnb = len(notes)"},
+  {t: "Valider", f: ["valeurs dans le bon intervalle", "pas de case vide, bon type", "repérer les doublons"]}
+ ],
+ trifus: [
+  {t: "Trier", f: ["sorted(table, key=cle)", "key : ce qu'on compare", "reverse=True : décroissant"]},
+  {t: "La clé", f: ["def cle(e): return e[\"note\"]", "ou lambda e: e[\"note\"]", "tri stable : égalités gardées"]},
+  {t: "Bout à bout", f: ["mêmes descripteurs", "table1 + table2", "attention aux doublons"]},
+  {t: "Jointure", f: ["une colonne commune", "associer les lignes égales", "sans ligne en face : perdue"], code: "e = {\"nom\": \"Tom\", \"classe\": \"1G4\"}\nn = {\"nom\": \"Tom\", \"note\": 9}\nif e[\"nom\"] == n[\"nom\"]:\n    f = {\"nom\": e[\"nom\"], \"note\": n[\"note\"]}"}
+ ],
  conv: [
   {t: "Binaire (base 2)", f: ["deux chiffres : 0 et 1", "poids 1, 2, 4, 8, 16…", "1101 = 8 + 4 + 1 = 13"]},
   {t: "Décimal → binaire", f: ["divisions successives par 2", "lire les restes à l'envers", "13 → 1101"], code: "n = 13\nb = \"\"\nwhile n > 0:\n    b = str(n % 2) + b\n    n = n // 2"},
@@ -102,4 +120,4 @@ window.CARTES = {
 // Liens entre notions pour la carte globale : [de, vers]
 window.CARTES_LIENS = [["var", "for"], ["var", "if"], ["var", "conv"], ["if", "while"], ["for", "listes"], ["for", "fonc"], ["conv", "repr"],
  ["listes", "tuples"], ["listes", "listes2"], ["listes", "dico"], ["fonc", "fonc2"],
- ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"]];
+ ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"]];

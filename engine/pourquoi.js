@@ -159,6 +159,39 @@ const N = {
       { e: "🩺", t: "Aide au diagnostic", d: "Comparer un cas à des cas déjà connus et proches.", code: "classe = majoritaire([v[2] for v in voisins])" }
     ]
   },
+  tables: {
+    titre: "Lire une table de données",
+    objectif: "Charger les données d'un fichier (un tableur, un export de l'ENT, des données ouvertes) dans un programme, pour les exploiter ensuite avec Python.",
+    savoir: ["reconnaître enregistrements et descripteurs", "lire un fichier CSV et découper ses lignes", "construire une liste de dictionnaires, en convertissant les nombres"],
+    cas: [
+      { e: "📒", t: "Export de Pronote ou de l'ENT", d: "Les notes d'une classe s'exportent en CSV : un programme peut les lire.", code: "table = list(csv.DictReader(f, delimiter=\";\"))" },
+      { e: "🏛️", t: "Données ouvertes", d: "data.gouv.fr publie des milliers de tables CSV : villes, transports, météo…", code: "villes = charger(\"communes.csv\")" },
+      { e: "⚽", t: "Statistiques sportives", d: "Les résultats d'un championnat, ligne par ligne.", code: "match = {\"dom\": \"PSG\", \"buts\": 3}" },
+      { e: "🎮", t: "Sauvegarde de jeu", d: "Les scores des joueurs gardés dans un fichier texte.", code: "nom, score = ligne.split(\";\")" }
+    ]
+  },
+  requetes: {
+    titre: "Rechercher dans une table",
+    objectif: "Répondre à des questions sur des données : qui ? combien ? quelle moyenne ? C'est ce que font les moteurs de recherche, les sites marchands et les bases de données.",
+    savoir: ["sélectionner les lignes qui vérifient une condition", "projeter une colonne et calculer (total, moyenne, maximum)", "contrôler que les données sont valides"],
+    cas: [
+      { e: "🛒", t: "Filtrer un site marchand", d: "Les produits à moins de 30 € en taille M.", code: "[p for p in produits if p[\"prix\"] < 30]" },
+      { e: "🏫", t: "Conseil de classe", d: "La moyenne de la classe et les élèves en difficulté.", code: "moyenne([e[\"note\"] for e in table])" },
+      { e: "🌦️", t: "Météo", d: "Les jours de plus de 30 °C de l'été.", code: "[j for j in releves if j[\"temp\"] > 30]" },
+      { e: "🧹", t: "Nettoyer des données", d: "Repérer une température de 500 °C : une erreur de saisie.", code: "if not -50 <= t <= 60:" }
+    ]
+  },
+  trifus: {
+    titre: "Trier et fusionner des tables",
+    objectif: "Classer des données selon un critère et rassembler les informations de plusieurs tables : la base des classements, des tableaux de bord et des bases de données.",
+    savoir: ["trier une table selon une colonne avec sorted et key", "fusionner deux tables bout à bout", "faire une jointure sur une colonne commune"],
+    cas: [
+      { e: "🏆", t: "Classement", d: "Du meilleur au moins bon score.", code: "sorted(joueurs, key=score, reverse=True)" },
+      { e: "🛍️", t: "Trier par prix", d: "Le bouton « prix croissant » d'un site marchand.", code: "sorted(produits, key=lambda p: p[\"prix\"])" },
+      { e: "🔗", t: "Croiser deux fichiers", d: "La liste des élèves d'un côté, les notes de l'autre.", code: "jointure(eleves, notes)" },
+      { e: "🗄️", t: "Bases de données", d: "En Terminale, SQL fait des jointures sur des millions de lignes.", code: "SELECT … FROM eleves JOIN notes …" }
+    ]
+  },
   repr: {
     titre: "Représenter les données",
     objectif: "Comprendre comment l'ordinateur range les nombres négatifs, les nombres à virgule, les booléens et le texte avec seulement des 0 et des 1, et pourquoi cela crée des surprises.",

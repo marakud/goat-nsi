@@ -217,3 +217,19 @@ Bouton **☁️ Publier mon avancement** dans Mon bilan : la progression arrive 
 **Sécurité** (règles dans `supabase/schema.sql`, testées) : un élève peut seulement publier, par la fonction `publier()`, avec un code de classe existant ; il ne peut rien lire. Un professeur ne voit que ses classes. 60 appareils au plus par classe. Chaque appareil d'élève a un identifiant au hasard (`suivi-jeton`) : republier met à jour sa ligne. Les données reçues sont vérifiées avant affichage.
 
 **RGPD** : données de mineurs (prénom, classe, progression). Prévenir l'établissement (chef d'établissement, délégué à la protection des données) et informer les familles. Sans `engine/config.js` rempli, rien n'est envoyé et le bouton n'apparaît pas.
+
+## Les données en tables
+
+Page `/tables/` (thème « Traitement de données en tables ») : 4 chapitres accessibles par `#csv`, `#selection`, `#tri`, `#fusion`.
+Lecture d'un CSV ligne par ligne (avec conversion int et lignes incohérentes signalées), requêtes de sélection et de projection
+construites en direct (avec 3 défis), tri par colonne avec `key` et `reverse` (et démonstration du tri stable), jointure pas à pas.
+Les chapitres vus sont gardés dans `tables-vus`. Étapes du parcours : `tables`, `requetes`, `trifus`.
+
+## Pour donner envie de revenir
+
+- **Joker de série ❄️** (parcours) : un joker gagné tous les 7 jours d'affilée (2 au plus). Un jour raté est couvert par un joker et la série continue (`S.gel`). `S.act` garde le vrai dernier jour d'activité (utilisé par le suivi).
+- **Invitation à installer l'appli** (`engine/commun.js`) : sur l'accueil et le parcours, après une première leçon, pas plus d'une fois tous les 10 jours. Bouton « Installer » sur Android ; geste expliqué sur iPhone.
+- **🐍 Bac à sable Python** (`/python/`) : écrire et lancer du Python (Brython, hors connexion), réponses aux `input()`, exemples, programmes gardés sur l'appareil (`bac-sable`), lien de partage `#code=`, bouton « En boîtes » vers l'animation.
+- **📄 Fiches de révision** (`/fiches/`, `/fiches/#tri` pour une seule étape) : l'essentiel (cartes mentales), un mini-quiz corrigé et les erreurs de l'élève ; impression ou PDF.
+- **🎯 Veille de DS** (parcours, ou lien `/parcours/?veille=tri,dicho` donné par l'Espace prof) : 15 questions sur les étapes choisies, les erreurs d'abord, 5 vies ; à la fin, les étapes à revoir.
+- **💬 Sondage** (Mon bilan, `#avis`) : une note, ce qui ferait revenir, ce qui agace, ce qui manque. Gardé dans `avis`, envoyé avec le code de suivi ; l'Espace prof affiche les avis de la classe sous le tableau.

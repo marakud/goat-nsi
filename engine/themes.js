@@ -10,7 +10,8 @@ window.GOAT_THEMES = [
     units: ["conv", "repr"], missions: ["/conversion/"] },
   { id: "algo", e: "⚙️", t: "Algorithmique", d: "Tris par sélection et par insertion, dichotomie, gloutons, k plus proches voisins.",
     units: ["tri", "dicho", "glouton", "kppv"], missions: ["/algos/"] },
-  { id: "tables", e: "📊", t: "Traitement de données en tables", soon: true },
+  { id: "tables", e: "📊", t: "Données en tables", o: "Traitement de données en tables", d: "Fichiers CSV, tables de dictionnaires, sélection, tri, fusion.",
+    units: ["tables", "requetes", "trifus"], missions: ["/tables/"] },
   { id: "web", e: "🌐", t: "Interactions entre l'homme et la machine sur le Web", soon: true },
   { id: "archi", e: "🖥️", t: "Architectures matérielles et systèmes d'exploitation", soon: true },
   { id: "histoire", e: "📜", t: "Histoire de l'informatique", soon: true }

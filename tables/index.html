@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les données en tables · GOAT NSI</title>
+<meta name="description" content="Lire un fichier CSV, sélectionner, trier et fusionner des tables : en direct, avec le code Python.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1d6b4f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--lime:#c8f53a;--good:light-dark(#17793f,#7be0a3);--bad:light-dark(#b3261e,#ff8a80);--c:#1d6b4f;--hl:light-dark(#fff1b8,#5a4a10)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:800 15px Nunito,system-ui,sans-serif;color:inherit}
+button{border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px;transition:background .3s}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif}
+.home img{width:34px;height:34px;border-radius:10px}
+h1{font:800 30px/1.1 "Baloo 2",sans-serif;margin:16px 0 4px}
+h2{font:800 25px/1.15 "Baloo 2",sans-serif;margin:6px 0 6px}
+h3{font:800 19px/1.2 "Baloo 2",sans-serif;margin:10px 0 4px}
+.lead{margin:0 0 8px;color:var(--mute);font-weight:700}
+.chap-h{font-weight:800;margin:4px 0 2px;font-size:15px;color:var(--mute)}
+.maps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.maps a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--panel);border:3px solid var(--line);color:inherit;text-decoration:none;font-weight:800}
+.maps a[aria-current]{background:var(--c);border-color:var(--c);color:#fff}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:14px 16px;margin:0 0 14px}
+.card p{margin:0 0 8px}
+.memo{background:#ffd23f;color:#22124f;border-radius:16px;padding:10px 14px;font-weight:800;margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.btn{min-height:46px;padding:6px 16px;border-radius:14px;background:var(--soft);border:3px solid var(--line);font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:var(--lime);border-color:var(--lime);color:#22124f}
+.btn[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+select,.val{min-height:44px;padding:6px 10px;border-radius:12px;border:3px solid var(--line);background:var(--page)}
+.val{width:7ch;font-family:"JetBrains Mono",monospace}
+.say{min-height:3em;font-weight:800;background:var(--soft);border-radius:14px;padding:8px 12px;margin:8px 0}
+.say.ok{background:light-dark(#dff5e6,#163d2a);color:var(--good)}
+.say.ko{background:light-dark(#fde2e3,#4a1a24);color:var(--bad)}
+code,.mono{font-family:"JetBrains Mono",monospace;font-variant-ligatures:none}
+pre{background:#1b1240;color:#efe9ff;border-radius:14px;padding:10px 14px;font:600 14px/1.5 "JetBrains Mono",monospace;overflow:auto;margin:8px 0;font-variant-ligatures:none;white-space:pre}
+pre .on{background:#5a2ee0;border-radius:4px;box-shadow:0 0 0 2px #5a2ee0}
+textarea.csv{width:100%;min-height:150px;font:600 15px/1.5 "JetBrains Mono",monospace;padding:10px 12px;border-radius:14px;border:3px solid var(--line);background:var(--page);resize:vertical;white-space:pre}
+.lines{font:600 15px/1.6 "JetBrains Mono",monospace;background:var(--soft);border-radius:14px;padding:8px 12px;margin:8px 0;overflow:auto}
+.lines div{border-radius:6px;padding:0 6px;white-space:pre}
+.lines div.on{background:var(--hl)}
+.lines div.head{color:var(--mute)}
+.lines div.bad{text-decoration:wavy underline var(--bad)}
+.pieces{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;align-items:center;margin:6px 0}
+.pieces span{background:var(--panel);border:2px dashed var(--line);border-radius:10px;padding:3px 10px;font:700 15px "JetBrains Mono",monospace;animation:pop .3s}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}
+.rec{background:var(--panel);border:3px solid var(--c);border-radius:14px;padding:6px 10px;font:600 13.5px/1.45 "JetBrains Mono",monospace;animation:pop .35s;overflow-wrap:anywhere}
+.rec b{color:light-dark(var(--c),#c9f2df);font-weight:800}
+.rec .s{color:light-dark(#9c4a00,#ffc078)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.tw{overflow-x:auto;border-radius:14px;border:3px solid var(--line);margin:8px 0}
+table.t{border-collapse:collapse;width:100%;font-weight:700}
+.t th,.t td{padding:6px 10px;text-align:left;border-top:2px solid var(--soft);white-space:nowrap}
+.t thead th{background:var(--soft);border-top:0}
+.t thead th button{font-weight:800;padding:4px 0;text-decoration:underline dotted}
+.t tr.in td{background:var(--hl)}
+.t tr.out td{color:var(--mute);font-weight:400}
+.t td.off,.t th.off{color:var(--mute);font-weight:400;text-decoration:line-through}
+.t tr.flash td{animation:flash .6s}
+@keyframes flash{0%{background:var(--lime);color:#22124f}}
+.sortl{position:relative;margin:8px 0;border-radius:14px;border:3px solid var(--line);background:var(--panel)}
+.sortl .r{position:absolute;left:0;right:0;height:40px;display:grid;grid-template-columns:2fr 1fr 1fr;align-items:center;padding:0 12px;font-weight:700;border-top:2px solid var(--soft);transition:top .55s cubic-bezier(.5,0,.2,1)}
+.sortl .r.h{position:static;background:var(--soft);border-top:0;border-radius:11px 11px 0 0}
+.sortl .r .k{font-weight:800;color:light-dark(var(--c),#f0d2fa)}
+.sortl .r .n{font:600 12px "JetBrains Mono",monospace;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.next{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--c);color:#fff;font:800 18px "Baloo 2",sans-serif;text-align:center;text-decoration:none;padding:12px;margin:6px 0 0}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+html.calme .sortl .r{transition:none}
+html.calme .rec,html.calme .pieces span{animation:none}
+</style>
+</head>
+<body>
+<div class="top"><div class="col"><a class="home" href="/?nointro"><img src="/icons/goat.svg" alt="">GOAT NSI</a></div></div>
+<main class="col">
+ <h1>📊 Les données en tables</h1>
+ <p class="lead">Lire un fichier CSV, chercher, trier, fusionner : manipule une vraie table et regarde le code Python qui fait la même chose.</p>
+ <p class="chap-h" id="chaph"></p>
+ <nav class="maps" id="maps" aria-label="Chapitres"></nav>
+ <div id="view"></div>
+ <footer>GOAT NSI · par Harry Kancel</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const calme = () => window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : matchMedia("(prefers-reduced-motion:reduce)").matches;
+function say(txt, cls) { const s = $("say"); if (!s) return; s.textContent = txt; s.className = "say" + (cls ? " " + cls : ""); }
+let timer = null; const stopTimer = () => { clearInterval(timer); timer = null; };
+const py = v => typeof v === "number" ? String(v) : `"${v}"`;
+const pyRec = (e, cols) => "{" + (cols || Object.keys(e)).map(k => `<b>"${esc(k)}"</b>: ${typeof e[k] === "number" ? esc(e[k]) : `<span class="s">"${esc(e[k])}"</span>`}`).join(", ") + "}";
+
+const ELEVES = [
+  { nom: "Lina", classe: "1G3", note: 15 }, { nom: "Tom", classe: "1G4", note: 9 }, { nom: "Ana", classe: "1G3", note: 17 }, { nom: "Yanis", classe: "1G4", note: 12 },
+  { nom: "Zoé", classe: "1G3", note: 11 }, { nom: "Malo", classe: "1G4", note: 15 }, { nom: "Inès", classe: "1G3", note: 8 }, { nom: "Sacha", classe: "1G4", note: 14 }
+];
+const CSV0 = "nom;classe;note\n" + ELEVES.slice(0, 5).map(e => `${e.nom};${e.classe};${e.note}`).join("\n");
+
+const CHAPS = [
+  { id: "csv", t: "Du fichier à la table", c: "#1d6b4f", u: "tables", view: viewCsv },
+  { id: "selection", t: "Sélectionner, projeter", c: "#1f5e8c", u: "requetes", view: viewSel },
+  { id: "tri", t: "Trier une table", c: "#7a3b8f", u: "trifus", view: viewTri },
+  { id: "fusion", t: "Fusionner deux tables", c: "#7a3b8f", u: "trifus", view: viewFusion }
+];
+const VUS = () => { try { return JSON.parse(localStorage.getItem("tables-vus") || "[]"); } catch (e) { return []; } };
+
+// ======================= 1. CSV → liste de dictionnaires =======================
+function viewCsv(v) {
+  v.innerHTML = `<section class="card" aria-labelledby="h-csv"><h2 id="h-csv">Du fichier CSV à la table</h2>
+   <p>Un fichier CSV est un simple texte : la 1re ligne donne les <b>descripteurs</b>, chaque ligne suivante est un <b>enregistrement</b>. Modifie-le si tu veux, puis lis-le ligne par ligne.</p>
+   <label for="csvt" style="font-weight:800">Le fichier eleves.csv</label>
+   <textarea class="csv" id="csvt" spellcheck="false" autocapitalize="off">${esc(CSV0)}</textarea>
+   <div class="row"><button type="button" class="btn main" id="cstep">Ligne suivante ▶</button><button type="button" class="btn" id="cplay">⏯ Tout lire</button><button type="button" class="btn" id="creset">↺ Recommencer</button>
+    <label style="font-weight:800;display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="cint" checked> Convertir la note avec int()</label></div>
+   <div class="two"><div><h3>Le texte, ligne par ligne</h3><div class="lines" id="clines"></div><h3>ligne.split(";")</h3><div class="pieces" id="cpieces" aria-live="polite"></div></div>
+   <div><h3>Le code Python</h3><pre id="ccode" tabindex="0"></pre></div></div>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <h3>La table : une liste de dictionnaires (<span id="cn">0</span>)</h3><div class="recs" id="crecs"></div>
+   <p class="memo">Tout ce qu'on lit dans un fichier est du texte : sans int(), la note "15" n'est pas un nombre et on ne peut pas calculer avec. Avec le module csv : list(csv.DictReader(f, delimiter=";")) fait la même chose (sans convertir).</p></section>`;
+  const CODE = ['table = []', 'lignes = texte.split("\\n")', 'cles = lignes[0].split(";")', 'for ligne in lignes[1:]:', '    c = ligne.split(";")', '    e = {cles[0]: c[0], cles[1]: c[1], cles[2]: CONV}', '    table.append(e)'];
+  let L, i, table, phase, cles;
+  const code = on => { $("ccode").innerHTML = CODE.map((l, k) => `<span class="${k === on ? "on" : ""}">${esc(l.replace("CONV", $("cint").checked ? "int(c[2])" : "c[2]"))}</span>`).join("\n"); };
+  function reset() {
+    stopTimer(); L = $("csvt").value.replace(/\r/g, "").split("\n").filter(l => l.trim() !== ""); i = 0; table = []; phase = 0; cles = null;
+    $("crecs").innerHTML = ""; $("cpieces").innerHTML = ""; $("cn").textContent = "0"; draw(-1); code(0);
+    say("Le programme part d'une table vide. Touche « Ligne suivante ».");
+  }
+  function draw(on) { $("clines").innerHTML = L.map((l, k) => `<div class="${k === on ? "on" : ""}${k === 0 ? " head" : ""}${badLine(k) ? " bad" : ""}">${esc(l)}</div>`).join(""); }
+  const badLine = k => k > 0 && cles && L[k].split(";").length !== cles.length;
+  function step() {
+    if (i >= L.length) { stopTimer(); say(`Fini : la table contient ${table.length} enregistrement${table.length > 1 ? "s" : ""}. table[0]["nom"] vaut ${table[0] ? py(table[0][cles[0]]) : "…"}.`, "ok"); code(-1); return false; }
+    const parts = L[i].split(";");
+    $("cpieces").innerHTML = parts.map(p => `<span>"${esc(p)}"</span>`).join("");
+    if (i === 0) { cles = parts; draw(0); code(2); say(`L'en-tête : les descripteurs sont ${cles.map(c => `"${c}"`).join(", ")}. Ce ne sont pas des données : ce seront les clés.`); }
+    else if (parts.length !== cles.length) { draw(i); code(4); say(`⚠️ Ligne ${i + 1} : ${parts.length} valeur${parts.length > 1 ? "s" : ""} au lieu de ${cles.length}. Ligne incohérente : on la signale et on ne l'ajoute pas.`, "ko"); }
+    else {
+      const e = {}; cles.forEach((k, j) => { e[k] = parts[j]; });
+      const last = cles[cles.length - 1];
+      let warn = "";
+      if ($("cint").checked && cles.length >= 3) { const n = Number(parts[cles.length - 1]); if (/^-?\d+$/.test(parts[cles.length - 1].trim())) e[last] = n; else warn = ` ⚠️ int("${parts[cles.length - 1]}") provoquerait une erreur (ValueError).`; }
+      table.push(e); draw(i); code(6);
+      $("crecs").insertAdjacentHTML("beforeend", `<div class="rec">${pyRec(e)}</div>`); $("cn").textContent = table.length;
+      say(`Ligne ${i + 1} → split(";") → ${parts.length} morceaux → un dictionnaire ajouté à la table.${warn}`, warn ? "ko" : "");
+    }
+    i++; return true;
+  }
+  $("cstep").onclick = () => { stopTimer(); step(); };
+  $("cplay").onclick = () => { if (timer) { stopTimer(); return; } if (i >= L.length) reset(); timer = setInterval(() => { if (!$("cstep") || !step()) stopTimer(); }, calme() ? 300 : 900); };
+  $("creset").onclick = reset; $("csvt").oninput = reset; $("cint").onchange = reset;
+  reset();
+}
+
+// ======================= 2. Sélection et projection =======================
+function viewSel(v) {
+  const DEFIS = [
+    { t: "Les élèves de 1G4.", ok: (c, o, x) => c === "classe" && ((o === "==" && x === "1G4") || (o === "!=" && x === "1G3")) },
+    { t: "Les élèves qui ont au moins 12.", ok: (c, o, x) => c === "note" && ((o === ">=" && x === "12") || (o === ">" && x === "11")) },
+    { t: "Les élèves qui ont moins de 10.", ok: (c, o, x) => c === "note" && ((o === "<" && x === "10") || (o === "<=" && x === "9")) }
+  ];
+  v.innerHTML = `<section class="card" aria-labelledby="h-sel"><h2 id="h-sel">Sélectionner des lignes, projeter des colonnes</h2>
+   <p><b>Sélection</b> : garder les lignes qui vérifient une condition. <b>Projection</b> : garder certaines colonnes. Construis ta requête : la table et le code changent en direct.</p>
+   <div class="row" role="group" aria-label="Condition de sélection"><span style="font-weight:800">si e[</span>
+    <select id="scol" aria-label="Colonne"><option value="">(toutes les lignes)</option><option>nom</option><option selected>classe</option><option>note</option></select>
+    <span style="font-weight:800">]</span><select id="sop" aria-label="Comparaison"><option>==</option><option>!=</option><option>&lt;</option><option>&lt;=</option><option>&gt;</option><option>&gt;=</option></select>
+    <input class="val" id="sval" value="1G3" aria-label="Valeur" autocapitalize="off" spellcheck="false"></div>
+   <div class="row" role="group" aria-label="Colonnes gardées (projection)"><span style="font-weight:800">Colonnes gardées :</span>${["nom", "classe", "note"].map(c => `<label style="display:inline-flex;gap:6px;align-items:center;font-weight:800;background:var(--soft);border-radius:999px;padding:4px 12px"><input type="checkbox" data-p="${c}" checked> ${c}</label>`).join("")}</div>
+   <div class="tw" tabindex="0" role="region" aria-label="La table des élèves"><table class="t" id="stab"></table></div>
+   <pre id="scode" tabindex="0"></pre>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <h3>🎯 À toi : construis la requête</h3><div class="row" id="sdefis">${DEFIS.map((d, k) => `<button type="button" class="btn" data-d="${k}" aria-pressed="false">${k + 1}. ${d.t}</button>`).join("")}</div>
+   <p class="memo">Sélection : [e for e in table if condition] · Projection : [e["note"] for e in table] · Les deux : [e["nom"] for e in table if e["note"] >= 12]</p></section>`;
+  let defi = null;
+  function cond() { const c = $("scol").value, o = $("sop").value, x = $("sval").value.trim(); return { c, o, x }; }
+  function test(e, { c, o, x }) {
+    if (!c) return true;
+    const a = e[c], b = c === "note" ? Number(x) : x;
+    if (c === "note" && !/^-?\d+(\.\d+)?$/.test(x)) return null;
+    return { "==": a === b, "!=": a !== b, "<": a < b, "<=": a <= b, ">": a > b, ">=": a >= b }[o];
+  }
+  function draw() {
+    const q = cond(), P = [...v.querySelectorAll("[data-p]:checked")].map(x => x.dataset.p), cols = ["nom", "classe", "note"];
+    const bad = ELEVES.some(e => test(e, q) === null);
+    const keep = ELEVES.map(e => bad ? false : test(e, q));
+    $("stab").innerHTML = `<thead><tr>${cols.map(c => `<th scope="col" class="${P.includes(c) ? "" : "off"}">${c}</th>`).join("")}</tr></thead><tbody>`
+      + ELEVES.map((e, k) => `<tr class="${keep[k] ? "in" : "out"}">${cols.map(c => `<td class="${P.includes(c) ? "" : "off"}">${esc(e[c])}</td>`).join("")}</tr>`).join("") + "</tbody>";
+    const val = q.c === "note" ? q.x : `"${q.x}"`;
+    const proj = !P.length ? "e" : P.length === 3 ? "e" : P.length === 1 ? `e["${P[0]}"]` : `{${P.map(c => `"${c}": e["${c}"]`).join(", ")}}`;
+    const code = `r = [${proj} for e in table${q.c ? ` if e["${q.c}"] ${q.o} ${val}` : ""}]`;
+    const res = ELEVES.filter((_, k) => keep[k]);
+    const out = res.map(e => !P.length || P.length === 3 ? pyRec(e) : P.length === 1 ? (typeof e[P[0]] === "number" ? e[P[0]] : `"${esc(e[P[0]])}"`) : pyRec(e, P));
+    $("scode").innerHTML = `${esc(code)}\n<span style="color:#b9acf0"># r vaut :</span>\n[${out.join(",\n ")}]`;
+    if (bad) { say(`« ${q.x} » n'est pas un nombre : on ne peut pas le comparer à une note.`, "ko"); return; }
+    const notes = res.map(e => e.note), moy = notes.length ? (notes.reduce((a, b) => a + b, 0) / notes.length).toFixed(2).replace(".", ",") : "–";
+    let t = `${res.length} ligne${res.length > 1 ? "s" : ""} sélectionnée${res.length > 1 ? "s" : ""} sur ${ELEVES.length}. Moyenne de leurs notes : ${moy}.`;
+    if (defi !== null) {
+      const ok = DEFIS[defi].ok(q.c, q.o, q.x);
+      t = ok ? `✅ Défi ${defi + 1} réussi ! ${t}` : `Défi ${defi + 1} : « ${DEFIS[defi].t} » Change la condition. ${t}`;
+      say(t, ok ? "ok" : ""); return;
+    }
+    say(t);
+  }
+  v.querySelectorAll("select,input").forEach(x => x.addEventListener("input", draw));
+  $("sdefis").onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; defi = +b.dataset.d; $("sdefis").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("scol").value = ""; draw(); };
+  draw();
+}
+
+// ======================= 3. Trier =======================
+function viewTri(v) {
+  const H = 40;
+  v.innerHTML = `<section class="card" aria-labelledby="h-tri"><h2 id="h-tri">Trier une table selon une colonne</h2>
+   <p>On ne peut pas comparer deux lignes entières : on dit à Python <b>quoi comparer</b> avec <code>key</code>. Choisis la colonne et le sens.</p>
+   <div class="row" role="group" aria-label="Trier par"><span style="font-weight:800">Trier par :</span>${["nom", "classe", "note"].map(c => `<button type="button" class="btn" data-k="${c}" aria-pressed="false">${c}</button>`).join("")}
+    <label style="display:inline-flex;gap:6px;align-items:center;font-weight:800"><input type="checkbox" id="trev"> décroissant (reverse=True)</label></div>
+   <div class="sortl" id="tlist" role="list" aria-label="La table"></div>
+   <pre id="tcode" tabindex="0"></pre>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <div class="row"><button type="button" class="btn" id="tstable">🔬 Tri stable : par classe, puis par note</button><button type="button" class="btn" id="tinit">↺ Ordre du fichier</button></div>
+   <p class="memo">sorted(table, key=lambda e: e["note"]) renvoie une NOUVELLE table triée. Le tri de Python est stable : deux lignes égales pour la clé gardent leur ordre. Astuce : on trie d'abord par le critère secondaire, puis par le principal.</p></section>`;
+  let ordre = ELEVES.map((_, k) => k), key = null;
+  const box = $("tlist");
+  box.innerHTML = `<div class="r h" role="listitem"><span>nom</span><span>classe</span><span>note</span></div>` + ELEVES.map((e, k) => `<div class="r" role="listitem" data-i="${k}"><span>${esc(e.nom)} <span class="n">#${k}</span></span><span>${e.classe}</span><span>${e.note}</span></div>`).join("");
+  box.style.height = (H * ELEVES.length + 44) + "px";
+  function place() {
+    ordre.forEach((k, pos) => { const r = box.querySelector(`[data-i="${k}"]`); r.style.top = (44 + pos * H) + "px"; r.querySelectorAll("span:not(.n)").forEach((s, j) => s.classList.toggle("k", ["nom", "classe", "note"][j] === key)); });
+    box.querySelectorAll(".r:not(.h)").forEach(r => r.setAttribute("aria-label", `${ordre.indexOf(+r.dataset.i) + 1}e : ` + r.textContent));
+  }
+  function trier(k, rev, src = ordre) {
+    const s = [...src].sort((a, b) => { const x = ELEVES[a][k], y = ELEVES[b][k]; return x < y ? -1 : x > y ? 1 : 0; });   // sort de JS : stable, comme Python
+    if (rev) { // reverse=True de Python garde aussi l'ordre des égaux
+      const g = []; s.forEach(i => { const last = g[g.length - 1]; if (last && ELEVES[last[0]][k] === ELEVES[i][k]) last.push(i); else g.push([i]); });
+      return g.reverse().flat();
+    }
+    return s;
+  }
+  function sortBy(k) {
+    key = k; v.querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+    const rev = $("trev").checked; ordre = trier(k, rev, ELEVES.map((_, i) => i)); place();
+    $("tcode").textContent = `r = sorted(table, key=lambda e: e["${k}"]${rev ? ", reverse=True" : ""})\n# ou bien :\ndef cle(e):\n    return e["${k}"]\nr = sorted(table, key=cle${rev ? ", reverse=True" : ""})`;
+    const eg = ELEVES.filter((e, i) => ELEVES.some((f, j) => j !== i && f[k] === e[k]));
+    say(`Table triée par ${k}${rev ? " (décroissant)" : ""}.${eg.length && k !== "nom" ? ` Regarde les égalités (même ${k}) : elles gardent l'ordre du fichier (les numéros #).` : ""}`);
+  }
+  v.querySelectorAll("[data-k]").forEach(b => b.onclick = () => sortBy(b.dataset.k));
+  $("trev").onchange = () => { if (key) sortBy(key); };
+  $("tinit").onclick = () => { key = null; ordre = ELEVES.map((_, k) => k); v.querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", "false")); place(); $("tcode").textContent = "table   # l'ordre du fichier"; say("L'ordre du fichier. Choisis une colonne pour trier."); };
+  $("tstable").onclick = () => {
+    key = "classe"; ordre = trier("classe", false, ELEVES.map((_, k) => k)); place();
+    say("1) On trie d'abord par classe…");
+    setTimeout(() => { if (!box.isConnected) return; key = "note"; ordre = trier("note", true, ordre); place(); say("2) …puis par note décroissante. Les égalités de note (15) gardent l'ordre précédent : c'est le tri stable.", "ok"); }, calme() ? 300 : 1400);
+    $("tcode").textContent = `r = sorted(table, key=lambda e: e["classe"])\nr = sorted(r, key=lambda e: e["note"], reverse=True)`;
+  };
+  $("tinit").onclick(); place();
+}
+
+// ======================= 4. Fusion (jointure) =======================
+function viewFusion(v) {
+  const E = [{ nom: "Lina", classe: "1G3" }, { nom: "Tom", classe: "1G4" }, { nom: "Zoé", classe: "1G3" }, { nom: "Ana", classe: "1G3" }];
+  const N = [{ nom: "Tom", note: 9 }, { nom: "Ana", note: 17 }, { nom: "Lina", note: 15 }];
+  v.innerHTML = `<section class="card" aria-labelledby="h-fus"><h2 id="h-fus">Fusionner deux tables : la jointure</h2>
+   <p>La table <b>eleves</b> donne la classe, la table <b>notes</b> donne la note. La colonne commune <code>nom</code> permet de réunir les deux. Regarde la double boucle travailler.</p>
+   <div class="two"><div><h3>eleves</h3><div class="tw"><table class="t" id="fe"></table></div></div><div><h3>notes</h3><div class="tw"><table class="t" id="fn"></table></div></div></div>
+   <div class="row"><button type="button" class="btn main" id="fstep">Pas suivant ▶</button><button type="button" class="btn" id="fplay">⏯ Lecture</button><button type="button" class="btn" id="freset">↺ Recommencer</button></div>
+   <pre id="fcode" tabindex="0"></pre>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <h3>fusion</h3><div class="tw"><table class="t" id="fr"></table></div>
+   <p class="memo">Une ligne sans partenaire (Zoé n'a pas de note) disparaît de la jointure. Et si deux élèves avaient le même nom, les notes seraient mélangées : on joint sur un identifiant unique.</p>
+   <h3>Et pour des tables qui ont les mêmes colonnes ?</h3><pre tabindex="0">tout = table_1G3 + table_1G4   # bout à bout</pre></section>`;
+  const CODE = ["fusion = []", "for e in eleves:", "    for n in notes:", "        if e[\"nom\"] == n[\"nom\"]:", "            fusion.append({\"nom\": e[\"nom\"], \"classe\": e[\"classe\"], \"note\": n[\"note\"]})"];
+  let gen, R, cur;
+  const tab = (id, T, cols, hi) => { $(id).innerHTML = `<thead><tr>${cols.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${T.map((r, k) => `<tr class="${hi(k)}">${cols.map(c => `<td>${esc(r[c])}</td>`).join("")}</tr>`).join("")}</tbody>`; };
+  function draw(line, flash) {
+    tab("fe", E, ["nom", "classe"], k => k === cur.i ? "in" : "");
+    tab("fn", N, ["nom", "note"], k => k === cur.j ? (flash ? "in flash" : "in") : "");
+    tab("fr", R, ["nom", "classe", "note"], k => flash && k === R.length - 1 ? "flash" : "");
+    $("fcode").innerHTML = CODE.map((l, k) => `<span class="${k === line ? "on" : ""}">${esc(l)}</span>`).join("\n");
+  }
+  function* run() {
+    for (let i = 0; i < E.length; i++) {
+      let found = false;
+      for (let j = 0; j < N.length; j++) {
+        cur = { i, j };
+        if (E[i].nom === N[j].nom) {
+          R.push({ nom: E[i].nom, classe: E[i].classe, note: N[j].note }); found = true;
+          yield [4, true, `${E[i].nom} = ${N[j].nom} ✅ : on ajoute ${E[i].nom}, ${E[i].classe}, ${N[j].note} à la fusion.`];
+        } else yield [3, false, `On compare « ${E[i].nom} » et « ${N[j].nom} » : différents, on continue.`];
+      }
+      if (!found) { cur = { i, j: -1 }; yield [1, false, `⚠️ ${E[i].nom} n'a aucune ligne dans notes : ${E[i].nom} n'apparaîtra pas dans la fusion !`]; }
+    }
+    cur = { i: -1, j: -1 }; yield [-1, false, `Fini : ${R.length} lignes sur ${E.length} élèves. ${E.length * N.length} comparaisons pour ${E.length} × ${N.length} lignes.`];
+  }
+  function reset() { stopTimer(); R = []; cur = { i: -1, j: -1 }; gen = run(); draw(0); say("La fusion commence vide. Touche « Pas suivant »."); }
+  function step() { const r = gen.next(); if (r.done) { stopTimer(); return false; } const [line, fl, t] = r.value; draw(line, fl); say(t, line === -1 ? "ok" : t.startsWith("⚠️") ? "ko" : ""); return line !== -1; }
+  $("fstep").onclick = () => { stopTimer(); step(); };
+  $("fplay").onclick = () => { if (timer) { stopTimer(); return; } timer = setInterval(() => { if (!$("fstep") || !step()) stopTimer(); }, calme() ? 300 : 1000); };
+  $("freset").onclick = reset;
+  reset();
+}
+
+// ======================= navigation =======================
+function route() {
+  stopTimer();
+  const ci = Math.max(0, CHAPS.findIndex(c => c.id === location.hash.slice(1))), C = CHAPS[ci];
+  document.documentElement.style.setProperty("--c", C.c);
+  document.querySelector('meta[name="theme-color"]').content = C.c;
+  document.title = `${C.t} · Les données en tables · GOAT NSI`;
+  const vus = VUS(); if (!vus.includes(C.id)) { vus.push(C.id); try { localStorage.setItem("tables-vus", JSON.stringify(vus)); } catch (e) {} }
+  $("chaph").textContent = `📚 Chapitre ${ci + 1} sur ${CHAPS.length} · Touche un chapitre, ou glisse pour voir la suite ➜`;
+  $("maps").innerHTML = CHAPS.map((c, i) => `<a href="#${c.id}" ${i === ci ? 'aria-current="page"' : ""}>${vus.includes(c.id) && i !== ci ? "✓ " : ""}${i + 1}. ${c.t}</a>`).join("");
+  const v = $("view"); C.view(v);
+  const N = CHAPS[ci + 1];
+  v.insertAdjacentHTML("beforeend", `<div class="row" style="margin:0 0 6px"><a class="btn" href="/parcours/#u-${C.u}">🎓 S'entraîner dans le parcours</a><a class="btn" href="/cartes/#${C.u}">🧠 La carte mentale</a><a class="btn" href="/python/">🐍 Essayer en Python</a></div>`
+    + (N ? `<a class="next" href="#${N.id}">Chapitre suivant : ${N.t} ➜</a>` : `<a class="next" href="/parcours/#u-tables">🏁 Fini ! Continuer dans le parcours ➜</a>`));
+  const cur = $("maps").querySelector("[aria-current]"); if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+}
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+route();
+</script>
+</body>
+</html>

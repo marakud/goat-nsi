@@ -14,6 +14,12 @@ const ALGOS = [
   ["glouton", "Algorithmes gloutons", "rendu de monnaie pièces sac à dos optimal valeur masse"],
   ["knn", "k plus proches voisins", "kppv distance voisins vote classe prédiction intelligence artificielle apprentissage"]
 ];
+const TABLES = [
+  ["csv", "Du fichier à la table", "csv fichier split en-tête descripteur enregistrement dictionnaire DictReader int conversion"],
+  ["selection", "Sélectionner, projeter", "requête sélection filtre condition projection colonne compréhension moyenne"],
+  ["tri", "Trier une table", "sorted key lambda reverse tri stable colonne classement"],
+  ["fusion", "Fusionner deux tables", "jointure fusion colonne commune identifiant doublon concaténer"]
+];
 const PAGES = [
   { i: "▶", t: "Le parcours", u: "/parcours/", x: "leçons XP vies série jours révision exercices" },
   { i: "⭐", t: "Défi du jour", u: "/parcours/?defi", x: "défi quotidien 3 questions XP" },
@@ -102,6 +108,7 @@ async function build() {
       add(list, { g: "Missions", i: ic, c: col, t: `${c.t} : ${strip(c.h)}`, s: `${M.title} · chapitre ${n + 1}`, x: strip(parts.filter(Boolean).join(" · ")), u: `${p}#chap=${n + 1}` });
     });
   });
+  TABLES.forEach(([id, t, x], n) => add(list, { g: "Données en tables", i: "📊", c: "#1d6b4f", t, s: `Les données en tables · chapitre ${n + 1}`, x, u: `/tables/#${id}` }));
   ALGOS.forEach(([id, t, x], n) => add(list, { g: "Algorithmes", i: "⚙️", c: "#b3261e", t, s: `Les algorithmes · chapitre ${n + 1}`, x, u: `/algos/#${id}` }));
   const P = await load("/parcours/lecons.js", "PARCOURS");
   if (P) P.PARCOURS.units.forEach((u, ui) => {
@@ -135,7 +142,7 @@ function mark(txt, ftxt, words) {
   for (let j = 0; j < txt.length; j++) { if (hit[j] !== on) { out += hit[j] ? "<mark>" : "</mark>"; on = hit[j]; } out += esc(txt[j]); }
   return out + (on ? "</mark>" : "");
 }
-const GROUPS = ["Missions", "Algorithmes", "Parcours", "Cartes mentales", "Pages"];
+const GROUPS = ["Missions", "Algorithmes", "Données en tables", "Parcours", "Cartes mentales", "Pages"];
 function search() {
   const raw = q.value.trim(); clr.hidden = !raw; document.getElementById("rsug").hidden = !!raw;
   if (raw.length < 2) { res.hidden = true; res.innerHTML = ""; cnt.textContent = raw ? "Tape au moins 2 lettres." : ""; return; }
