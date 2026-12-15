@@ -203,6 +203,50 @@ const N = {
       { e: "🔐", t: "Chiffre de César", d: "Décaler les lettres avec leurs codes pour coder un message.", code: "chr(ord(\"a\") + 3)   # 'd'" }
     ]
   },
+  portes: {
+    titre: "Portes logiques",
+    objectif: "Comprendre comment, avec seulement des 0 et des 1 et quelques portes ET, OU, NON, on fabrique des circuits qui calculent : c'est la brique de base de tous les processeurs.",
+    savoir: ["dresser la table de vérité d'une expression booléenne", "reconnaître les portes ET, OU, NON, XOR", "expliquer comment un circuit additionne deux bits"],
+    cas: [
+      { e: "🧮", t: "Le processeur", d: "Des milliards de transistors forment des portes, qui forment des additionneurs.", code: "s = a ^ b ; r = a & b" },
+      { e: "🚨", t: "Une alarme", d: "Elle sonne si la porte est ouverte ET que l'alarme est activée.", code: "sonne = ouverte and active" },
+      { e: "🎮", t: "Un jeu vidéo", d: "Le joueur saute si on appuie sur A OU sur Espace.", code: "saut = touche_a or espace" },
+      { e: "💡", t: "Va-et-vient", d: "Deux interrupteurs pour une lampe : c'est un XOR.", code: "lampe = inter1 ^ inter2" }
+    ]
+  },
+  machine: {
+    titre: "La machine de von Neumann",
+    objectif: "Savoir ce qui se passe vraiment dans l'ordinateur quand un programme s'exécute : la mémoire, le processeur et le cycle chercher-décoder-exécuter, répété des milliards de fois par seconde.",
+    savoir: ["distinguer le rôle de l'UAL, de l'unité de commande, de la mémoire et des entrées-sorties", "dérouler un petit programme en assembleur", "expliquer pourquoi les processeurs ont plusieurs cœurs"],
+    cas: [
+      { e: "📱", t: "Ton téléphone", d: "Un processeur ARM à 8 cœurs, des milliards d'instructions par seconde.", code: "ADD R0, R0, #1" },
+      { e: "🛒", t: "Choisir un ordinateur", d: "Fréquence en GHz, nombre de cœurs, mémoire vive : tu sauras lire la fiche.", code: "# 3,2 GHz · 8 cœurs · 16 Go" },
+      { e: "🎮", t: "Consoles", d: "Un jeu est compilé en langage machine pour le processeur de la console.", code: "# Python → instructions machine" },
+      { e: "🕹️", t: "Émulateurs", d: "Un programme qui imite un vieux processeur, instruction par instruction.", code: "while True: chercher(); decoder(); executer()" }
+    ]
+  },
+  systeme: {
+    titre: "Système et terminal",
+    objectif: "Utiliser un ordinateur comme les informaticiens : se déplacer dans les fichiers, les créer, les déplacer, et protéger ses données avec les droits.",
+    savoir: ["expliquer le rôle d'un système d'exploitation", "utiliser pwd, ls, cd, mkdir, cp, mv, rm, cat", "lire et modifier des droits avec ls -l et chmod"],
+    cas: [
+      { e: "🌐", t: "Les serveurs du Web", d: "Presque tous tournent sous Linux, administrés au terminal.", code: "ssh admin@serveur" },
+      { e: "🔒", t: "Protéger ses fichiers", d: "Que personne d'autre ne puisse lire tes notes.", code: "chmod o-r notes.txt" },
+      { e: "🤖", t: "Automatiser", d: "Un script range 500 photos en une seconde.", code: "mv *.jpg photos/" },
+      { e: "🍓", t: "Raspberry Pi", d: "Un petit ordinateur Linux pour des projets de robotique.", code: "python3 robot.py" }
+    ]
+  },
+  reseau: {
+    titre: "Les réseaux",
+    objectif: "Comprendre comment un message traverse Internet : découpé en paquets, guidé par des adresses IP, transporté par des protocoles qui réparent les pertes.",
+    savoir: ["expliquer le rôle des paquets, des routeurs, des adresses IP et du DNS", "décrire l'encapsulation dans les couches TCP/IP", "dérouler le protocole du bit alterné avec des pertes"],
+    cas: [
+      { e: "📺", t: "Streaming", d: "Une vidéo arrive en milliers de paquets, remis dans l'ordre.", code: "# paquets n°1, n°2, n°3…" },
+      { e: "🎮", t: "Jeu en ligne", d: "Le ping mesure le temps d'aller-retour vers le serveur.", code: "ping serveur.jeu.fr" },
+      { e: "🏠", t: "Ta box", d: "Elle donne une adresse 192.168.1.x à chaque appareil de la maison.", code: "192.168.1.0/24" },
+      { e: "🔎", t: "Taper une adresse", d: "Le DNS traduit le nom du site en adresse IP.", code: "goat-nsi.vercel.app → 76.76.21.21" }
+    ]
+  },
   conversion: {
     titre: "Binaire, hexa, décimal",
     objectif: "Comprendre comment l'ordinateur représente les nombres : tout est stocké en binaire, avec des 0 et des 1. L'hexadécimal sert à écrire ces nombres de façon plus courte et lisible.",

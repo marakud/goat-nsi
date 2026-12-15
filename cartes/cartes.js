@@ -115,9 +115,33 @@ window.CARTES = {
   {t: "Flottants", f: ["valeurs approchées", "0.1 + 0.2 != 0.3", "comparer avec un écart"]},
   {t: "Booléens", f: ["True, False", "tables de vérité", "and · or · not · xor"]},
   {t: "Texte", f: ["ASCII : 128 caractères", "Unicode, UTF-8 : tous", "ord(\"A\") = 65 · chr(65)"]}
+ ],
+ portes: [
+  {t: "Les portes", f: ["ET : 1 si les deux valent 1", "OU : 1 si au moins un vaut 1", "NON : inverse · XOR : différents"]},
+  {t: "Table de vérité", f: ["toutes les combinaisons d'entrées", "n entrées → 2ⁿ lignes", "une colonne par sous-expression"]},
+  {t: "Lois utiles", f: ["NON (a ET b) = NON a OU NON b", "NON (a OU b) = NON a ET NON b", "and · or · not · ^ en Python"]},
+  {t: "Additionner", f: ["demi-additionneur", "somme s = a XOR b", "retenue r = a ET b"]}
+ ],
+ machine: [
+  {t: "Von Neumann", f: ["programme et données", "dans la même mémoire", "processeur + mémoire + entrées-sorties"]},
+  {t: "Le processeur", f: ["unité de commande", "UAL : calculs, comparaisons", "registres : mini-mémoires rapides"]},
+  {t: "Le cycle", f: ["chercher l'instruction (CO)", "la décoder", "l'exécuter, puis CO avance"]},
+  {t: "L'assembleur", f: ["MOV · LDR · STR", "ADD · SUB · CMP", "BEQ · BNE · B (sauts) · HALT"]}
+ ],
+ systeme: [
+  {t: "Le système", f: ["gère le matériel", "partage processeur et mémoire", "Linux, Windows, macOS, Android"]},
+  {t: "L'arborescence", f: ["/ : la racine", "chemin absolu : /home/lina", "relatif : .. (parent), . (ici), ~"]},
+  {t: "Les commandes", f: ["pwd · ls · cd", "mkdir · touch · cat", "cp · mv · rm"]},
+  {t: "Les droits", f: ["u (propriétaire), g (groupe), o (autres)", "r lire · w écrire · x exécuter", "chmod u+x · chmod o-r · chmod 754"]}
+ ],
+ reseau: [
+  {t: "Les paquets", f: ["message découpé et numéroté", "chaque paquet voyage seul", "routeurs : choisissent la route"]},
+  {t: "Les adresses", f: ["IP : 192.168.1.20 (4 octets)", "/24 : réseau = 3 premiers nombres", "MAC : la carte réseau · DNS : nom → IP"]},
+  {t: "Les couches", f: ["application (HTTP)", "transport (TCP) · internet (IP)", "accès au réseau (Wi-Fi, Ethernet)"]},
+  {t: "Bit alterné", f: ["trame + bit 0 ou 1", "accusé (ACK) avec le même bit", "délai dépassé : on renvoie"]}
  ]
 };
 // Liens entre notions pour la carte globale : [de, vers]
 window.CARTES_LIENS = [["var", "for"], ["var", "if"], ["var", "conv"], ["if", "while"], ["for", "listes"], ["for", "fonc"], ["conv", "repr"],
  ["listes", "tuples"], ["listes", "listes2"], ["listes", "dico"], ["fonc", "fonc2"],
- ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"]];
+ ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"], ["repr", "portes"], ["portes", "machine"], ["machine", "systeme"], ["systeme", "reseau"]];

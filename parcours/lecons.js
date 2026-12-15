@@ -588,6 +588,134 @@ units: [
     { t: "qcm", q: "Combien d'octets occupe « é » en UTF-8 ?", code: "print(len(\"é\".encode(\"utf-8\")))", run: 1, o: ["2","1","4","8"], why: "En UTF-8, les caractères ASCII prennent 1 octet ; « é » en prend 2.", noanim: 1 }
   ]}
   ]
+},
+{
+  id: "portes", title: "Portes logiques", color: "#8a4b00", mission: "/archi/#portes",
+  lessons: [
+  { title: "ET, OU, NON", ex: [
+    { t: "qcm", q: "Une porte ET (AND) donne 1 quand…", o: ["ses deux entrées valent 1","au moins une de ses entrées vaut 1","ses deux entrées sont différentes","ses deux entrées valent 0"], why: "ET n'est vrai que si les deux entrées sont vraies : 1 ET 1 = 1, tout le reste donne 0." },
+    { t: "tableau", q: "Complète la table de vérité de la porte NON.", cols: ["a","NON a"], rows: [["0","?1"],["1","?0"]], why: "NON inverse : 0 devient 1, 1 devient 0." },
+    { t: "tableau", q: "Complète la table de vérité de la porte OU.", cols: ["a","b","a OU b"], rows: [["0","0","?0"],["0","1","?1"],["1","0","?1"],["1","1","?1"]], why: "OU vaut 1 dès qu'au moins une entrée vaut 1." },
+    { t: "paires", q: "Associe chaque porte à son opérateur en Python.", pairs: [["ET","and"],["OU","or"],["NON","not"],["OU exclusif","^"]], why: "En Python : and, or, not sur les booléens ; ^ est le OU exclusif (XOR)." },
+    { t: "qcm", q: "Que vaut 1 ET (0 OU 1) ?", o: ["1","0","2","On ne peut pas savoir"], why: "D'abord la parenthèse : 0 OU 1 = 1. Puis 1 ET 1 = 1." },
+    { t: "qcm", q: "Qu'affiche ce programme ?", code: "print(True and not False)", run: 1, noanim: 1, o: ["True","False","None","Erreur"], why: "not False vaut True, et True and True vaut True." },
+    { t: "saisie", q: "Qu'affiche ce programme ?", code: "print(not (True or False))", run: 1, noanim: 1, a: ["False"], why: "True or False vaut True, et not True vaut False." }
+  ]},
+  { title: "Tables de vérité, XOR", ex: [
+    { t: "qcm", q: "Le OU exclusif (XOR) donne 1 quand…", o: ["exactement une des deux entrées vaut 1","les deux entrées valent 1","au moins une entrée vaut 1","aucune entrée ne vaut 1"], why: "XOR = « l'un ou l'autre, mais pas les deux ». 1 XOR 1 = 0." },
+    { t: "tableau", q: "Complète la table de vérité de a XOR b.", cols: ["a","b","a XOR b"], rows: [["0","0","?0"],["0","1","?1"],["1","0","?1"],["1","1","?0"]], why: "XOR vaut 1 quand les entrées sont différentes." },
+    { t: "tableau", q: "Complète la table de vérité de (NON a) OU b, colonne par colonne.", cols: ["a","b","NON a","(NON a) OU b"], rows: [["0","0","?1","?1"],["0","1","?1","?1"],["1","0","?0","?0"],["1","1","?0","?1"]], why: "On calcule d'abord NON a, puis on fait le OU avec b. Une seule ligne donne 0 : a = 1 et b = 0." },
+    { t: "qcm", q: "Une expression a 3 entrées a, b, c. Combien de lignes a sa table de vérité ?", o: ["8","6","3","9"], why: "Chaque entrée vaut 0 ou 1 : 2 × 2 × 2 = 2³ = 8 combinaisons." },
+    { t: "qcm", q: "NON (a ET b) donne toujours le même résultat que…", o: ["(NON a) OU (NON b)","(NON a) ET (NON b)","a OU b","NON a ET b"], why: "C'est une loi de De Morgan : « pas les deux » veut dire « l'un des deux est faux »." },
+    { t: "qcm", q: "Qu'affiche ce programme ?", code: "print(True ^ True)", run: 1, noanim: 1, o: ["False","True","2","Erreur"], why: "^ est le OU exclusif : True ^ True vaut False, car les deux entrées sont égales." },
+    { t: "fonction", q: "Écris la fonction xor.", enonce: "xor(a, b) reçoit deux booléens et renvoie True si exactement l'un des deux vaut True, False sinon. N'utilise ni ^ ni !=.", start: "def xor(a, b):\n    ", tests: [["xor(True, False)","True"],["xor(False, True)","True"],["xor(True, True)","False"],["xor(False, False)","False"]], interdit: [["\\^","^ est interdit ici : construis le XOR avec and, or et not."],["!=","!= est interdit ici : construis le XOR avec and, or et not."]], sol: "def xor(a, b):\n    return (a or b) and not (a and b)" }
+  ]},
+  { title: "Un circuit qui additionne", ex: [
+    { t: "saisie", q: "Combien fait 1 + 1 en binaire ?", a: ["10"], why: "1 + 1 = 2, qui s'écrit 10 en binaire : on pose 0 et on retient 1." },
+    { t: "tableau", q: "Un demi-additionneur additionne deux bits a et b. Complète la somme s et la retenue r.", cols: ["a","b","s","r"], rows: [["0","0","?0","?0"],["0","1","?1","?0"],["1","0","?1","?0"],["1","1","?0","?1"]], why: "0+0 = 00, 0+1 = 01, 1+0 = 01, 1+1 = 10 : r est le chiffre de gauche, s celui de droite." },
+    { t: "qcm", q: "Dans un demi-additionneur, quelle porte calcule la somme s ?", o: ["XOR","ET","OU","NON"], why: "s vaut 1 quand exactement un des bits vaut 1 : c'est la table du XOR." },
+    { t: "qcm", q: "Et quelle porte calcule la retenue r ?", o: ["ET","XOR","OU","NON"], why: "Il n'y a de retenue que si les deux bits valent 1 : c'est la table du ET." },
+    { t: "qcm", q: "Pourquoi les ordinateurs calculent-ils en binaire ?", o: ["Leurs transistors n'ont que deux états : le courant passe ou ne passe pas","Parce que c'est plus facile à lire","Parce que le décimal n'existait pas","Pour gagner de la place sur l'écran"], why: "Un transistor est un interrupteur commandé : 0 ou 1. En les combinant on fabrique des portes, puis des circuits qui calculent." },
+    { t: "qcm", q: "Pour additionner deux nombres de 8 bits, on…", o: ["enchaîne des additionneurs : la retenue de chaque rang entre dans le rang suivant","utilise un seul demi-additionneur","convertit en décimal d'abord","utilise uniquement des portes NON"], why: "Comme à la main : on additionne rang par rang, de droite à gauche, en propageant la retenue." },
+    { t: "fonction", q: "Écris la fonction demi_add.", enonce: "demi_add(a, b) reçoit deux bits (0 ou 1) et renvoie le tuple (s, r) : la somme et la retenue de a + b.", start: "def demi_add(a, b):\n    ", tests: [["demi_add(0, 0)","(0, 0)"],["demi_add(0, 1)","(1, 0)"],["demi_add(1, 0)","(1, 0)"],["demi_add(1, 1)","(0, 1)"]], sol: "def demi_add(a, b):\n    s = (a + b) % 2\n    r = (a + b) // 2\n    return (s, r)" }
+  ]}
+  ]
+},
+{
+  id: "machine", title: "La machine de von Neumann", color: "#0a5c7a", mission: "/archi/#machine",
+  lessons: [
+  { title: "Les composants", ex: [
+    { t: "qcm", q: "Dans l'architecture de von Neumann, le programme et les données sont…", o: ["rangés dans la même mémoire","rangés dans deux machines différentes","écrits directement dans le processeur","stockés uniquement sur le disque dur"], why: "C'est l'idée clé de von Neumann (1945) : les instructions sont des nombres en mémoire, comme les données." },
+    { t: "paires", q: "Associe chaque composant à son rôle.", pairs: [["UAL","Fait les calculs et les comparaisons"],["Unité de commande","Lit les instructions et les fait exécuter"],["Mémoire","Garde le programme et les données"],["Entrées-sorties","Échangent avec l'extérieur"]], why: "L'UAL (unité arithmétique et logique) et l'unité de commande forment le processeur." },
+    { t: "qcm", q: "Un registre, c'est…", o: ["une toute petite mémoire, très rapide, à l'intérieur du processeur","un fichier sur le disque","une ligne d'un programme Python","un câble entre deux composants"], why: "Les registres (R0, R1…) gardent les valeurs sur lesquelles l'UAL travaille en ce moment." },
+    { t: "qcm", q: "À quoi sert un bus ?", o: ["À transporter adresses et données entre le processeur, la mémoire et les périphériques","À refroidir le processeur","À stocker les fichiers","À afficher les pixels"], why: "Le bus est un ensemble de fils partagé par les composants." },
+    { t: "qcm", q: "Que devient le contenu de la mémoire vive (RAM) quand on coupe le courant ?", o: ["Il est effacé","Il est gardé","Il part sur Internet","Il est compressé"], why: "La RAM est volatile. Pour garder des données, on les écrit sur un disque, une clé USB ou une mémoire flash." },
+    { t: "paires", q: "Associe chaque périphérique à son type.", pairs: [["Clavier","Entrée"],["Écran","Sortie"],["Écran tactile","Entrée et sortie"],["Clé USB","Stockage"]], why: "Un périphérique d'entrée envoie des informations à l'ordinateur, un périphérique de sortie en reçoit." },
+    { t: "qcm", q: "Le processeur (CPU) contient…", o: ["l'UAL, l'unité de commande et des registres","la mémoire vive et le disque","l'écran et le clavier","seulement l'UAL"], why: "Unité de commande + UAL + registres : c'est le cœur de la machine." }
+  ]},
+  { title: "Le cycle d'une instruction", ex: [
+    { t: "qcm", q: "Le processeur répète sans arrêt le même cycle. Lequel ?", o: ["Chercher l'instruction en mémoire, la décoder, l'exécuter, passer à la suivante","Exécuter, chercher, décoder, effacer","Lire tout le programme d'un coup, puis l'exécuter","Attendre que l'utilisateur clique"], why: "Chargement, décodage, exécution : une instruction après l'autre, des milliards de fois par seconde." },
+    { t: "qcm", q: "Que contient le compteur de programme (CO, ou PC) ?", o: ["L'adresse de la prochaine instruction à exécuter","Le nombre d'instructions du programme","Le résultat du dernier calcul","L'heure"], why: "Après chaque instruction, il avance de 1, sauf en cas de saut (branchement)." },
+    { t: "qcm", q: "Un processeur cadencé à 3 GHz…", o: ["reçoit 3 milliards de tops d'horloge par seconde","a 3 Go de mémoire","fait 3 calculs par seconde","a 3 cœurs"], why: "1 GHz = un milliard de hertz, c'est-à-dire un milliard de cycles d'horloge par seconde." },
+    { t: "qcm", q: "Le langage machine, c'est…", o: ["des instructions codées en binaire, propres à chaque famille de processeurs","le langage Python","le langage des pages web","le binaire des images"], why: "Un programme pour processeur ARM (téléphone) ne tourne pas tel quel sur un processeur x86 (PC)." },
+    { t: "qcm", q: "L'assembleur, c'est…", o: ["une écriture lisible du langage machine, avec des mots comme ADD ou LDR","un logiciel qui monte les ordinateurs","un autre nom de Python","une porte logique"], why: "Chaque ligne d'assembleur correspond à une instruction machine." },
+    { t: "qcm", q: "Pourquoi les processeurs actuels ont-ils plusieurs cœurs ?", o: ["Pour exécuter plusieurs calculs en même temps, en parallèle","Pour avoir plus de mémoire","Pour être compatibles avec Python","Pour remplacer l'écran"], why: "On ne pouvait plus beaucoup augmenter la fréquence (le processeur chauffe trop) : on a multiplié les cœurs." },
+    { t: "qcm", q: "Comment un programme Python finit-il par être exécuté par le processeur ?", o: ["L'interpréteur Python le traduit en instructions machine","Le processeur lit directement le texte Python","L'écran l'exécute","Il est envoyé sur Internet"], why: "Le processeur ne comprend que son langage machine : tout programme est traduit avant d'être exécuté." }
+  ]},
+  { title: "Exécuter de l'assembleur", ex: [
+    { t: "qcm", q: "Que fait l'instruction MOV R0, #7 ?", o: ["Elle met la valeur 7 dans le registre R0","Elle range R0 dans la case mémoire 7","Elle ajoute 7 à R0","Elle déplace R0 vers R7"], why: "Le # indique une valeur directe. MOV copie cette valeur dans le registre." },
+    { t: "qcm", q: "La case mémoire 20 contient 9. Après LDR R1, 20, que vaut R1 ?", o: ["9","20","29","0"], why: "LDR (load register) charge dans R1 le contenu de la case d'adresse 20." },
+    { t: "qcm", q: "Que fait STR R2, 30 ?", o: ["Elle copie la valeur de R2 dans la case mémoire 30","Elle met 30 dans R2","Elle efface la case 30","Elle compare R2 et 30"], why: "STR (store register) range un registre en mémoire." },
+    { t: "tableau", q: "Exécute le programme et note les registres après chaque instruction.", cols: ["instruction","R0","R1","R2"], rows: [["MOV R0, #4","?4","-","-"],["MOV R1, #3","?4","?3","-"],["ADD R2, R0, R1","?4","?3","?7"],["SUB R0, R2, #1","?6","?3","?7"]], why: "ADD R2, R0, R1 fait R2 ← R0 + R1. SUB R0, R2, #1 fait R0 ← R2 − 1." },
+    { t: "saisie", q: "Que vaut R0 quand ce programme s'arrête ?", code: "      MOV R0, #0\n      MOV R1, #3\nboucle:\n      ADD R0, R0, #2\n      SUB R1, R1, #1\n      CMP R1, #0\n      BNE boucle\n      HALT", a: ["6"], why: "R1 part de 3 et diminue de 1 à chaque tour : 3 tours. À chaque tour, R0 augmente de 2 : 0 + 2 + 2 + 2 = 6.", noanim: 1 },
+    { t: "qcm", q: "Dans ce même programme, que fait BNE boucle ?", code: "      MOV R0, #0\n      MOV R1, #3\nboucle:\n      ADD R0, R0, #2\n      SUB R1, R1, #1\n      CMP R1, #0\n      BNE boucle\n      HALT", o: ["Si la comparaison a trouvé R1 différent de 0, il saute à l'étiquette boucle","Il s'arrête","Il saute toujours à boucle","Il met R1 à 0"], why: "BNE = Branch if Not Equal. CMP R1, #0 compare, puis BNE saute si ce n'était pas égal.", noanim: 1 },
+    { t: "qcm", q: "Quel programme Python fait la même chose que ce programme assembleur ?", code: "      MOV R0, #0\n      MOV R1, #3\nboucle:\n      ADD R0, R0, #2\n      SUB R1, R1, #1\n      CMP R1, #0\n      BNE boucle\n      HALT", o: ["r0 = 0 puis : for i in range(3): r0 = r0 + 2","r0 = 2 puis : for i in range(3): r0 = r0 + 1","r0 = 3 * 3","r0 = 0 puis : while True: r0 = r0 + 2"], why: "Une boucle Python devient, en assembleur, une comparaison et un saut vers le début de la boucle.", noanim: 1 }
+  ]}
+  ]
+},
+{
+  id: "systeme", title: "Système et terminal", color: "#37474f", mission: "/archi/#terminal",
+  lessons: [
+  { title: "Le système d'exploitation", ex: [
+    { t: "qcm", q: "Quel est le rôle d'un système d'exploitation ?", o: ["Gérer le matériel et le partager entre les programmes : processeur, mémoire, fichiers, périphériques","Uniquement afficher le bureau","Naviguer sur le Web","Protéger contre les virus"], why: "Linux, Windows, macOS, Android… : ils font le lien entre les logiciels et le matériel." },
+    { t: "paires", q: "Associe chaque système à sa description.", pairs: [["Linux","Libre, très utilisé sur les serveurs"],["Windows","Propriétaire, de Microsoft"],["macOS","Propriétaire, d'Apple"],["Android","Système de smartphones, basé sur Linux"]], why: "Linux fait aussi tourner la plupart des serveurs du Web et des superordinateurs." },
+    { t: "qcm", q: "Un logiciel libre, c'est un logiciel que l'on peut…", o: ["utiliser, étudier, modifier et redistribuer","seulement télécharger gratuitement","utiliser sans ordinateur","vendre sans le modifier"], why: "Libre ne veut pas seulement dire gratuit : son code source est ouvert et on a le droit de le modifier." },
+    { t: "qcm", q: "Sous Linux, comment s'appelle le dossier tout en haut de l'arborescence ?", o: ["La racine, notée /","C:","Le bureau","home"], why: "Tous les fichiers sont rangés sous la racine / : /home, /etc, /usr…" },
+    { t: "qcm", q: "Lequel est un chemin absolu ?", o: ["/home/lina/nsi/tp.py","nsi/tp.py","../tp.py","tp.py"], why: "Un chemin absolu part de la racine : il commence par /. Les autres sont relatifs au dossier courant." },
+    { t: "qcm", q: "Dans un chemin, que désigne .. (deux points) ?", o: ["Le dossier parent","Le dossier courant","La racine","Le dossier personnel"], why: ". est le dossier courant, .. son parent, ~ le dossier personnel." },
+    { t: "qcm", q: "Tu es dans /home/lina/nsi. Quel fichier désigne le chemin ../photos/chat.png ?", o: ["/home/lina/photos/chat.png","/home/lina/nsi/photos/chat.png","/photos/chat.png","/home/photos/chat.png"], why: ".. remonte de /home/lina/nsi à /home/lina, puis on descend dans photos." }
+  ]},
+  { title: "Les commandes de base", ex: [
+    { t: "paires", q: "Associe chaque commande à ce qu'elle fait.", pairs: [["ls","Lister le contenu d'un dossier"],["cd","Changer de dossier"],["pwd","Afficher le dossier courant"],["mkdir","Créer un dossier"]], why: "ls = list, cd = change directory, pwd = print working directory, mkdir = make directory." },
+    { t: "paires", q: "Et celles-ci ?", pairs: [["cp","Copier un fichier"],["mv","Déplacer ou renommer"],["rm","Supprimer un fichier"],["cat","Afficher le contenu d'un fichier"]], why: "cp = copy, mv = move, rm = remove. Attention : rm ne passe pas par la corbeille." },
+    { t: "saisie", q: "Quelle commande crée le dossier projets dans le dossier courant ?", a: ["mkdir projets","mkdir projets/","mkdir ./projets"], why: "mkdir suivi du nom du dossier à créer." },
+    { t: "saisie", q: "Tu es dans /home/lina/nsi. Quelle commande te fait remonter dans /home/lina ?", a: ["cd ..","cd ../","cd /home/lina","cd ~","cd"], why: "cd .. remonte d'un dossier. cd /home/lina marche aussi (chemin absolu)." },
+    { t: "qcm", q: "Tu es dans /home/lina. Tu tapes cd nsi/tp, puis cd .. Où es-tu ?", o: ["/home/lina/nsi","/home/lina","/home/lina/nsi/tp","/"], why: "cd nsi/tp mène à /home/lina/nsi/tp, puis cd .. remonte d'un cran." },
+    { t: "saisie", q: "Quelle commande renomme brouillon.py en tp1.py ?", a: ["mv brouillon.py tp1.py"], why: "Renommer, c'est déplacer vers un nouveau nom : mv ancien nouveau." },
+    { t: "qcm", q: "Que fait rm -r photos ?", o: ["Elle supprime le dossier photos et tout son contenu, sans passer par la corbeille","Elle renomme photos","Elle liste le dossier photos","Elle met photos à la corbeille"], why: "-r veut dire récursif : le dossier et tout ce qu'il contient. À utiliser avec prudence !" }
+  ]},
+  { title: "Droits et permissions", ex: [
+    { t: "qcm", q: "Sous Linux, les droits d'un fichier sont donnés pour trois catégories. Lesquelles ?", o: ["Le propriétaire (u), le groupe (g), les autres (o)","Lire, écrire, exécuter","Le prof, les élèves, les parents","root, admin, invité"], why: "u = user (le propriétaire), g = group, o = others. Pour chacun : r, w, x." },
+    { t: "qcm", q: "ls -l affiche -rwxr-xr-- pour script.sh. Que peut faire son propriétaire ?", o: ["Le lire, le modifier et l'exécuter","Seulement le lire","Le lire et l'exécuter","Rien"], why: "Après le premier caractère (- pour un fichier, d pour un dossier) viennent 3 lettres par catégorie. Le propriétaire a rwx." },
+    { t: "tableau", q: "Décode les droits rwxr-x--- (oui ou non).", cols: ["qui","lire (r)","écrire (w)","exécuter (x)"], rows: [["propriétaire","?oui","?oui","?oui"],["groupe","?oui","?non","?oui"],["autres","?non","?non","?non"]], why: "rwx | r-x | --- : chaque tiret est un droit refusé." },
+    { t: "qcm", q: "Que fait chmod u+x script.sh ?", o: ["Elle donne au propriétaire le droit d'exécuter script.sh","Elle supprime script.sh","Elle donne tous les droits à tout le monde","Elle exécute script.sh"], why: "chmod change les droits : u (propriétaire), + (ajouter), x (exécuter)." },
+    { t: "saisie", q: "Quelle commande retire aux autres le droit de lire notes.txt ?", a: ["chmod o-r notes.txt"], why: "o pour les autres (others), - pour retirer, r pour la lecture." },
+    { t: "qcm", q: "Pour un dossier, à quoi sert le droit x ?", o: ["À pouvoir y entrer (cd) et accéder à ce qu'il contient","À l'exécuter comme un programme","À le supprimer","À le renommer"], why: "Pour un dossier : r = lister son contenu, w = y créer ou supprimer des fichiers, x = le traverser." },
+    { t: "qcm", q: "Sous Linux, qui est root ?", o: ["L'administrateur (superutilisateur), qui a tous les droits","Le premier fichier du disque","Le dossier racine","Un virus"], why: "On évite de travailler en root : une erreur peut tout casser. sudo permet de lancer une seule commande avec ces droits." }
+  ]}
+  ]
+},
+{
+  id: "reseau", title: "Les réseaux", color: "#8c2f4f", mission: "/archi/#reseau",
+  lessons: [
+  { title: "Paquets et adresses", ex: [
+    { t: "qcm", q: "Pourquoi découpe-t-on un message en paquets ?", o: ["Si un paquet se perd, on ne renvoie que lui, et les paquets de plusieurs messages partagent les mêmes câbles","Pour que le message soit secret","Parce que les câbles sont courts","Pour qu'il arrive plus tard"], why: "Chaque paquet voyage seul, avec l'adresse du destinataire et un numéro pour remettre le message dans l'ordre." },
+    { t: "qcm", q: "À quoi ressemble une adresse IPv4 ?", o: ["4 nombres de 0 à 255 séparés par des points, comme 192.168.1.12","Un nom comme goat-nsi.vercel.app","6 nombres en hexadécimal, comme 3c:22:fb:7a:10:05","Un numéro de téléphone"], why: "4 octets : chaque nombre tient sur 8 bits, donc va de 0 à 255." },
+    { t: "qcm", q: "Laquelle n'est PAS une adresse IPv4 valide ?", o: ["192.168.1.256","10.0.0.1","172.16.5.4","8.8.8.8"], why: "256 ne tient pas sur un octet : chaque nombre va de 0 à 255." },
+    { t: "paires", q: "Associe chaque appareil ou service à son rôle.", pairs: [["Commutateur (switch)","Relie les machines d'un même réseau local"],["Routeur","Relie des réseaux différents et choisit la route"],["DNS","Traduit un nom de domaine en adresse IP"],["Carte réseau","A une adresse MAC unique"]], why: "Ta box Internet est à la fois un commutateur, un routeur et une borne Wi-Fi." },
+    { t: "qcm", q: "Dans le réseau 192.168.1.0/24, quelle machine est dans le même réseau local que 192.168.1.20 ?", o: ["192.168.1.200","192.168.2.20","192.169.1.20","10.168.1.20"], why: "/24 : les 24 premiers bits (les 3 premiers nombres) identifient le réseau. Il faut donc commencer par 192.168.1." },
+    { t: "qcm", q: "Combien de machines au maximum peut-on adresser dans un réseau /24 ?", o: ["254","256","24","255"], why: "Il reste 8 bits, donc 256 adresses. Mais la première (le réseau) et la dernière (diffusion) sont réservées : 254." },
+    { t: "qcm", q: "Une adresse MAC, comme 3c:22:fb:7a:10:05, identifie…", o: ["la carte réseau d'un appareil","le site web visité","le pays de l'utilisateur","le routeur d'Internet le plus proche"], why: "6 octets écrits en hexadécimal, fixés par le fabricant de la carte réseau." }
+  ]},
+  { title: "Protocoles et couches", ex: [
+    { t: "qcm", q: "Un protocole, c'est…", o: ["un ensemble de règles que des machines respectent pour communiquer","un câble réseau","un logiciel antivirus","une adresse IP"], why: "Comme une langue commune : qui parle, dans quel ordre, avec quel format de message." },
+    { t: "paires", q: "Associe chaque protocole à son rôle.", pairs: [["HTTP","Échanger des pages web"],["TCP","Garantir que tout arrive, dans l'ordre"],["IP","Acheminer les paquets d'une adresse à une autre"],["Wi-Fi","Transmettre sur le lien local"]], why: "Chacun travaille dans sa couche : application (HTTP), transport (TCP), internet (IP), accès au réseau (Wi-Fi, Ethernet)." },
+    { t: "qcm", q: "Qu'est-ce que l'encapsulation ?", o: ["Chaque couche ajoute son en-tête autour des données de la couche du dessus","Le chiffrement des données","La compression d'un fichier","Le découpage d'un câble"], why: "La requête HTTP est mise dans un segment TCP, lui-même dans un paquet IP, lui-même dans une trame Wi-Fi ou Ethernet." },
+    { t: "qcm", q: "Dans le modèle TCP/IP, quel est l'ordre des couches, de la plus haute à la plus basse ?", o: ["Application, transport, internet, accès au réseau","Internet, application, transport, accès au réseau","Accès au réseau, internet, transport, application","Transport, application, accès au réseau, internet"], why: "À l'envoi, les données descendent les couches ; à l'arrivée, elles les remontent." },
+    { t: "qcm", q: "Un paquet se perd en route. Quel protocole s'en aperçoit et le fait renvoyer ?", o: ["TCP","IP","HTTP","DNS"], why: "IP livre « au mieux », sans garantie. TCP numérote les segments, attend les accusés de réception et renvoie ce qui manque." },
+    { t: "qcm", q: "Les paquets d'un même message peuvent-ils prendre des chemins différents ?", o: ["Oui, et arriver dans le désordre : TCP les remet dans l'ordre grâce à leur numéro","Non, jamais","Oui, mais alors le message est perdu","Seulement en Wi-Fi"], why: "Chaque routeur choisit la route du moment pour chaque paquet." },
+    { t: "qcm", q: "À quoi sert la commande ping 8.8.8.8 ?", o: ["Vérifier que la machine répond et mesurer le temps d'aller-retour","Télécharger un fichier","Changer son adresse IP","Envoyer un e-mail"], why: "ping envoie de petits messages et mesure le temps de la réponse, en millisecondes." }
+  ]},
+  { title: "Le protocole du bit alterné", ex: [
+    { t: "qcm", q: "À quoi sert le protocole du bit alterné ?", o: ["À être sûr que chaque trame arrive, une seule fois, même si le réseau en perd","À chiffrer les messages","À aller plus vite","À trouver l'adresse IP"], why: "C'est un protocole simple de récupération des pertes, entre deux machines." },
+    { t: "qcm", q: "Quand le récepteur reçoit une trame portant le bit 1, il répond…", o: ["un accusé de réception (ACK) portant le bit 1","un accusé portant le bit 0","rien du tout","la même trame"], why: "L'accusé reprend le bit de la trame reçue : l'émetteur sait ainsi quelle trame est bien arrivée." },
+    { t: "qcm", q: "L'émetteur ne reçoit pas d'accusé avant la fin du délai d'attente. Que fait-il ?", o: ["Il renvoie la même trame, avec le même bit","Il passe à la trame suivante","Il abandonne tout","Il change le bit et renvoie"], why: "La trame ou son accusé s'est perdu : dans le doute, il renvoie." },
+    { t: "qcm", q: "À quoi sert ce bit qui alterne entre 0 et 1 ?", o: ["À reconnaître une trame reçue en double pour l'ignorer","À chiffrer la trame","À donner sa taille","À indiquer l'adresse du destinataire"], why: "Si l'accusé s'est perdu, la trame arrive deux fois avec le même bit : le récepteur voit que c'est un doublon." },
+    { t: "tableau", q: "L'émetteur envoie les trames A, B, C, D sans aucune perte. Note le bit de chaque trame.", cols: ["trame","bit"], rows: [["A","0"],["B","?1"],["C","?0"],["D","?1"]], why: "Le bit change à chaque nouvelle trame : 0, 1, 0, 1…" },
+    { t: "qcm", q: "L'accusé de la trame A (bit 0) se perd. L'émetteur renvoie A (bit 0). Que fait le récepteur, qui attend maintenant le bit 1 ?", o: ["Il ignore ce doublon, mais renvoie l'accusé 0","Il garde A une deuxième fois","Il ne répond pas","Il demande la trame C"], why: "Il ne garde pas A deux fois, mais renvoie l'accusé 0 pour que l'émetteur puisse passer à B." },
+    { t: "qcm", q: "Quel est le défaut du protocole du bit alterné ?", o: ["L'émetteur attend chaque accusé avant d'envoyer la suite : c'est lent","Il perd des trames","Il garde les doublons","Il ne marche qu'en Wi-Fi"], why: "Une seule trame « en vol » à la fois. TCP envoie plusieurs segments sans attendre chaque accusé." }
+  ]}
+  ]
 }
 ]
 };

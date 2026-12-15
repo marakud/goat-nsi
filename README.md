@@ -225,6 +225,16 @@ Lecture d'un CSV ligne par ligne (avec conversion int et lignes incohérentes si
 construites en direct (avec 3 défis), tri par colonne avec `key` et `reverse` (et démonstration du tri stable), jointure pas à pas.
 Les chapitres vus sont gardés dans `tables-vus`. Étapes du parcours : `tables`, `requetes`, `trifus`.
 
+## Architecture, systèmes et réseaux
+
+La page `/archi/` a 4 chapitres :
+- `#portes` : portes ET, OU, NON et XOR à manipuler, table de vérité, équivalent Python, demi-additionneur, énigmes « porte mystère » ;
+- `#machine` : machine de von Neumann pas à pas (chercher, décoder, exécuter), avec mémoire, registres R0 à R3, UAL et compteur de programme. Le programme en assembleur se modifie : MOV, LDR, STR, ADD, SUB, CMP, B, BEQ, BNE, BGT, BLT, HALT ;
+- `#terminal` : un faux terminal Linux avec arborescence, droits rwx, chmod et 8 missions. Rien n'est réellement modifié ;
+- `#reseau` : paquets animés entre routeurs (liaison coupée, paquet perdu puis renvoyé par TCP), encapsulation dans les couches TCP/IP, protocole du bit alterné avec pertes de trames et d'accusés.
+
+Les chapitres vus sont gardés dans `archi-vus`. Étapes du parcours : `portes`, `machine`, `systeme`, `reseau`.
+
 ## Pour donner envie de revenir
 
 - **Joker de série ❄️** (parcours) : un joker gagné tous les 7 jours d'affilée (2 au plus). Un jour raté est couvert par un joker et la série continue (`S.gel`). `S.act` garde le vrai dernier jour d'activité (utilisé par le suivi).

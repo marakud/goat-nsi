@@ -13,7 +13,8 @@ window.GOAT_THEMES = [
   { id: "tables", e: "📊", t: "Données en tables", o: "Traitement de données en tables", d: "Fichiers CSV, tables de dictionnaires, sélection, tri, fusion.",
     units: ["tables", "requetes", "trifus"], missions: ["/tables/"] },
   { id: "web", e: "🌐", t: "Interactions entre l'homme et la machine sur le Web", soon: true },
-  { id: "archi", e: "🖥️", t: "Architectures matérielles et systèmes d'exploitation", soon: true },
+  { id: "archi", e: "🖥️", t: "Architecture, systèmes et réseaux", o: "Architectures matérielles et systèmes d'exploitation", d: "Portes logiques, machine de von Neumann, assembleur, terminal Linux, droits, réseaux et protocoles.",
+    units: ["portes", "machine", "systeme", "reseau"], missions: ["/archi/"] },
   { id: "histoire", e: "📜", t: "Histoire de l'informatique", soon: true }
 ];
 window.GOAT_THEME_OF = id => window.GOAT_THEMES.find(t => (t.units || []).includes(id));

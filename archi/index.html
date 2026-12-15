@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Architecture et systèmes · GOAT NSI</title>
+<meta name="description" content="Portes logiques, machine de von Neumann pas à pas, terminal Linux, paquets et protocole du bit alterné : en direct.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#8a4b00">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--lime:#c8f53a;--good:light-dark(#17793f,#7be0a3);--bad:light-dark(#b3261e,#ff8a80);--c:#8a4b00;--hl:light-dark(#fff1b8,#5a4a10);--on:#f5a400;--off:light-dark(#9a91b8,#6d6399)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:800 15px Nunito,system-ui,sans-serif;color:inherit}
+button{border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px;transition:background .3s}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif}
+.home img{width:34px;height:34px;border-radius:10px}
+h1{font:800 30px/1.1 "Baloo 2",sans-serif;margin:16px 0 4px}
+h2{font:800 25px/1.15 "Baloo 2",sans-serif;margin:6px 0 6px}
+h3{font:800 19px/1.2 "Baloo 2",sans-serif;margin:12px 0 4px}
+.lead{margin:0 0 8px;color:var(--mute);font-weight:700}
+.chap-h{font-weight:800;margin:4px 0 2px;font-size:15px;color:var(--mute)}
+.maps{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.maps a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;background:var(--panel);border:3px solid var(--line);color:inherit;text-decoration:none;font-weight:800}
+.maps a[aria-current]{background:var(--c);border-color:var(--c);color:#fff}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:22px;padding:14px 16px;margin:0 0 14px}
+.card p{margin:0 0 8px}
+.memo{background:#ffd23f;color:#22124f;border-radius:16px;padding:10px 14px;font-weight:800;margin:10px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.btn{min-height:46px;padding:6px 16px;border-radius:14px;background:var(--soft);border:3px solid var(--line);font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.main{background:var(--lime);border-color:var(--lime);color:#22124f}
+.btn[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.btn.bit{min-width:96px;justify-content:center;font:800 17px "JetBrains Mono",monospace}
+.btn.bit[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#22124f}
+select,input[type=text],input[type=number]{min-height:44px;padding:6px 10px;border-radius:12px;border:3px solid var(--line);background:var(--page)}
+.say{min-height:3em;font-weight:800;background:var(--soft);border-radius:14px;padding:8px 12px;margin:8px 0}
+.say.ok{background:light-dark(#dff5e6,#163d2a);color:var(--good)}
+.say.ko{background:light-dark(#fde2e3,#4a1a24);color:var(--bad)}
+code,.mono{font-family:"JetBrains Mono",monospace;font-variant-ligatures:none}
+pre{background:#1b1240;color:#efe9ff;border-radius:14px;padding:10px 14px;font:600 14px/1.5 "JetBrains Mono",monospace;overflow:auto;margin:8px 0;font-variant-ligatures:none;white-space:pre}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.next{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--c);color:#fff;font:800 18px "Baloo 2",sans-serif;text-align:center;text-decoration:none;padding:12px;margin:6px 0 0}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+/* portes */
+svg.circ{width:100%;max-width:520px;display:block;margin:6px auto;background:var(--soft);border-radius:16px}
+.circ .w{fill:none;stroke:var(--off);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.circ .w.on{stroke:var(--on)}
+.circ .g{fill:var(--panel);stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+.circ .gl{fill:none;stroke:var(--ink);stroke-width:4}
+.circ .lamp{fill:var(--panel);stroke:var(--ink);stroke-width:3;transition:fill .25s}
+.circ .lamp.on{fill:var(--on)}
+.circ text{fill:var(--ink);font:800 17px "JetBrains Mono",monospace}
+.circ .dot{fill:var(--off)}.circ .dot.on{fill:var(--on)}
+.tw{overflow-x:auto;border-radius:14px;border:3px solid var(--line);margin:8px 0}
+table.t{border-collapse:collapse;width:100%;font-weight:700;font-family:"JetBrains Mono",monospace}
+.t th,.t td{padding:6px 10px;text-align:center;border-top:2px solid var(--soft)}
+.t thead th{background:var(--soft);border-top:0;font-family:Nunito,sans-serif}
+.t tr.in td{background:var(--hl)}
+/* machine */
+.mach{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:start}
+@media (max-width:600px){.mach{grid-template-columns:1fr}}
+.box{border:3px solid var(--line);border-radius:16px;padding:8px 10px;background:var(--panel)}
+.box h3{margin:0 0 6px;font-size:17px}
+.cpu{border-color:var(--c)}
+.uc,.ual{background:var(--soft);border-radius:12px;padding:6px 10px;margin:0 0 8px;font-weight:700;transition:background .3s}
+.uc .mono,.ual .mono{font-weight:700}
+.regs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.reg{background:var(--soft);border-radius:12px;padding:4px 6px;text-align:center;font-weight:800;transition:background .3s}
+.reg b{display:block;font:800 20px "JetBrains Mono",monospace}
+.hot{background:var(--hl)!important}
+.mem{display:grid;grid-template-columns:2.6em 1fr;gap:2px 8px;font:600 13.5px/1.6 "JetBrains Mono",monospace}
+.mem .a{color:var(--mute);text-align:right}
+.mem .v{border-radius:6px;padding:0 6px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.mem .v.pc{box-shadow:inset 3px 0 0 var(--c)}
+.mem .v.hot{background:var(--hl)}
+.mem .sep{grid-column:1/-1;border-top:2px dashed var(--line);margin:4px 0}
+.mem input{width:5em;min-height:32px;padding:2px 6px;font:700 14px "JetBrains Mono",monospace;border-radius:8px;border:2px solid var(--line);background:var(--page)}
+.busl{text-align:center;font-weight:800;color:var(--mute);margin:6px 0}
+.busl.go{color:var(--c);animation:blink .5s}
+@keyframes blink{50%{opacity:.3}}
+textarea.asm{width:100%;min-height:190px;font:600 14.5px/1.5 "JetBrains Mono",monospace;padding:10px 12px;border-radius:14px;border:3px solid var(--line);background:var(--page);resize:vertical;white-space:pre}
+.phase{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.phase span{padding:4px 10px;border-radius:999px;background:var(--soft);font-weight:800;font-size:14px}
+.phase span.on{background:var(--c);color:#fff}
+/* terminal */
+.term{background:#120c2b;color:#e8e3ff;border-radius:16px;padding:10px 12px;font:600 14.5px/1.5 "JetBrains Mono",monospace;height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .p{color:#9be37a}.term .e{color:#ff9f95}.term .d{color:#8fc3ff;font-weight:800}.term .x{color:#9be37a;font-weight:800}
+.tin{display:flex;gap:6px;margin:8px 0}
+.tin input{flex:1;font:700 16px "JetBrains Mono",monospace;min-height:48px;border-radius:12px;border:3px solid var(--line);background:var(--page);padding:6px 10px}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.keys button{min-height:40px;padding:4px 10px;border-radius:10px;background:var(--soft);border:2px solid var(--line);font:700 14px "JetBrains Mono",monospace}
+.tree{font:600 14px/1.65 "JetBrains Mono",monospace;background:var(--soft);border-radius:14px;padding:8px 10px;overflow:auto;white-space:pre}
+.tree .cur{background:var(--hl);border-radius:6px;font-weight:800}
+.tree .m{color:var(--mute);font-size:12.5px}
+.mis{list-style:none;padding:0;margin:6px 0}
+.mis li{padding:6px 10px;border-radius:12px;margin:0 0 4px;background:var(--soft);font-weight:700}
+.mis li.ok{background:light-dark(#dff5e6,#163d2a);color:var(--good)}
+.mis li.ok::before{content:"✅ "}
+.mis li:not(.ok)::before{content:"⬜ "}
+/* réseau */
+svg.net{width:100%;display:block;background:var(--soft);border-radius:16px;margin:6px 0}
+.net .ln{stroke:var(--off);stroke-width:5;stroke-linecap:round}
+.net .ln.cut{stroke:var(--bad);stroke-dasharray:6 8}
+.net .nd{fill:var(--panel);stroke:var(--ink);stroke-width:3}
+.net .nd.r{fill:light-dark(#e6f4ff,#1e3a5f)}
+.net text{fill:var(--ink);font:800 14px Nunito,sans-serif;text-anchor:middle}
+.net .pk circle{fill:var(--on);stroke:#22124f;stroke-width:2}
+.net .pk text{fill:#22124f;font:800 12px "JetBrains Mono",monospace;dominant-baseline:central}
+.net .pk.lost circle{fill:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center;margin:6px 0;padding:6px;border-radius:14px;background:var(--soft)}
+.chips span{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:3px 8px;font:700 14px "JetBrains Mono",monospace;white-space:pre}
+.chips span i{font-style:normal;color:var(--mute);font-size:12px;margin-right:4px}
+.chrono{list-style:none;padding:0;margin:8px 0;font-weight:700}
+.chrono li{padding:5px 10px;border-radius:10px;margin:0 0 4px;background:var(--soft)}
+.chrono li.s{margin-right:18%}
+.chrono li.a{margin-left:18%;text-align:right}
+.chrono li.k{background:light-dark(#fde2e3,#4a1a24);color:var(--bad)}
+.chrono li.t{background:var(--hl)}
+.encap{display:flex;justify-content:center;margin:8px 0}
+.lay{border:3px solid;border-radius:14px;padding:6px 8px 8px;margin:0;font-weight:800;text-align:center;animation:pop .35s;max-width:100%}
+.lay>.h{font-size:13px;display:block;margin:0 0 4px;overflow-wrap:anywhere}
+.lay.l0{border-color:#c96b00;background:light-dark(#fff3e0,#3d2a10)}
+.lay.l1{border-color:#1f5e8c;background:light-dark(#e3f0fb,#10273d)}
+.lay.l2{border-color:#17793f;background:light-dark(#e3f6ea,#123322)}
+.lay.l3{border-color:#8c2f4f;background:light-dark(#fbe6ee,#3d1424)}
+.lay .data{font:700 14px "JetBrains Mono",monospace;background:var(--panel);border-radius:8px;padding:4px 8px;display:inline-block}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+html.calme .lay{animation:none}
+html.calme .circ .w,html.calme .circ .lamp,html.calme .reg,html.calme .uc{transition:none}
+</style>
+</head>
+<body>
+<div class="top"><div class="col"><a class="home" href="/?nointro"><img src="/icons/goat.svg" alt="">GOAT NSI</a></div></div>
+<main class="col">
+ <h1>🖥️ Architecture et systèmes</h1>
+ <p class="lead">Des portes logiques au réseau : regarde la machine travailler, pas à pas.</p>
+ <p class="chap-h" id="chaph"></p>
+ <nav class="maps" id="maps" aria-label="Chapitres"></nav>
+ <div id="view"></div>
+ <footer>GOAT NSI · par Harry Kancel</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const calme = () => window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : matchMedia("(prefers-reduced-motion:reduce)").matches;
+function say(txt, cls, id = "say") { const s = $(id); if (!s) return; s.textContent = txt; s.className = "say" + (cls ? " " + cls : ""); }
+let timer = null; const stopTimer = () => { clearInterval(timer); timer = null; };
+let raf = null; const stopRaf = () => { cancelAnimationFrame(raf); raf = null; };
+
+const CHAPS = [
+  { id: "portes", t: "Portes logiques", c: "#8a4b00", u: "portes", view: viewPortes },
+  { id: "machine", t: "La machine de von Neumann", c: "#0a5c7a", u: "machine", view: viewMachine },
+  { id: "terminal", t: "Le terminal Linux", c: "#37474f", u: "systeme", view: viewTerminal },
+  { id: "reseau", t: "Paquets et protocoles", c: "#8c2f4f", u: "reseau", view: viewReseau }
+];
+const VUS = () => { try { return JSON.parse(localStorage.getItem("archi-vus") || "[]"); } catch (e) { return []; } };
+
+// ======================= 1. Portes logiques =======================
+const GATES = {
+  ET: { f: (a, b) => a & b, py: "a and b", d: "1 seulement si les deux entrées valent 1." },
+  OU: { f: (a, b) => a | b, py: "a or b", d: "1 dès qu'au moins une entrée vaut 1." },
+  NON: { f: a => 1 - a, py: "not a", d: "inverse l'entrée : 0 devient 1, 1 devient 0.", one: 1 },
+  XOR: { f: (a, b) => a ^ b, py: "a ^ b", d: "1 si les deux entrées sont différentes (OU exclusif)." }
+};
+// une porte dessinée dans un repère où les entrées sont en y=40 et y=80 (y=60 pour NON) et la sortie en y=60
+function gateSvg(k, a, b, s, dx = 0, dy = 0, xout = 190) {
+  const w = (on, d) => `<path class="w${on ? " on" : ""}" d="${d}"/>`;
+  let body, tip;
+  if (k === "ET") { body = `<path class="g" d="M60,25 H100 A35,35 0 0 1 100,95 H60 Z"/>`; tip = 135; }
+  else if (k === "NON") { body = `<path class="g" d="M60,30 L124,60 L60,90 Z"/><circle class="g" cx="131" cy="60" r="7"/>`; tip = 138; }
+  else { body = `<path class="g" d="M55,25 Q78,60 55,95 Q115,95 140,60 Q115,25 55,25 Z"/>` + (k === "XOR" ? `<path class="gl" d="M43,25 Q66,60 43,95"/>` : ""); tip = 140; }
+  const ins = k === "NON" ? w(a, "M30,60 H62") : w(a, "M30,40 H" + (k === "ET" ? 60 : 66)) + w(b, "M30,80 H" + (k === "ET" ? 60 : 66));
+  return `<g transform="translate(${dx},${dy})">${ins}${w(s, `M${tip},60 H${xout}`)}${body}</g>`;
+}
+function viewPortes(v) {
+  let g = "ET", A = 0, B = 0, ha = 0, hb = 0, mys = null;
+  const MYST = [["OU", [0, 1, 1, 1]], ["XOR", [0, 1, 1, 0]], ["ET", [0, 0, 0, 1]]];
+  v.innerHTML = `<section class="card" aria-labelledby="h-p"><h2 id="h-p">Une porte logique</h2>
+   <p>Un circuit ne connaît que deux états : <b>1</b> (le courant passe) et <b>0</b>. Une porte calcule une sortie à partir de ses entrées. Choisis une porte, puis touche les entrées.</p>
+   <div class="row" role="group" aria-label="Porte">${Object.keys(GATES).map(k => `<button type="button" class="btn" data-g="${k}" aria-pressed="false">${k}</button>`).join("")}</div>
+   <div class="row" role="group" aria-label="Entrées"><button type="button" class="btn bit" id="pa" aria-pressed="false">a = 0</button><button type="button" class="btn bit" id="pb" aria-pressed="false">b = 0</button></div>
+   <div id="psvg"></div>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <div class="two"><div><h3>Table de vérité</h3><div class="tw"><table class="t" id="ptab"></table></div></div>
+    <div><h3>En Python</h3><pre id="ppy" tabindex="0"></pre></div></div>
+   <p class="memo">Avec des transistors, on fabrique ces portes ; avec des portes, on fabrique des circuits qui calculent… et avec ces circuits, un processeur entier.</p></section>
+   <section class="card" aria-labelledby="h-ha"><h2 id="h-ha">Un circuit qui additionne : le demi-additionneur</h2>
+   <p>Pour calculer a + b sur un bit, il faut deux sorties : la somme <b>s</b> (porte XOR) et la retenue <b>r</b> (porte ET). Touche les entrées.</p>
+   <div class="row" role="group" aria-label="Entrées du demi-additionneur"><button type="button" class="btn bit" id="ha" aria-pressed="false">a = 0</button><button type="button" class="btn bit" id="hb" aria-pressed="false">b = 0</button></div>
+   <div id="hsvg"></div>
+   <p class="say" id="say2" role="status" aria-live="polite"></p>
+   <p class="memo">En mettant des additionneurs côte à côte (la retenue d'un rang entre dans le suivant), on additionne des nombres de 8, 32 ou 64 bits.</p></section>
+   <section class="card" aria-labelledby="h-my"><h2 id="h-my">🎯 La porte mystère</h2>
+   <p>Voici la colonne de sortie d'une porte inconnue. Laquelle est-ce ?</p>
+   <div class="row" role="group" aria-label="Choisis une énigme">${MYST.map((_, i) => `<button type="button" class="btn" data-m="${i}" aria-pressed="false">Énigme ${i + 1}</button>`).join("")}</div>
+   <div id="myst"></div><p class="say" id="say3" role="status" aria-live="polite">Choisis une énigme.</p></section>`;
+  function draw() {
+    const G = GATES[g], s = G.one ? G.f(A) : G.f(A, B);
+    v.querySelectorAll("[data-g]").forEach(x => x.setAttribute("aria-pressed", x.dataset.g === g));
+    $("pa").textContent = `a = ${A}`; $("pa").setAttribute("aria-pressed", !!A);
+    $("pb").textContent = `b = ${B}`; $("pb").setAttribute("aria-pressed", !!B); $("pb").hidden = !!G.one;
+    $("psvg").innerHTML = `<svg class="circ" viewBox="0 0 230 120" role="img" aria-label="Porte ${g} : sortie ${s}">${gateSvg(g, A, B, s)}
+      <text x="8" y="${G.one ? 66 : 46}">a</text>${G.one ? "" : `<text x="8" y="86">b</text>`}<circle class="lamp${s ? " on" : ""}" cx="203" cy="60" r="15"/><text x="197" y="99">s</text></svg>`;
+    const rows = G.one ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+    $("ptab").innerHTML = `<thead><tr><th scope="col">a</th>${G.one ? "" : '<th scope="col">b</th>'}<th scope="col">${g === "NON" ? "NON a" : "a " + g + " b"}</th></tr></thead><tbody>`
+      + rows.map(r => `<tr class="${r[0] === A && (G.one || r[1] === B) ? "in" : ""}">${r.map(x => `<td>${x}</td>`).join("")}<td>${G.one ? G.f(r[0]) : G.f(r[0], r[1])}</td></tr>`).join("") + "</tbody>";
+    const T = x => x ? "True" : "False", pyv = g === "XOR" ? s ? "True" : "False" : T(s);
+    $("ppy").textContent = `a = ${T(A)}${G.one ? "" : `\nb = ${T(B)}`}\ns = ${G.py}\nprint(s)   # ${pyv}`;
+    say(`Porte ${g} : ${G.d} Ici, ${G.one ? `a = ${A}` : `a = ${A} et b = ${B}`} donc s = ${s}.`, s ? "ok" : "");
+  }
+  function drawHa() {
+    const s = ha ^ hb, r = ha & hb;
+    $("ha").textContent = `a = ${ha}`; $("ha").setAttribute("aria-pressed", !!ha); $("hb").textContent = `b = ${hb}`; $("hb").setAttribute("aria-pressed", !!hb);
+    const w = (on, d) => `<path class="w${on ? " on" : ""}" d="${d}"/>`;
+    $("hsvg").innerHTML = `<svg class="circ" viewBox="0 0 280 205" role="img" aria-label="Demi-additionneur : s = ${s}, r = ${r}">
+      ${w(ha, "M28,40 H60")}${w(ha, "M48,40 V140 H60")}${w(hb, "M28,80 H60")}${w(hb, "M36,80 V180 H60")}
+      <circle class="dot${ha ? " on" : ""}" cx="48" cy="40" r="6"/><circle class="dot${hb ? " on" : ""}" cx="36" cy="80" r="6"/>
+      ${gateSvg("XOR", ha, hb, s, 30, 0, 215)}${gateSvg("ET", ha, hb, r, 30, 100, 215)}
+      <text x="6" y="46">a</text><text x="6" y="86">b</text><text x="104" y="66" style="font-size:13px">XOR</text><text x="98" y="166" style="font-size:13px">ET</text>
+      <circle class="lamp${s ? " on" : ""}" cx="250" cy="60" r="15"/><text x="244" y="99">s</text><circle class="lamp${r ? " on" : ""}" cx="250" cy="160" r="15"/><text x="244" y="199">r</text></svg>`;
+    say(`${ha} + ${hb} = ${ha + hb}, en binaire ${r}${s} : la somme s vaut ${s}, la retenue r vaut ${r}.${r ? " On pose 0 et on retient 1 !" : ""}`, r ? "ok" : "", "say2");
+  }
+  function drawMyst(i) {
+    mys = i; v.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", +x.dataset.m === i));
+    const out = MYST[i][1];
+    $("myst").innerHTML = `<div class="tw"><table class="t"><thead><tr><th scope="col">a</th><th scope="col">b</th><th scope="col">s</th></tr></thead><tbody>${[[0, 0], [0, 1], [1, 0], [1, 1]].map((r, k) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${out[k]}</td></tr>`).join("")}</tbody></table></div>
+      <div class="row" role="group" aria-label="Ta réponse">${["ET", "OU", "XOR"].map(k => `<button type="button" class="btn" data-r="${k}">C'est ${k}</button>`).join("")}</div>`;
+    say("Compare avec les tables de vérité que tu connais.", "", "say3");
+  }
+  v.querySelectorAll("[data-g]").forEach(x => x.onclick = () => { g = x.dataset.g; draw(); });
+  $("pa").onclick = () => { A ^= 1; draw(); }; $("pb").onclick = () => { B ^= 1; draw(); };
+  $("ha").onclick = () => { ha ^= 1; drawHa(); }; $("hb").onclick = () => { hb ^= 1; drawHa(); };
+  v.querySelectorAll("[data-m]").forEach(x => x.onclick = () => drawMyst(+x.dataset.m));
+  $("myst").onclick = e => { const b = e.target.closest("[data-r]"); if (!b || mys === null) return; const ok = b.dataset.r === MYST[mys][0];
+    say(ok ? `✅ Bravo, c'est la porte ${MYST[mys][0]} !` : `Non : la porte ${b.dataset.r} ne donne pas cette colonne. Regarde la dernière ligne (1, 1).`, ok ? "ok" : "ko", "say3"); };
+  draw(); drawHa();
+}
+
+// ======================= 2. Machine de von Neumann =======================
+const PROGS = {
+  "Addition": { src: "LDR R0, 20\nLDR R1, 21\nADD R2, R0, R1\nSTR R2, 22\nHALT", data: [7, 12, 0, 0] },
+  "Boucle": { src: "      MOV R0, #0\n      MOV R1, #3\nboucle:\n      ADD R0, R0, #2\n      SUB R1, R1, #1\n      CMP R1, #0\n      BNE boucle\n      HALT", data: [0, 0, 0, 0] },
+  "Maximum": { src: "      LDR R0, 20\n      LDR R1, 21\n      CMP R0, R1\n      BGT fin\n      MOV R0, R1\nfin:\n      STR R0, 22\n      HALT", data: [8, 13, 0, 0] }
+};
+const DATA0 = 20, NDATA = 4, NPROG = 20;
+function assemble(src) {
+  const ins = [], labels = {}, err = [];
+  src.split("\n").forEach((raw, n) => {
+    let l = raw.replace(/(;|\/\/).*$/, "").trim(); if (!l) return;
+    const m = l.match(/^([A-Za-z_]\w*)\s*:\s*(.*)$/);
+    if (m) { if (labels[m[1].toLowerCase()] !== undefined) err.push(`Ligne ${n + 1} : l'étiquette « ${m[1]} » existe déjà.`); labels[m[1].toLowerCase()] = ins.length; l = m[2].trim(); if (!l) return; }
+    const sp = l.match(/^(\w+)\s*(.*)$/), op = sp[1].toUpperCase(), args = sp[2] ? sp[2].split(",").map(x => x.trim()) : [];
+    ins.push({ op, args, txt: `${op}${args.length ? " " + args.join(", ") : ""}`, line: n + 1 });
+  });
+  if (ins.length > NPROG) err.push(`Le programme a ${ins.length} instructions : ${NPROG} au maximum (cases 0 à ${NPROG - 1}).`);
+  const R = x => /^R[0-3]$/i.test(x), I = x => /^#-?\d+$/.test(x), A = x => /^\d+$/.test(x) && +x >= DATA0 && +x < DATA0 + NDATA;
+  const need = (i, ok, msg) => { if (!ok) err.push(`Ligne ${i.line} (${i.txt}) : ${msg}`); };
+  ins.forEach(i => {
+    const a = i.args;
+    switch (i.op) {
+      case "MOV": need(i, a.length === 2 && R(a[0]) && (R(a[1]) || I(a[1])), "il faut MOV Rx, #nombre ou MOV Rx, Ry."); break;
+      case "LDR": case "STR": need(i, a.length === 2 && R(a[0]) && A(a[1]), `il faut ${i.op} Rx, adresse (adresse de ${DATA0} à ${DATA0 + NDATA - 1}).`); break;
+      case "ADD": case "SUB": need(i, a.length === 3 && R(a[0]) && R(a[1]) && (R(a[2]) || I(a[2])), `il faut ${i.op} Rx, Ry, Rz ou ${i.op} Rx, Ry, #nombre.`); break;
+      case "CMP": need(i, a.length === 2 && R(a[0]) && (R(a[1]) || I(a[1])), "il faut CMP Rx, Ry ou CMP Rx, #nombre."); break;
+      case "B": case "BEQ": case "BNE": case "BGT": case "BLT": need(i, a.length === 1 && labels[a[0].toLowerCase()] !== undefined, `l'étiquette « ${a[0] || ""} » n'existe pas.`); break;
+      case "HALT": need(i, a.length === 0, "HALT s'écrit seul."); break;
+      default: err.push(`Ligne ${i.line} : instruction « ${i.op} » inconnue. Connues : MOV, LDR, STR, ADD, SUB, CMP, B, BEQ, BNE, BGT, BLT, HALT.`);
+    }
+  });
+  return { ins, labels, err };
+}
+function viewMachine(v) {
+  v.innerHTML = `<section class="card" aria-labelledby="h-m"><h2 id="h-m">La machine de von Neumann, pas à pas</h2>
+   <p>Le <b>programme</b> et les <b>données</b> sont dans la même mémoire. Le processeur répète : <b>chercher</b> l'instruction (case n° CO), la <b>décoder</b>, l'<b>exécuter</b>. Avance phase par phase.</p>
+   <div class="row"><label for="mprog" style="font-weight:800">Programme :</label><select id="mprog">${Object.keys(PROGS).map(k => `<option>${k}</option>`).join("")}<option value="">(le mien)</option></select></div>
+   <div class="row"><button type="button" class="btn main" id="mstep">Phase suivante ▶</button><button type="button" class="btn" id="minst">Instruction entière ⏭</button><button type="button" class="btn" id="mplay">⏯ Lecture</button><button type="button" class="btn" id="mreset">↺ Recommencer</button></div>
+   <div class="phase" aria-hidden="true"><span data-ph="0">1. Chercher</span><span data-ph="1">2. Décoder</span><span data-ph="2">3. Exécuter</span></div>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <div class="mach">
+    <div class="box cpu"><h3>Processeur</h3>
+     <div class="uc" id="muc"></div>
+     <div class="ual" id="mual"></div>
+     <div class="regs" id="mregs"></div>
+     <div class="busl" id="mbus" aria-hidden="true">⇅ bus ⇅</div></div>
+    <div class="box"><h3>Mémoire</h3><div class="mem" id="mmem"></div></div>
+   </div>
+   <h3>Le programme en assembleur</h3>
+   <label for="masm" class="lead" style="display:block">Tu peux le modifier : la mémoire est rechargée.</label>
+   <textarea class="asm" id="masm" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <p class="memo">MOV R0, #5 : R0 ← 5 · LDR R0, 20 : R0 ← case 20 · STR R0, 22 : case 22 ← R0 · ADD R2, R0, R1 : R2 ← R0 + R1 (SUB : −) · CMP R0, R1 puis BEQ / BNE / BGT / BLT étiquette : sauter si =, ≠, >, < · B étiquette : sauter toujours · HALT : arrêt.</p></section>`;
+  let P, st;
+  const val = x => /^#/.test(x) ? +x.slice(1) : st.r[+x[1]];
+  const nm = x => x === undefined ? "" : /^#/.test(x) ? x.slice(1) : x.toUpperCase();
+  function load(keepData) {
+    stopTimer();
+    P = assemble($("masm").value);
+    const data = keepData && st ? st.d.slice() : ((PROGS[$("mprog").value] || {}).data || [0, 0, 0, 0]).slice();
+    st = { pc: 0, ri: null, r: [0, 0, 0, 0], d: data, cmp: null, ph: 0, halt: false, n: 0, hot: {} };
+    draw();
+    if (P.err.length) say("⚠️ " + P.err[0], "ko");
+    else say(`Le programme (${P.ins.length} instructions) est rangé dans les cases 0 à ${P.ins.length - 1}, les données dans les cases ${DATA0} à ${DATA0 + NDATA - 1}. CO vaut 0 : touche « Phase suivante ».`);
+  }
+  function draw() {
+    const h = st.hot;
+    v.querySelectorAll("[data-ph]").forEach(x => x.classList.toggle("on", !st.halt && +x.dataset.ph === st.ph));
+    $("muc").innerHTML = `Unité de commande<br>CO = <span class="mono">${st.pc}</span> · RI = <span class="mono">${st.ri ? esc(st.ri.txt) : "—"}</span>`;
+    $("muc").classList.toggle("hot", !!h.uc);
+    $("mual").innerHTML = `UAL : <span class="mono">${h.ual ? esc(h.ual) : "—"}</span>${st.cmp ? `<br><span style="font-size:14px">Dernière comparaison : ${st.cmp[0]} et ${st.cmp[1]}</span>` : ""}`;
+    $("mual").classList.toggle("hot", !!h.ual);
+    $("mregs").innerHTML = st.r.map((x, i) => `<div class="reg${h.reg === i ? " hot" : ""}">R${i}<b>${x}</b></div>`).join("");
+    $("mbus").classList.toggle("go", !!h.bus && !calme());
+    const n = Math.max(P.ins.length, 1);
+    $("mmem").innerHTML = P.ins.map((ins, a) => `<span class="a">${a}</span><span class="v${a === st.pc && !st.halt ? " pc" : ""}${h.mem === a ? " hot" : ""}" title="${esc(ins.txt)}">${esc(ins.txt)}</span>`).join("")
+      + (n < NPROG ? `<span class="a">…</span><span class="v" style="color:var(--mute)">(vide jusqu'à ${NPROG - 1})</span>` : "")
+      + `<div class="sep"></div>` + st.d.map((x, i) => `<span class="a">${DATA0 + i}</span><span class="v${h.mem === DATA0 + i ? " hot" : ""}"><input type="number" data-d="${i}" value="${x}" aria-label="Case mémoire ${DATA0 + i}"></span>`).join("");
+  }
+  const PYOP = { ADD: "+", SUB: "-" };
+  function phase() {
+    if (P.err.length) { say("⚠️ " + P.err[0], "ko"); return false; }
+    if (st.halt) { say(`Programme terminé après ${st.n} instructions. Touche « Recommencer » pour le relancer.`, "ok"); return false; }
+    if (st.n > 300) { st.halt = true; draw(); say("Plus de 300 instructions : le programme tourne sans doute en rond (boucle infinie). Arrêt.", "ko"); return false; }
+    st.hot = {};
+    if (st.ph === 0) {
+      if (st.pc >= P.ins.length) { st.halt = true; draw(); say(`La case ${st.pc} est vide : il n'y a plus d'instruction. Il manque un HALT ?`, "ko"); return false; }
+      st.ri = P.ins[st.pc]; st.hot = { mem: st.pc, uc: 1, bus: 1 }; st.ph = 1; draw();
+      say(`1. Chercher : l'unité de commande lit la case ${st.pc} (la valeur de CO) et copie l'instruction « ${st.ri.txt} » dans son registre d'instruction RI.`);
+      return true;
+    }
+    const i = st.ri, a = i.args;
+    if (st.ph === 1) {
+      const D = { MOV: `copier ${nm(a[1])} dans ${nm(a[0])}`, LDR: `charger la case ${a[1]} de la mémoire dans ${nm(a[0])}`, STR: `ranger ${nm(a[0])} dans la case ${a[1]} de la mémoire`,
+        ADD: `l'UAL va calculer ${nm(a[1])} + ${nm(a[2] || "")} et mettre le résultat dans ${nm(a[0])}`, SUB: `l'UAL va calculer ${nm(a[1])} − ${nm(a[2] || "")} et mettre le résultat dans ${nm(a[0])}`,
+        CMP: `l'UAL va comparer ${nm(a[0])} et ${nm(a[1] || "")}`, B: `sauter à l'étiquette ${a[0]}`, BEQ: `sauter à ${a[0]} si la dernière comparaison a trouvé deux valeurs égales`,
+        BNE: `sauter à ${a[0]} si la dernière comparaison a trouvé deux valeurs différentes`, BGT: `sauter à ${a[0]} si la première valeur comparée était plus grande`, BLT: `sauter à ${a[0]} si la première valeur comparée était plus petite`, HALT: "arrêter le programme" };
+      st.hot = { uc: 1 }; st.ph = 2; draw(); say(`2. Décoder : ${i.op} veut dire ${D[i.op]}.`); return true;
+    }
+    // exécution
+    let t = "", next = st.pc + 1, py = "";
+    switch (i.op) {
+      case "MOV": { const r = +a[0][1]; st.r[r] = val(a[1]); st.hot = { reg: r }; t = `R${r} ← ${st.r[r]}`; py = `r${r} = ${/^#/.test(a[1]) ? a[1].slice(1) : "r" + a[1][1]}`; break; }
+      case "LDR": { const r = +a[0][1], ad = +a[1]; st.r[r] = st.d[ad - DATA0]; st.hot = { reg: r, mem: ad, bus: 1 }; t = `la case ${ad} contient ${st.r[r]} : R${r} ← ${st.r[r]} (par le bus)`; break; }
+      case "STR": { const r = +a[0][1], ad = +a[1]; st.d[ad - DATA0] = st.r[r]; st.hot = { mem: ad, bus: 1 }; t = `case ${ad} ← ${st.r[r]} (par le bus)`; break; }
+      case "ADD": case "SUB": { const r = +a[0][1], x = val(a[1]), y = val(a[2]), z = i.op === "ADD" ? x + y : x - y; st.r[r] = z; st.hot = { reg: r, ual: `${x} ${PYOP[i.op]} ${y} = ${z}` }; t = `l'UAL calcule ${x} ${i.op === "ADD" ? "+" : "−"} ${y} = ${z}, et R${r} ← ${z}`; py = `r${r} = r${a[1][1]} ${PYOP[i.op]} ${/^#/.test(a[2]) ? a[2].slice(1) : "r" + a[2][1]}`; break; }
+      case "CMP": { const x = val(a[0]), y = val(a[1]); st.cmp = [x, y]; st.hot = { ual: `${x} ? ${y}` }; t = `l'UAL compare ${x} et ${y} : ${x === y ? "égaux" : x > y ? `${x} > ${y}` : `${x} < ${y}`}. Le résultat est gardé pour le saut qui suit`; break; }
+      case "HALT": st.halt = true; t = "le processeur s'arrête"; next = st.pc; break;
+      default: {
+        const c = st.cmp || [0, 0], go = { B: true, BEQ: c[0] === c[1], BNE: c[0] !== c[1], BGT: c[0] > c[1], BLT: c[0] < c[1] }[i.op];
+        if (go) next = P.labels[a[0].toLowerCase()];
+        st.hot = { uc: 1 }; t = i.op === "B" ? `on saute à ${a[0]} (case ${next})` : go ? `la condition est vraie : on saute à ${a[0]} (case ${next})` : `la condition est fausse : pas de saut, on continue`;
+      }
+    }
+    st.n++; st.pc = next; st.ph = 0; draw();
+    say(`3. Exécuter : ${t}.${st.halt ? ` Fin, après ${st.n} instructions.` : ` CO passe à ${st.pc}.`}${py ? ` En Python : ${py}` : ""}`, st.halt ? "ok" : "");
+    return !st.halt;
+  }
+  $("mstep").onclick = () => { stopTimer(); phase(); };
+  $("minst").onclick = () => { stopTimer(); if (st.ph === 0) phase(); while (st.ph !== 0 && phase()); };
+  $("mplay").onclick = () => { if (timer) { stopTimer(); return; } if (st.halt) load(); timer = setInterval(() => { if (!$("mstep") || !phase()) stopTimer(); }, calme() ? 350 : 1100); };
+  $("mreset").onclick = () => load();
+  $("mprog").onchange = () => { const p = PROGS[$("mprog").value]; if (p) $("masm").value = p.src; load(); };
+  $("masm").oninput = () => { $("mprog").value = Object.keys(PROGS).find(k => PROGS[k].src === $("masm").value) || ""; load(true); };
+  $("mmem").addEventListener("change", e => { const x = e.target.closest("[data-d]"); if (!x) return; st.d[+x.dataset.d] = Math.trunc(+x.value) || 0; });
+  $("masm").value = PROGS.Addition.src; load();
+}
+
+// ======================= 3. Terminal Linux =======================
+const HOME = "/home/lina";
+function fs0() {
+  const f = (txt, mode = "rw-r--r--", own = "lina") => ({ t: "f", txt, mode, own });
+  const d = (ch, mode = "rwxr-xr-x", own = "lina") => ({ t: "d", ch, mode, own });
+  return d({
+    etc: d({ hostname: f("goat\n", "rw-r--r--", "root") }, "rwxr-xr-x", "root"),
+    home: d({ lina: d({
+      nsi: d({ "tp1.py": f('print("Bonjour")\n'), "brouillon.py": f("# à finir\n"), "notes.txt": f("Lina 15\nTom 9\n") }),
+      photos: d({ "chat.png": f("(une image de chat 🐈)\n") }),
+      "script.sh": f("echo Bonjour depuis script.sh !\n")
+    }) }, "rwxr-xr-x", "root"),
+    tmp: d({}, "rwxrwxrwx", "root")
+  }, "rwxr-xr-x", "root");
+}
+function viewTerminal(v) {
+  const MIS = [
+    ["Affiche le dossier où tu es (pwd).", s => s.last === "pwd"],
+    ["Va dans le dossier nsi.", s => s.cwd === HOME + "/nsi"],
+    ["Liste le contenu de nsi avec les droits (ls -l).", s => s.lsl === HOME + "/nsi"],
+    ["Crée un dossier projet dans nsi.", s => (s.get(HOME + "/nsi/projet") || {}).t === "d"],
+    ["Renomme brouillon.py en tp2.py.", s => s.get(HOME + "/nsi/tp2.py") && !s.get(HOME + "/nsi/brouillon.py") || !!s.get(HOME + "/nsi/projet/tp2.py")],
+    ["Déplace tp2.py dans le dossier projet.", s => !!s.get(HOME + "/nsi/projet/tp2.py")],
+    ["Lance ./script.sh depuis ~. Refusé ? Donne-toi le droit x, puis relance-le.", s => s.ran],
+    ["Empêche les autres de lire notes.txt.", s => { const n = s.find("notes.txt"); return n && n.mode[6] === "-"; }]
+  ];
+  v.innerHTML = `<section class="card" aria-labelledby="h-t"><h2 id="h-t">Le terminal Linux</h2>
+   <p>Tu es <b>lina</b>, sur la machine <b>goat</b>. Tape des commandes : l'arborescence se met à jour à côté. Ici, aucun risque : c'est un faux système, rien ne s'efface pour de vrai.</p>
+   <div class="two"><div>
+    <div class="term" id="tout" role="log" aria-live="polite" aria-label="Terminal" tabindex="0"></div>
+    <form class="tin" id="tform"><label for="tin" class="sr" style="position:absolute;left:-9999px">Commande</label><input id="tin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="ls"><button class="btn main" type="submit">Entrée</button></form>
+    <div class="keys" id="tkeys">${["ls", "ls -l", "cd ", "cd ..", "pwd", "mkdir ", "mv ", "cat ", "chmod ", "./script.sh", "help", "~", "/"].map(k => `<button type="button" data-k="${esc(k)}">${esc(k.trim())}</button>`).join("")}</div>
+   </div><div><h3>L'arborescence</h3><div class="tree" id="ttree" tabindex="0" role="region" aria-label="Arborescence des fichiers"></div></div></div>
+   <h3>🎯 Missions <span id="tnb" class="lead"></span></h3><ol class="mis" id="tmis"></ol>
+   <div class="row"><button type="button" class="btn" id="treset">↺ Tout remettre à zéro</button></div>
+   <p class="memo">pwd · ls (-l pour les droits) · cd dossier · cd .. · mkdir nom · touch fichier · cat fichier · cp source copie · mv ancien nouveau · rm fichier (rm -r dossier) · chmod u+x fichier · echo texte > fichier. Un chemin qui commence par / est absolu ; ~ est ton dossier personnel.</p></section>`;
+  let root, cwd, S, hist = [], hi = 0;
+  const out = $("tout");
+  const print = (html) => { out.insertAdjacentHTML("beforeend", html + "\n"); out.scrollTop = out.scrollHeight; };
+  const short = p => p === HOME ? "~" : p.startsWith(HOME + "/") ? "~" + p.slice(HOME.length) : p;
+  const prompt = () => `<span class="p">lina@goat:${esc(short(cwd))}$</span> `;
+  function resolve(p) {
+    if (!p) return cwd;
+    let parts = p.startsWith("/") ? [] : p === "~" || p.startsWith("~/") ? HOME.split("/").filter(Boolean) : cwd.split("/").filter(Boolean);
+    if (p === "~" || p.startsWith("~/")) p = p.slice(1);
+    for (const x of p.split("/")) { if (!x || x === ".") continue; if (x === "..") parts.pop(); else parts.push(x); }
+    return "/" + parts.join("/");
+  }
+  function get(path) { let n = root; for (const x of path.split("/").filter(Boolean)) { if (!n || n.t !== "d" || !n.ch[x]) return null; n = n.ch[x]; } return n; }
+  const parent = p => p.slice(0, p.lastIndexOf("/")) || "/";
+  const base = p => p.slice(p.lastIndexOf("/") + 1);
+  const can = (n, k) => { const m = n.own === "lina" ? n.mode.slice(0, 3) : n.mode.slice(6, 9); return m["rwx".indexOf(k)] === k; };
+  function find(name, n = root) { if (n.t !== "d") return null; for (const [k, c] of Object.entries(n.ch)) { if (k === name && c.t === "f") return c; const r = find(name, c); if (r) return r; } return null; }
+  const E = m => { throw m; };
+  const need = (n, k, p) => { if (!can(n, k)) E(`${p} : Permission non accordée (il manque le droit ${k})`); };
+  function chmod(mode, n) {
+    if (/^[0-7]{3}$/.test(mode)) { n.mode = [...mode].map(c => { const b = +c; return (b & 4 ? "r" : "-") + (b & 2 ? "w" : "-") + (b & 1 ? "x" : "-"); }).join(""); return; }
+    const m = n.mode.split("");
+    for (const part of mode.split(",")) {
+      const r = part.match(/^([ugoa]*)([+\-=])([rwx]*)$/); if (!r) E(`chmod : mode « ${mode} » incorrect (exemples : u+x, o-r, g+w, 755)`);
+      const who = (r[1] || "a").replace("a", "ugo");
+      for (const w of who) { const o = { u: 0, g: 3, o: 6 }[w];
+        "rwx".split("").forEach((k, j) => { const has = r[3].includes(k); if (r[2] === "+" && has) m[o + j] = k; if (r[2] === "-" && has) m[o + j] = "-"; if (r[2] === "=") m[o + j] = has ? k : "-"; }); }
+    }
+    n.mode = m.join("");
+  }
+  const lsLine = (name, n) => `${n.t === "d" ? "d" : "-"}${n.mode} ${n.own.padEnd(4)} ${n.t === "d" ? `<span class="d">${esc(name)}/</span>` : n.mode[2] === "x" ? `<span class="x">${esc(name)}*</span>` : esc(name)}`;
+  function run(line) {
+    const redir = line.match(/^(.*?)\s*(>>?)\s*(\S+)\s*$/);
+    let args = (redir ? redir[1] : line).trim().split(/\s+/).filter(Boolean);
+    const cmd = args.shift(); if (!cmd) E("Il manque une commande avant >."); S.last = cmd + (args.length ? " " + args.join(" ") : "");
+    const flags = args.filter(a => /^-[a-zA-Z]+$/.test(a)).join(""), pos = args.filter(a => !/^-[a-zA-Z]+$/.test(a));
+    const res = [];
+    const p0 = pos[0] && resolve(pos[0]);
+    switch (cmd) {
+      case "pwd": res.push(esc(cwd)); break;
+      case "whoami": res.push("lina"); break;
+      case "clear": out.innerHTML = ""; return;
+      case "help": res.push("Commandes : pwd, ls [-l], cd, mkdir, touch, cat, echo, cp, mv, rm [-r], chmod, tree, whoami, clear, ./script.sh"); break;
+      case "cd": { const p = pos[0] ? p0 : HOME, n = get(p); if (!n) E(`cd : ${pos[0]} : Aucun fichier ou dossier de ce nom`); if (n.t !== "d") E(`cd : ${pos[0]} : N'est pas un dossier`); need(n, "x", "cd : " + pos[0]); cwd = p; break; }
+      case "ls": { const p = p0 || cwd, n = get(p); if (!n) E(`ls : impossible d'accéder à '${pos[0]}' : Aucun fichier ou dossier de ce nom`);
+        if (n.t === "f") { res.push(flags.includes("l") ? lsLine(base(p), n) : esc(base(p))); break; }
+        need(n, "r", "ls : " + (pos[0] || "."));
+        const ks = Object.keys(n.ch).sort();
+        if (flags.includes("l")) { res.push(...ks.map(k => lsLine(k, n.ch[k]))); S.lsl = p; } else if (ks.length) res.push(ks.map(k => n.ch[k].t === "d" ? `<span class="d">${esc(k)}</span>` : n.ch[k].mode[2] === "x" ? `<span class="x">${esc(k)}</span>` : esc(k)).join("  "));
+        break; }
+      case "mkdir": case "touch": {
+        if (!pos.length) E(`${cmd} : il manque un nom`);
+        for (const a of pos) { const p = resolve(a), dad = get(parent(p)); if (!dad || dad.t !== "d") E(`${cmd} : ${a} : dossier parent introuvable`);
+          if (dad.ch[base(p)]) { if (cmd === "mkdir") E(`mkdir : impossible de créer le dossier « ${a} » : Le fichier existe`); continue; }
+          need(dad, "w", `${cmd} : ${a}`); dad.ch[base(p)] = cmd === "mkdir" ? { t: "d", ch: {}, mode: "rwxr-xr-x", own: "lina" } : { t: "f", txt: "", mode: "rw-r--r--", own: "lina" }; }
+        break; }
+      case "cat": { if (!pos.length) E("cat : il manque un fichier"); for (const a of pos) { const n = get(resolve(a)); if (!n) E(`cat : ${a} : Aucun fichier ou dossier de ce nom`); if (n.t === "d") E(`cat : ${a} : est un dossier`); need(n, "r", "cat : " + a); res.push(esc(n.txt.replace(/\n$/, ""))); } break; }
+      case "echo": res.push(esc(pos.join(" ").replace(/^["']|["']$/g, ""))); break;
+      case "rm": {
+        if (!pos.length) E("rm : il manque un nom");
+        for (const a of pos) { const p = resolve(a), n = get(p); if (!n) E(`rm : impossible de supprimer '${a}' : Aucun fichier ou dossier de ce nom`);
+          if (n.t === "d" && !flags.includes("r")) E(`rm : impossible de supprimer '${a}' : est un dossier (utilise rm -r)`);
+          if (p === "/" || (cwd + "/").startsWith(p + "/")) E(`rm : refusé : tu es dans ce dossier (ou dedans)`);
+          const dad = get(parent(p)); need(dad, "w", "rm : " + a); delete dad.ch[base(p)]; }
+        break; }
+      case "mv": case "cp": {
+        if (pos.length !== 2) E(`${cmd} : il faut deux noms : ${cmd} source destination`);
+        const sp = resolve(pos[0]), n = get(sp); if (!n) E(`${cmd} : '${pos[0]}' : Aucun fichier ou dossier de ce nom`);
+        if (cmd === "cp" && n.t === "d") E("cp : pour copier un dossier, il faudrait cp -r (pas disponible ici)");
+        let dp = resolve(pos[1]); const dn = get(dp); if (dn && dn.t === "d") dp = dp + "/" + base(sp);
+        if (cmd === "mv" && n.t === "d" && (dp + "/").startsWith(sp + "/")) E("mv : impossible de déplacer un dossier dans lui-même");
+        const dad = get(parent(dp)); if (!dad || dad.t !== "d") E(`${cmd} : '${pos[1]}' : dossier introuvable`);
+        need(dad, "w", `${cmd} : ${pos[1]}`); if (cmd === "cp") need(n, "r", "cp : " + pos[0]);
+        if (cmd === "mv") { const sd = get(parent(sp)); need(sd, "w", "mv : " + pos[0]); delete sd.ch[base(sp)]; dad.ch[base(dp)] = n; if ((cwd + "/").startsWith(sp + "/")) cwd = dp + cwd.slice(sp.length); }
+        else dad.ch[base(dp)] = { t: "f", txt: n.txt, mode: n.mode, own: "lina" };
+        break; }
+      case "chmod": { if (pos.length < 2) E("chmod : il faut un mode et un fichier, par exemple chmod u+x script.sh"); const n = get(resolve(pos[1])); if (!n) E(`chmod : '${pos[1]}' : Aucun fichier ou dossier de ce nom`); if (n.own !== "lina") E(`chmod : '${pos[1]}' : Opération non permise (ce n'est pas à toi)`); chmod(pos[0], n); break; }
+      case "tree": res.push(treeTxt(get(cwd), "").map(esc).join("\n") || "(vide)"); break;
+      case "sudo": E("sudo : pas ici 😉 On évite de travailler en root (l'administrateur) : une erreur peut tout casser.");
+      default:
+        if (cmd && (cmd.startsWith("./") || cmd.startsWith("/") || cmd.startsWith("~/"))) {
+          const n = get(resolve(cmd)); if (!n) E(`${cmd} : Aucun fichier ou dossier de ce nom`); if (n.t === "d") E(`${cmd} : est un dossier`);
+          need(n, "x", cmd);
+          n.txt.split("\n").filter(Boolean).forEach(l => { const m = l.match(/^echo (.*)$/); if (m) res.push(esc(m[1])); });
+          if (base(resolve(cmd)) === "script.sh") S.ran = true;
+        } else if (cmd === "python3" || cmd === "python") res.push("Pour Python, utilise le bac à sable 🐍 : /python/");
+        else E(`${cmd} : commande introuvable. Tape help pour la liste.`);
+    }
+    if (redir) {
+      const p = resolve(redir[3]), dad = get(parent(p)); if (!dad || dad.t !== "d") E(`${redir[3]} : dossier introuvable`);
+      let n = dad.ch[base(p)]; if (n && n.t === "d") E(`${redir[3]} : est un dossier`);
+      if (!n) { need(dad, "w", redir[3]); n = dad.ch[base(p)] = { t: "f", txt: "", mode: "rw-r--r--", own: "lina" }; } else need(n, "w", redir[3]);
+      const txt = res.join("\n").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&") + "\n";
+      n.txt = redir[2] === ">>" ? n.txt + txt : txt; return;
+    }
+    if (res.length) print(res.join("\n"));
+  }
+  function treeTxt(n, pre) {
+    const ks = Object.keys(n.ch).sort(), L = [];
+    ks.forEach((k, i) => { const c = n.ch[k], last = i === ks.length - 1; L.push(pre + (last ? "└── " : "├── ") + k + (c.t === "d" ? "/" : "")); if (c.t === "d") L.push(...treeTxt(c, pre + (last ? "    " : "│   "))); });
+    return L;
+  }
+  function drawTree() {
+    const L = [];
+    (function walk(n, path, pre) {
+      Object.keys(n.ch).sort().forEach((k, i, a) => { const c = n.ch[k], p = path + "/" + k, last = i === a.length - 1;
+        L.push(`<span${p === cwd ? ' class="cur"' : ""}>${esc(pre + (last ? "└─ " : "├─ "))}${c.t === "d" ? "📁" : "📄"} ${esc(k)} <span class="m">${c.t === "d" ? "d" : "-"}${c.mode}</span></span>`);
+        if (c.t === "d") walk(c, p, pre + (last ? "   " : "│  ")); });
+    })(get("/home"), "/home", "");
+    $("ttree").innerHTML = `<span${cwd === "/" ? ' class="cur"' : ""}>📁 /</span>\n<span${cwd === "/home" ? ' class="cur"' : ""}>└─ 📁 home</span>\n` + L.map(l => "   " + l).join("\n")
+      + (cwd.startsWith("/home") || cwd === "/" ? "" : `\n<span class="cur">📁 ${esc(cwd)}</span>`);
+    S.cwd = cwd;
+    const ok = MIS.map(m => m[1](S)); S.done = S.done.map((d, i) => d || ok[i]);
+    $("tmis").innerHTML = MIS.map((m, i) => `<li class="${S.done[i] ? "ok" : ""}">${esc(m[0])}</li>`).join("");
+    const nb = S.done.filter(Boolean).length; $("tnb").textContent = `(${nb}/${MIS.length})`;
+    if (nb === MIS.length && !S.bravo) { S.bravo = 1; print(`<span class="x">🎉 Toutes les missions sont réussies ! Tu sais te servir d'un terminal.</span>`); }
+  }
+  function reset() {
+    root = fs0(); cwd = HOME; S = { last: "", lsl: null, ran: false, done: MIS.map(() => false), get: p => get(p), find: n => find(n) };
+    out.innerHTML = ""; print(`Bienvenue sur goat ! Tape <b>help</b> pour voir les commandes.`); print(prompt().trimEnd()); drawTree();
+  }
+  $("tform").onsubmit = e => {
+    e.preventDefault(); const line = $("tin").value; $("tin").value = "";
+    out.innerHTML = out.innerHTML.replace(/\n?<span class="p">[^<]*<\/span>\s*\n$/, "\n");
+    print(prompt() + esc(line));
+    if (line.trim()) { hist.push(line); hi = hist.length; try { run(line); } catch (m) { if (typeof m !== "string") throw m; print(`<span class="e">${esc(m)}</span>`); } }
+    print(prompt().trimEnd()); drawTree();
+  };
+  $("tin").onkeydown = e => {
+    if (e.key === "ArrowUp" && hi > 0) { hi--; $("tin").value = hist[hi]; e.preventDefault(); }
+    if (e.key === "ArrowDown") { hi = Math.min(hist.length, hi + 1); $("tin").value = hist[hi] || ""; e.preventDefault(); }
+  };
+  $("tkeys").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k, inp = $("tin");
+    if (["~", "/"].includes(k)) inp.value += k; else if (k.endsWith(" ")) inp.value = k; else { inp.value = k; $("tform").requestSubmit(); return; } inp.focus(); };
+  $("treset").onclick = reset;
+  reset();
+}
+
+// ======================= 4. Réseau =======================
+function viewReseau(v) {
+  const N = { A: [34, 110, "PC de Lina"], R1: [120, 110, "R1"], R2: [210, 42, "R2"], R3: [210, 178, "R3"], R4: [300, 110, "R4"], B: [386, 110, "Serveur"] };
+  const LINKS = [["A", "R1"], ["R1", "R2"], ["R1", "R3"], ["R2", "R4"], ["R3", "R4"], ["R4", "B"]];
+  let cut = false, perte = false, busy = false;
+  v.innerHTML = `<section class="card" aria-labelledby="h-r"><h2 id="h-r">Un message, des paquets</h2>
+   <p>Le message est découpé en <b>paquets numérotés</b>. Chaque routeur choisit par où envoyer chaque paquet : ils peuvent prendre des chemins différents et arriver dans le désordre.</p>
+   <div class="row"><label for="rmsg" style="font-weight:800">Message :</label><input type="text" id="rmsg" value="BONJOUR LA NSI !" maxlength="40" style="flex:1"></div>
+   <div class="row"><button type="button" class="btn main" id="rgo">📨 Envoyer</button><button type="button" class="btn" id="rcut" aria-pressed="false">✂️ Couper R1–R2</button><button type="button" class="btn" id="rloss" aria-pressed="false">📉 Réseau qui perd un paquet</button></div>
+   <svg class="net" id="rsvg" viewBox="0 0 420 220" role="img" aria-label="Le réseau : le PC de Lina, les routeurs R1 à R4, le serveur"></svg>
+   <p class="say" id="say" role="status" aria-live="polite"></p>
+   <h3>Arrivés au serveur, dans l'ordre d'arrivée</h3><div class="chips" id="rarr" aria-live="polite"></div>
+   <h3>Remis dans l'ordre par TCP</h3><div class="chips" id="rok"></div>
+   <p class="memo">IP achemine chaque paquet « au mieux », sans garantie. TCP numérote les paquets, les remet dans l'ordre, et redemande ceux qui manquent.</p></section>
+   <section class="card" aria-labelledby="h-e"><h2 id="h-e">L'encapsulation : des enveloppes dans des enveloppes</h2>
+   <p>Pour envoyer une requête web, chaque couche du modèle TCP/IP ajoute son en-tête autour des données de la couche du dessus.</p>
+   <div class="row"><button type="button" class="btn main" id="edown">⬇️ Descendre d'une couche</button><button type="button" class="btn" id="eup">⬆️ Remonter</button></div>
+   <div class="encap" id="ebox"></div><p class="say" id="say2" role="status" aria-live="polite"></p></section>
+   <section class="card" aria-labelledby="h-b"><h2 id="h-b">Le protocole du bit alterné</h2>
+   <p>L'émetteur envoie les trames <b>A, B, C, D</b> une par une, chacune avec un bit (0 ou 1) qui alterne. Il attend l'accusé de réception avant de passer à la suite. Provoque des pertes pour voir comment il s'en sort.</p>
+   <div class="row"><button type="button" class="btn main" id="bgo">Envoyer ▶</button><button type="button" class="btn" id="blf" aria-pressed="false">✗ Perdre la prochaine trame</button><button type="button" class="btn" id="bla" aria-pressed="false">✗ Perdre le prochain accusé</button><button type="button" class="btn" id="breset">↺</button></div>
+   <div class="two"><div class="box"><b>Émetteur</b><br><span id="bse"></span></div><div class="box"><b>Récepteur</b><br><span id="bre"></span></div></div>
+   <ol class="chrono" id="bch" aria-live="polite"></ol>
+   <p class="memo">Le bit permet au récepteur de reconnaître une trame reçue deux fois (son accusé s'était perdu) : il l'ignore, mais renvoie l'accusé.</p></section>`;
+  const svg = $("rsvg");
+  function drawNet(extra = "") {
+    svg.innerHTML = LINKS.map(([a, b]) => `<line class="ln${cut && a === "R1" && b === "R2" ? " cut" : ""}" x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}"/>`).join("")
+      + Object.entries(N).map(([k, [x, y, t]]) => k.startsWith("R") ? `<circle class="nd r" cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y + 5}">${t}</text>` : `<rect class="nd" x="${x - 30}" y="${y - 18}" width="60" height="36" rx="8"/><text x="${x}" y="${y + 36}" style="font-size:12px">${t}</text><text x="${x}" y="${y + 6}">${k === "A" ? "💻" : "🗄️"}</text>`).join("")
+      + `<g id="rpk">${extra}</g>`;
+  }
+  const chip = p => `<span><i>n°${p.n}</i>${esc(p.t.replace(/ /g, "␣"))}</span>`;
+  function send() {
+    if (busy) return; stopRaf();
+    const msg = $("rmsg").value || "BONJOUR"; const P = [];
+    for (let i = 0; i < msg.length; i += 3) P.push({ n: P.length + 1, t: msg.slice(i, i + 3) });
+    const lost = perte ? 1 + Math.floor(Math.random() * P.length) : 0;
+    P.forEach((p, i) => { p.via = cut ? "R3" : (i % 3 === 1 ? "R3" : Math.random() < .3 ? "R3" : "R2"); p.speed = p.via === "R3" ? .7 + Math.random() * .2 : 1 + Math.random() * .3; p.start = i * 0.35; p.lost = p.n === lost; });
+    const arr = [], okDiv = $("rok"); $("rarr").innerHTML = ""; okDiv.innerHTML = "";
+    say(`${P.length} paquets de 3 caractères partent${cut ? " (la liaison R1–R2 est coupée : tout passe par R3)" : ""}…`);
+    busy = true; $("rgo").disabled = true;
+    const route = p => ["A", "R1", p.via, "R4", "B"].map(k => N[k]);
+    const T0 = performance.now(), dur = calme() ? .6 : 2.6;
+    function pos(p, t) { // t en secondes depuis le départ du paquet
+      const R = route(p), f = Math.min(1, Math.max(0, t * p.speed / dur)), segs = R.length - 1, s = Math.min(segs - 1, Math.floor(f * segs)), u = f * segs - s;
+      return [R[s][0] + (R[s + 1][0] - R[s][0]) * u, R[s][1] + (R[s + 1][1] - R[s][1]) * u, f];
+    }
+    function frame(now) {
+      if (!svg.isConnected) return;
+      const t = (now - T0) / 1000; let pk = "";
+      P.forEach(p => {
+        const [x, y, f] = pos(p, t - p.start * (calme() ? .3 : 1));
+        if (p.lost && f >= .5) { if (!p.gone) { p.gone = 1; } if (f < .75) pk += `<g class="pk lost" transform="translate(${x},${y})"><circle r="12"/><text text-anchor="middle">✗</text></g>`; return; }
+        if (f >= 1) { if (!p.in) { p.in = 1; arr.push(p); $("rarr").insertAdjacentHTML("beforeend", chip(p)); } return; }
+        if (f > 0) pk += `<g class="pk" transform="translate(${x},${y})"><circle r="12"/><text text-anchor="middle">${p.n}</text></g>`;
+      });
+      $("rpk").innerHTML = pk;
+      if (arr.length + (lost ? 1 : 0) < P.length) { raf = requestAnimationFrame(frame); return; }
+      finish();
+    }
+    function finish() {
+      $("rpk").innerHTML = "";
+      const desordre = arr.some((p, i) => i && p.n < arr[i - 1].n);
+      if (lost) {
+        say(`⚠️ Le paquet n°${lost} s'est perdu en route ! TCP voit qu'il manque un numéro : il le redemande…`, "ko");
+        setTimeout(() => { if (!svg.isConnected) return; const p = P[lost - 1]; arr.push(p); $("rarr").insertAdjacentHTML("beforeend", chip(p).replace("<span>", '<span style="border-color:var(--bad)">')); done(desordre, true); }, calme() ? 300 : 1300);
+      } else done(desordre, false);
+    }
+    function done(desordre, resent) {
+      okDiv.innerHTML = [...arr].sort((a, b) => a.n - b.n).map(chip).join("") + `<span style="border-color:var(--good)">« ${esc(msg)} »</span>`;
+      say(`✅ Message reconstitué.${desordre ? " Les paquets sont arrivés dans le désordre : TCP les a remis dans l'ordre grâce à leur numéro." : " Cette fois, ils sont arrivés dans l'ordre."}${resent ? " Le paquet perdu a été renvoyé." : ""}`, "ok");
+      busy = false; $("rgo").disabled = false;
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  $("rgo").onclick = send;
+  $("rcut").onclick = () => { cut = !cut; $("rcut").setAttribute("aria-pressed", cut); drawNet(); say(cut ? "La liaison R1–R2 est coupée : les routeurs font passer les paquets par R3. Internet contourne les pannes." : "La liaison R1–R2 est rétablie."); };
+  $("rloss").onclick = () => { perte = !perte; $("rloss").setAttribute("aria-pressed", perte); };
+  drawNet(); say("Touche « Envoyer ».");
+
+  // --- encapsulation ---
+  const LAY = [
+    ["Application · HTTP", "GET /index.html", "La requête du navigateur : « donne-moi la page index.html »."],
+    ["Transport · TCP", "port 52100 → 443 · n° 1", "TCP ajoute les ports (quel programme) et un numéro de segment pour remettre dans l'ordre."],
+    ["Internet · IP", "192.168.1.20 → 76.76.21.21", "IP ajoute les adresses IP de départ et d'arrivée : les routeurs ne lisent que cette enveloppe."],
+    ["Accès au réseau · Wi-Fi", "3c:22:fb:7a:10:05 → box", "La carte Wi-Fi ajoute les adresses MAC pour le saut jusqu'à la box. Puis les bits partent dans les airs !"]
+  ];
+  let lv = 1;
+  function drawEnc() {
+    let h = `<span class="data">${esc(LAY[0][1])}</span>`;
+    for (let i = 0; i < lv; i++) h = `<div class="lay l${i}"><span class="h">${esc(LAY[i][0])}${i ? " · " + esc(LAY[i][1]) : ""}</span>${h}</div>`;
+    $("ebox").innerHTML = h; say(LAY[lv - 1][2], "", "say2");
+    $("edown").disabled = lv === LAY.length; $("eup").disabled = lv === 1;
+  }
+  $("edown").onclick = () => { lv = Math.min(LAY.length, lv + 1); drawEnc(); };
+  $("eup").onclick = () => { lv = Math.max(1, lv - 1); drawEnc(); };
+  drawEnc();
+
+  // --- bit alterné ---
+  const M = ["A", "B", "C", "D"]; let B;
+  function bReset() { B = { i: 0, sb: 0, rb: 0, got: [], ch: [], lf: false, la: false }; drawBit(); }
+  function drawBit() {
+    $("blf").setAttribute("aria-pressed", B.lf); $("bla").setAttribute("aria-pressed", B.la);
+    $("bse").textContent = B.i < M.length ? `Prochaine trame : ${M[B.i]} (bit ${B.sb})` : "Tout est envoyé ✅";
+    $("bre").textContent = `Attend le bit ${B.rb} · Reçu : ${B.got.join(" ") || "rien"}`;
+    $("bch").innerHTML = B.ch.map(([c, t]) => `<li class="${c}">${esc(t)}</li>`).join("");
+    $("bgo").disabled = B.i >= M.length;
+  }
+  $("bgo").onclick = () => {
+    if (B.i >= M.length) return;
+    const x = M[B.i], b = B.sb;
+    B.ch.push(["s", `Émetteur → trame ${x} (bit ${b})`]);
+    if (B.lf) { B.lf = false; B.ch.push(["k", `✗ La trame ${x} se perd !`], ["t", `⏱ Délai dépassé sans accusé : l'émetteur renverra ${x} (bit ${b}). Touche « Envoyer ».`]); drawBit(); return; }
+    if (b === B.rb) { B.got.push(x); B.rb ^= 1; B.ch.push(["a", `Récepteur : bit ${b} attendu ✓ → garde ${x}, répond ACK ${b} ←`]); }
+    else B.ch.push(["a", `Récepteur : bit ${b} déjà reçu → doublon de ${x} ignoré, répond quand même ACK ${b} ←`]);
+    if (B.la) { B.la = false; B.ch.push(["k", `✗ L'accusé ACK ${b} se perd !`], ["t", `⏱ Délai dépassé : l'émetteur ne sait pas que ${x} est arrivée. Il renverra ${x} (bit ${b}).`]); drawBit(); return; }
+    B.ch.push(["s", `Émetteur : ACK ${b} reçu ✓ → trame suivante, le bit passe à ${b ^ 1}`]);
+    B.i++; B.sb ^= 1;
+    if (B.i >= M.length) B.ch.push(["t", `Fin : le récepteur a ${B.got.join(" ")}, chaque trame une seule fois, malgré les pertes.`]);
+    drawBit();
+  };
+  $("blf").onclick = () => { B.lf = !B.lf; drawBit(); };
+  $("bla").onclick = () => { B.la = !B.la; drawBit(); };
+  $("breset").onclick = bReset; $("breset").setAttribute("aria-label", "Recommencer le bit alterné");
+  bReset();
+}
+
+// ======================= navigation =======================
+function route() {
+  stopTimer(); stopRaf();
+  const ci = Math.max(0, CHAPS.findIndex(c => c.id === location.hash.slice(1))), C = CHAPS[ci];
+  document.documentElement.style.setProperty("--c", C.c);
+  document.querySelector('meta[name="theme-color"]').content = C.c;
+  document.title = `${C.t} · Architecture et systèmes · GOAT NSI`;
+  const vus = VUS(); if (!vus.includes(C.id)) { vus.push(C.id); try { localStorage.setItem("archi-vus", JSON.stringify(vus)); } catch (e) {} }
+  $("chaph").textContent = `📚 Chapitre ${ci + 1} sur ${CHAPS.length} · Touche un chapitre, ou glisse pour voir la suite ➜`;
+  $("maps").innerHTML = CHAPS.map((c, i) => `<a href="#${c.id}" ${i === ci ? 'aria-current="page"' : ""}>${vus.includes(c.id) && i !== ci ? "✓ " : ""}${i + 1}. ${c.t}</a>`).join("");
+  const v = $("view"); C.view(v);
+  const N = CHAPS[ci + 1];
+  v.insertAdjacentHTML("beforeend", `<div class="row" style="margin:0 0 6px"><a class="btn" href="/parcours/#u-${C.u}">🎓 S'entraîner dans le parcours</a><a class="btn" href="/cartes/#${C.u}">🧠 La carte mentale</a></div>`
+    + (N ? `<a class="next" href="#${N.id}">Chapitre suivant : ${N.t} ➜</a>` : `<a class="next" href="/parcours/#u-portes">🏁 Fini ! Continuer dans le parcours ➜</a>`));
+  const cur = $("maps").querySelector("[aria-current]"); if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+}
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+route();
+</script>
+</body>
+</html>
