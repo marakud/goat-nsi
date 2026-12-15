@@ -242,7 +242,7 @@ ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,
  </div></div>
  <main class="col">
   <div class="intro"><img src="/icons/goat.svg" alt=""><div class="bubble" id="say"></div></div>
-  <div class="chips"><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/">📊 Mon bilan</a><a class="chip" href="/cartes/">🧠 Cartes mentales</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
+  <div class="chips"><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/">📊 Mon bilan</a><a class="chip" href="/cartes/">🧠 Cartes mentales</a><a class="chip" href="/bilan/#avis" id="avisc" hidden>💬 Donne ton avis (1 min)</a><a class="chip" href="/python/">🐍 Python</a><a class="chip" href="/fiches/">📄 Fiches</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
   <button type="button" class="review defi" id="defi"><span style="font-size:30px">⭐</span><span><b>Défi du jour</b><span id="defitxt"></span></span></button>
   <button type="button" class="review" id="evalb" style="background:var(--deep);color:#fff;box-shadow:0 5px 0 #000"><span style="font-size:30px">📝</span><span><b>Évaluation blanche</b><span id="evaltxt">20 points · 25 minutes · comme un vrai contrôle</span></span></button>
   <button type="button" class="review" id="veilleb" style="background:#0e5e73;color:#fff;box-shadow:0 5px 0 #073846"><span style="font-size:30px">🎯</span><span><b>Veille de DS</b><span>15 questions sur les étapes du contrôle, tes erreurs d'abord</span></span></button>
@@ -359,6 +359,7 @@ function renderPath() {
   $("ring").title = `Objectif du jour : ${dayXp()} / ${GOAL} XP`;
   $("mute").textContent = S.mute ? "🔇" : "🔊"; $("mute").setAttribute("aria-label", S.mute ? "Remettre le son" : "Couper le son");
   const nDone = Object.keys(S.done).length;
+  try { $("avisc").hidden = nDone < 3 || !!localStorage.getItem("avis"); } catch (e) {}
   const gelMsg = S.gelMsg; if (gelMsg) { delete S.gelMsg; save(); }
   $("say").innerHTML = gelMsg ? `❄️ Ouf ! ${gelMsg > 1 ? gelMsg + " jokers ont" : "Ton joker a"} sauvé ta série de ${st} jours. Fais une leçon aujourd'hui pour la continuer 🔥`
     : !nDone ? "Salut ! Une leçon, c'est 2 minutes et 3 vies. Touche le premier rond pour commencer."

@@ -191,6 +191,7 @@ $("qx").onclick = () => $("dq").close();
 const SK = "prof-suivi", fold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const MTIT = Object.fromEntries(GOAT_BADGES.missions().map(m => [m.key, m.title]));
 const NLES = U.reduce((a, u) => a + u.lessons.length, 0);
+const AV_R = { defis: "Plus de défis", classe: "Des défis entre classes", jeux: "Plus de jeux et d'animations", devoirs: "Que ça serve pour les devoirs", ds: "Que ça aide pour les DS", rappel: "Un rappel sur le téléphone" };
 const UIDS = new Set(U.map(u => u.id)), DATE = /^\d{4}-\d\d-\d\d$/;
 const int = (v, max = 1e7) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0)), str = (v, n) => String(v ?? "").slice(0, n);
 const obj = (v, f) => Object.fromEntries(Object.entries(v && typeof v === "object" && !Array.isArray(v) ? v : {}).map(f).filter(Boolean));
@@ -200,7 +201,8 @@ function clean(o) {   // tout ce qui vient d'un élève est remis au bon type av
     x: int(o.x), s: int(o.s, 9999), b: int(o.b, 9999), f: int(o.f, 99999), g: int(o.g, 999), k: int(o.k, 99), a: int(o.a, 99),
     d: obj(o.d, ([k, v]) => UIDS.has(k) && [k, int(v, 2 ** 30)]), e: obj(o.e, ([k, v]) => UIDS.has(k) && int(v, 9999) > 0 && [k, int(v, 9999)]),
     ev: (Array.isArray(o.ev) ? o.ev : []).slice(-20).filter(e => Array.isArray(e) && DATE.test(e[0])).map(e => [e[0], Math.min(20, Math.max(0, Number(e[1]) || 0)), int(e[2], 99)]),
-    m: obj(o.m, ([k, v]) => MTIT[k] && Array.isArray(v) && [k, [int(v[0], 999), int(v[1], 999)]]) };
+    m: obj(o.m, ([k, v]) => MTIT[k] && Array.isArray(v) && [k, [int(v[0], 999), int(v[1], 999)]]),
+    av: o.av && typeof o.av === "object" ? { n: int(o.av.n, 5), r: (Array.isArray(o.av.r) ? o.av.r : []).filter(k => AV_R[k]).slice(0, 6), a: str(o.av.a, 100), p: str(o.av.p, 100) } : null };
 }
 const loadS = () => { try { const D = JSON.parse(localStorage.getItem(SK) || "{}"); Object.values(D).forEach(x => x.o = clean(x.o)); return D; } catch (e) { return {}; } };
 const saveS = d => localStorage.setItem(SK, JSON.stringify(d));
@@ -243,7 +245,7 @@ function renderSuivi() {
     ${top.length ? `<p style="margin:0 0 8px;font-weight:700">📌 Notions les plus ratées : <b>${top.map(esc).join(", ")}</b></p>` : ""}
     <div class="tw" tabindex="0" role="region" aria-label="Tableau de la classe"><table class="cl"><thead><tr><th scope="col">Élève</th><th scope="col">Classe</th><th scope="col">Actif le</th><th scope="col">Leçons</th><th scope="col">XP</th><th scope="col">Série</th><th scope="col">Dern. éval.</th><th scope="col">Moy. éval.</th><th scope="col">À retravailler</th><th scope="col">Code du</th></tr></thead><tbody>`
     + L.map(([k, x]) => { const o = x.o, j = days(o.l); return `<tr><td><button type="button" data-sk="${esc(k)}">${esc(o.n)}</button></td><td>${esc(o.c || "—")}</td><td${j > 7 ? ` class="late"` : ""}>${fdate(o.l)}${j > 7 ? " ⚠" : ""}</td><td>${nDone(o)}/${NLES}</td><td>${o.x}</td><td>${o.s} j</td><td>${lastEv(o) == null ? "–" : fN(lastEv(o)) + "/20"}</td><td>${fN(moyEv(o))}</td><td class="weak">${esc(weak(o).join(", ") || "rien")}</td><td>${fdate(o.t)}</td></tr>`; }).join("")
-    + `</tbody></table></div><div class="sbar"><button type="button" id="scsv">⬇ Exporter (tableur CSV)</button><button type="button" id="sclr">🗑 Vider le tableau</button></div>`;
+    + `</tbody></table></div>${avisClasse(L)}<div class="sbar"><button type="button" id="scsv">⬇ Exporter (tableur CSV)</button><button type="button" id="sclr">🗑 Vider le tableau</button></div>`;
   $("scl").onchange = e => { sFiltre = e.target.value; renderSuivi(); };
   $("stri").onchange = e => { sTri = e.target.value; renderSuivi(); };
   $("scsv").onclick = () => {
@@ -253,6 +255,16 @@ function renderSuivi() {
     a.download = `suivi-goat-nsi${sFiltre ? "-" + sFiltre : ""}-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   $("sclr").onclick = () => { if (confirm(`Vider le tableau sur cet appareil (${all.length} élèves) ? Les élèves gardent leur progression sur leur téléphone.${GOAT_NUAGE.connecte() ? " Les élèves publiés en ligne reviendront à la prochaine actualisation." : ""}`)) { saveS({}); renderSuivi(); } };
+}
+function avisClasse(L) {
+  const A = L.map(([, x]) => x.o).filter(o => o.av); if (!A.length) return "";
+  const notes = A.map(o => o.av.n).filter(Boolean), cpt = {};
+  A.forEach(o => o.av.r.forEach(k => cpt[k] = (cpt[k] || 0) + 1));
+  const txt = (k, t) => A.filter(o => o.av[k]).map(o => `<li><b>${esc(o.n)}</b> : ${esc(o.av[k])}</li>`).join("");
+  return `<details style="margin:10px 0 0"><summary style="font-weight:800;cursor:pointer">💬 Avis des élèves (${A.length})${notes.length ? ` · ⭐ ${fN(notes.reduce((a, b) => a + b, 0) / notes.length)}/5` : ""}</summary>
+    ${Object.keys(cpt).length ? `<p style="margin:6px 0 2px;font-weight:800">Ce qui les ferait revenir :</p><ul style="margin:0">${Object.entries(cpt).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<li>${esc(AV_R[k])} : ${n}</li>`).join("")}</ul>` : ""}
+    ${txt("a") ? `<p style="margin:6px 0 2px;font-weight:800">Ce qui les agace :</p><ul style="margin:0">${txt("a")}</ul>` : ""}
+    ${txt("p") ? `<p style="margin:6px 0 2px;font-weight:800">Ce qu'ils voudraient en plus :</p><ul style="margin:0">${txt("p")}</ul>` : ""}</details>`;
 }
 let sCur = null;
 document.addEventListener("click", e => { const b = e.target.closest("[data-sk]"); if (b) detail(b.dataset.sk); });
@@ -267,6 +279,7 @@ function detail(k) {
     }).join("")).join("")
     + `<h3>📝 Évaluations blanches</h3>` + ((o.ev || []).length ? o.ev.slice().reverse().map(e => `<div class="row"><span>${fdate(e[0])} · ${e[2] ? e[2] + " étape" + (e[2] > 1 ? "s" : "") : "toutes les étapes"}</span><em>${fN(e[1])}/20</em></div>`).join("") : `<p style="margin:0">Aucune.</p>`)
     + `<h3>🎬 Missions animées</h3>` + (Object.keys(o.m || {}).length ? Object.entries(o.m).map(([key, [g, t]]) => row(MTIT[key] || key, g, t, "#8a6d00")).join("") : `<p style="margin:0">Aucune commencée.</p>`)
+    + (o.av ? `<h3>💬 Son avis</h3><p style="margin:0;font-weight:700">${o.av.n ? "⭐".repeat(o.av.n) + ` (${o.av.n}/5)` : ""}${o.av.r.length ? `<br>Reviendrait plus avec : ${esc(o.av.r.map(k => AV_R[k]).join(", "))}` : ""}${o.av.a ? `<br>L'agace : ${esc(o.av.a)}` : ""}${o.av.p ? `<br>Voudrait : ${esc(o.av.p)}` : ""}</p>` : "")
     + `<p style="font-weight:700;margin:10px 0 0">🧠 Cartes mentales réussies : ${o.k || 0} · 🔀 Chapitres « Les algorithmes » vus : ${o.a || 0}/6</p>`;
   $("sd").showModal();
 }

@@ -59,6 +59,12 @@ label.name input{font:700 18px Nunito,sans-serif;padding:10px 14px;border-radius
 .suivi input{font:700 18px Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--page);color:var(--ink)}
 #pub .ok{color:light-dark(#17793f,#7be0a3)}#pub .ko{color:light-dark(#b3261e,#ff8a80)}
 #ccode{font:700 22px "JetBrains Mono",monospace;letter-spacing:.15em;text-transform:uppercase;max-width:12ch}
+.avis fieldset{border:0;margin:0 0 10px;padding:0}.avis legend{font-weight:800;margin:0 0 6px}.avis small{color:var(--mute)}
+.avis label{display:flex;flex-direction:column;gap:4px;font-weight:800;margin:0 0 10px}
+.avis textarea{font:700 16px Nunito,sans-serif;padding:8px 12px;border-radius:12px;border:3px solid var(--line);background:var(--page);color:var(--ink);resize:vertical}
+.stars{display:flex;gap:6px}.stars button{font-size:30px;line-height:1;width:48px;height:48px;border-radius:12px;background:var(--soft);filter:grayscale(1);opacity:.55}
+.stars button[aria-pressed=true]{filter:none;opacity:1}
+.chk{display:flex;flex-wrap:wrap;gap:6px}.chk label{flex-direction:row;align-items:center;gap:6px;margin:0;background:var(--soft);border-radius:999px;padding:6px 12px}
 .suivi .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #scode{font:500 13px/1.4 "JetBrains Mono",monospace;background:var(--soft);border-radius:12px;padding:8px 10px;overflow-wrap:anywhere;max-height:5.8em;overflow:auto;margin:0 0 10px}
 dialog{border:0;border-radius:24px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:#22124f;text-align:center}
@@ -94,6 +100,14 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
  <section class="card"><h2>📝 Évaluations blanches</h2><div id="evals"></div></section>
  <section class="card"><h2>À retravailler</h2><div id="errs"></div></section>
  <section class="card"><h2>Les missions animées</h2><div id="miss"></div></section>
+ <section class="card avis" id="avis" aria-labelledby="avh"><h2 id="avh">💬 Ton avis sur GOAT NSI</h2>
+  <p style="margin:0 0 10px;font-weight:700">1 minute pour aider ton professeur à améliorer l'appli. Ton avis part avec ton code de suivi (ou quand tu publies).</p>
+  <fieldset><legend>Tu donnes quelle note à l'appli ?</legend><div class="stars" id="avn"></div></fieldset>
+  <fieldset><legend>Qu'est-ce qui te ferait revenir plus souvent ? <small>(plusieurs choix possibles)</small></legend><div class="chk" id="avr"></div></fieldset>
+  <label>Qu'est-ce qui t'agace ? <textarea id="ava" maxlength="100" rows="2"></textarea></label>
+  <label>Que voudrais-tu en plus ? <textarea id="avp" maxlength="100" rows="2"></textarea></label>
+  <p id="avm" role="status" style="font-weight:800;margin:6px 0 0"></p>
+ </section>
  <section class="card"><h2>Mes badges <span id="bn" style="color:var(--mute)"></span></h2><div class="bgrid" id="badges"></div></section>
 
  <div class="acts">
@@ -179,7 +193,8 @@ function suivi() {
   return { v: 1, n: $("nom").value.trim().slice(0, 30), c: $("classe").value.trim().toUpperCase().slice(0, 12), t: dayStr(), l: P.act || P.last || "",
     x: P.xp || 0, s: streak, b: Math.max(P.best || 0, P.streak || 0), f: P.defis || 0, g: B.filter(b => b.ok).length,
     d, e, ev: (P.evals || []).slice(-6).map(x => [x.d, x.note, x.ids.length === UNITS.length ? 0 : x.ids.length]), m,
-    k: (readLS("cartes-ok") || []).length, a: (readLS("algos-vus") || []).length };
+    k: (readLS("cartes-ok") || []).length, a: (readLS("algos-vus") || []).length,
+    av: (() => { const v = readLS("avis"); return v && (v.n || (v.r || []).length || v.a || v.p) ? { n: v.n || 0, r: v.r || [], a: v.a || "", p: v.p || "" } : undefined; })() };
 }
 const code = () => GOAT_SUIVI.encode(suivi());
 const majCode = () => { $("scode").textContent = code(); };
@@ -206,6 +221,18 @@ $("scopy").onclick = async () => {
   try { await navigator.clipboard.writeText(t); $("msg").textContent = "Code copié ✅ Colle-le dans un message à ton professeur (ENT, mail)."; }
   catch (e) { $("msg").textContent = "Copie impossible ici : sélectionne le code à la main, ou montre le QR code."; }
 };
+
+// ---------- ton avis (sondage) : gardé sur l'appareil, envoyé avec le code de suivi ----------
+const AV_R = [["defis", "Plus de défis"], ["classe", "Des défis entre classes"], ["jeux", "Plus de jeux et d'animations"], ["devoirs", "Que ça serve pour les devoirs"], ["ds", "Que ça aide pour les DS"], ["rappel", "Un rappel sur mon téléphone"]];
+let AV = readLS("avis") || {}; AV.r = Array.isArray(AV.r) ? AV.r : [];
+const avSave = () => { AV.d = dayStr(); try { localStorage.setItem("avis", JSON.stringify(AV)); } catch (e) {} majCode(); $("avm").textContent = "Merci, c'est noté ✅"; };
+$("avn").innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-pressed="${(AV.n || 0) >= n}" aria-label="${n} étoile${n > 1 ? "s" : ""} sur 5">⭐</button>`).join("");
+$("avn").onclick = e => { const b = e.target.closest("button"); if (!b) return; AV.n = +b.dataset.n; $("avn").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.n <= AV.n)); avSave(); };
+$("avr").innerHTML = AV_R.map(([k, t]) => `<label><input type="checkbox" value="${k}"${AV.r.includes(k) ? " checked" : ""}> ${t}</label>`).join("");
+$("avr").onchange = () => { AV.r = [...$("avr").querySelectorAll("input:checked")].map(x => x.value); avSave(); };
+$("ava").value = AV.a || ""; $("avp").value = AV.p || "";
+$("ava").oninput = () => { AV.a = $("ava").value.slice(0, 100); avSave(); };
+$("avp").oninput = () => { AV.p = $("avp").value.slice(0, 100); avSave(); };
 
 // ---------- publier en ligne (Supabase), si c'est configuré ----------
 if (GOAT_NUAGE.actif) {
