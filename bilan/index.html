@@ -175,7 +175,7 @@ function suivi() {
   UNITS.forEach(u => { let b = 0; u.lessons.forEach((_, li) => { if (P.done && P.done[`${u.id}-${li}`]) b |= 1 << li; }); if (b) d[u.id] = b; });
   errs.forEach(id => { const u = EXQ[id].u.id; e[u] = (e[u] || 0) + 1; });
   M.forEach(x => { if (x.total) m[x.key] = [x.got, x.total]; });
-  return { v: 1, n: $("nom").value.trim().slice(0, 30), c: $("classe").value.trim().toUpperCase().slice(0, 12), t: dayStr(), l: P.last || "",
+  return { v: 1, n: $("nom").value.trim().slice(0, 30), c: $("classe").value.trim().toUpperCase().slice(0, 12), t: dayStr(), l: P.act || P.last || "",
     x: P.xp || 0, s: streak, b: Math.max(P.best || 0, P.streak || 0), f: P.defis || 0, g: B.filter(b => b.ok).length,
     d, e, ev: (P.evals || []).slice(-6).map(x => [x.d, x.note, x.ids.length === UNITS.length ? 0 : x.ids.length]), m,
     k: (readLS("cartes-ok") || []).length, a: (readLS("algos-vus") || []).length };

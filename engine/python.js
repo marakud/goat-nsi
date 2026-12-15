@@ -4,14 +4,14 @@
 (() => {
 "use strict";
 const TIMEOUT = 3000;
-function run(src) {
+function run(src, opt = {}) {   // opt.inputs : réponses aux input() ; opt.timeout en ms
   return new Promise(res => {
     let w;
     try { w = new Worker("/engine/python-worker.js"); } catch (e) { return res({ ok: false, err: "Erreur", msg: "Python ne peut pas démarrer sur cet appareil.", line: -1, out: "" }); }
-    const t = setTimeout(() => { w.terminate(); res({ ok: false, err: "Temps dépassé", msg: "Le programme tourne depuis plus de 3 secondes : il y a sans doute une boucle infinie (une boucle while qui ne s'arrête jamais ?).", line: -1, out: "" }); }, TIMEOUT);
+    const t = setTimeout(() => { w.terminate(); res({ ok: false, err: "Temps dépassé", msg: `Le programme tourne depuis plus de ${Math.round((opt.timeout || TIMEOUT) / 1000)} secondes : il y a sans doute une boucle infinie (une boucle while qui ne s'arrête jamais ?).`, line: -1, out: "" }); }, opt.timeout || TIMEOUT);
     w.onmessage = e => { clearTimeout(t); w.terminate(); res(e.data); };
     w.onerror = e => { clearTimeout(t); w.terminate(); res({ ok: false, err: "Erreur", msg: "Python n'a pas pu être chargé. Vérifie ta connexion (la première fois seulement).", line: -1, out: "" }); };
-    w.postMessage(src);
+    w.postMessage(opt.inputs ? { src, inputs: opt.inputs } : src);
   });
 }
 const MARK = "\u0001GOAT\u0001";

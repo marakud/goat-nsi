@@ -295,6 +295,23 @@ try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const streakNow = () => (S.last === dayStr() || S.last === yesterday()) ? S.streak : 0;
 const dayXp = () => S.day === dayStr() ? S.dayXp : 0;
+// une activité aujourd'hui : série de jours, et un joker ❄️ gagné tous les 7 jours (2 au plus)
+function jourActif() {
+  const t = dayStr(); let gel = 0;
+  if (S.day !== t) { S.day = t; S.dayXp = 0; }
+  S.act = t;   // vrai dernier jour d'activité (S.last peut être avancé par un joker)
+  if (S.last !== t) {
+    S.streak = S.last === yesterday() ? S.streak + 1 : 1; S.last = t;
+    if (S.streak % 7 === 0 && (S.gel || 0) < 2) { S.gel = (S.gel || 0) + 1; gel = 1; }
+  }
+  return gel;
+}
+// jours ratés : les jokers les couvrent, la série continue
+(() => {
+  if (!S.last || !S.streak || S.last >= yesterday()) return;
+  const manque = Math.round((new Date(yesterday() + "T12:00") - new Date(S.last + "T12:00")) / 864e5);
+  if (manque >= 1 && manque <= (S.gel || 0)) { S.gel -= manque; S.last = yesterday(); S.gelMsg = manque; save(); }
+})();
 
 // tous les exercices, par identifiant
 const EX = {};
@@ -335,13 +352,15 @@ const OFFS = [0, 64, 0, -64];
 function unlocked(u, li) { return li === 0 || !!S.done[`${u.id}-${li - 1}`]; }
 function renderPath() {
   const st = streakNow();
-  $("streak").textContent = `🔥 ${st}`; $("streak").classList.toggle("cold", !st || S.last !== dayStr());
+  $("streak").textContent = `🔥 ${st}${S.gel ? ` ❄️${S.gel}` : ""}`; $("streak").title = `Jours d'affilée${S.gel ? ` · ${S.gel} joker${S.gel > 1 ? "s" : ""} : il${S.gel > 1 ? "s sauvent" : " sauve"} ta série si tu rates un jour` : ""}`; $("streak").classList.toggle("cold", !st || S.last !== dayStr());
   $("xp").textContent = `⚡ ${S.xp}`;
   $("ring").style.setProperty("--p", Math.min(100, dayXp() / GOAL * 100));
   $("ring").title = `Objectif du jour : ${dayXp()} / ${GOAL} XP`;
   $("mute").textContent = S.mute ? "🔇" : "🔊"; $("mute").setAttribute("aria-label", S.mute ? "Remettre le son" : "Couper le son");
   const nDone = Object.keys(S.done).length;
-  $("say").innerHTML = !nDone ? "Salut ! Une leçon, c'est 2 minutes et 3 vies. Touche le premier rond pour commencer."
+  const gelMsg = S.gelMsg; if (gelMsg) { delete S.gelMsg; save(); }
+  $("say").innerHTML = gelMsg ? `❄️ Ouf ! ${gelMsg > 1 ? gelMsg + " jokers ont" : "Ton joker a"} sauvé ta série de ${st} jours. Fais une leçon aujourd'hui pour la continuer 🔥`
+    : !nDone ? "Salut ! Une leçon, c'est 2 minutes et 3 vies. Touche le premier rond pour commencer."
     : dayXp() >= GOAL ? `Objectif du jour atteint 🎯 Bravo ! Tu as ${S.xp} XP au total.`
     : st && S.last !== dayStr() ? `Ta série de ${st} jour${st > 1 ? "s" : ""} t'attend : fais une leçon aujourd'hui pour la garder 🔥`
     : `Encore ${GOAL - dayXp()} XP pour l'objectif du jour. On continue ?`;
@@ -732,8 +751,7 @@ function examFinish(timeUp) {
   const pts = L.results.reduce((a, r) => a + r.pts, 0), max = L.results.reduce((a, r) => a + r.max, 0);
   const note = Math.round(pts / max * 40) / 2, noteTxt = String(note).replace(".", ",");
   const t = dayStr();
-  if (S.day !== t) { S.day = t; S.dayXp = 0; }
-  if (S.last !== t) { S.streak = S.last === yesterday() ? S.streak + 1 : 1; S.last = t; }
+  const gelGagne = jourActif();
   S.xp += 10; S.dayXp += 10; S.best = Math.max(S.best || 0, S.streak);
   S.evals = (S.evals || []).concat({ d: t, note, ids: L.ids, seed: L.seed }).slice(-30);
   save();
@@ -762,8 +780,7 @@ function finish() {
   const first = !special && !S.done[`${L.unit.id}-${L.li}`];
   const gain = L.daily ? 10 : L.review ? 5 : first ? 10 + (L.mistakes ? 0 : 5) : 5;
   const t = dayStr();
-  if (S.day !== t) { S.day = t; S.dayXp = 0; }
-  if (S.last !== t) { S.streak = S.last === yesterday() ? S.streak + 1 : 1; S.last = t; }
+  const gelGagne = jourActif();
   S.xp += gain; S.dayXp += gain;
   if (!special) { S.done[`${L.unit.id}-${L.li}`] = 1; if (!L.mistakes) S.perfect = (S.perfect || 0) + 1; }
   if (L.review) S.reviews = (S.reviews || 0) + 1;
@@ -780,6 +797,7 @@ function finish() {
    <h2>${L.daily ? "Défi relevé !" : L.review ? "Révision terminée !" : L.mistakes ? "Leçon terminée !" : "Sans faute !"}</h2>
    <p>${goalHit ? "Objectif du jour atteint 🎯" : L.daily ? "Reviens demain pour un nouveau défi ⭐" : L.review ? "Les exercices réussis quittent ta liste de révision." : `« ${esc(L.unit.lessons[L.li].title)} » est validée.`}</p>
    ${fresh.length ? `<div class="newb">${fresh.map(b => `<span>Nouveau badge : ${b.e} ${esc(b.t)}</span>`).join("")}</div>` : ""}
+   ${gelGagne ? `<div class="newb"><span>❄️ Joker de série gagné : si tu rates un jour, ta série est sauvée.</span></div>` : ""}
    <div class="tiles3">
     <div class="st" style="--c:#c9a20f"><small>XP gagnés</small><b>+${gain}</b></div>
     <div class="st" style="--c:#1f9d55"><small>Précision</small><b>${prec} %</b></div>

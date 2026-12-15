@@ -7,8 +7,15 @@ from browser import self as W
 _t = []
 def _print(*a, sep=" ", end=chr(10)):
     _t.append(sep.join(str(x) for x in a) + end)
-def _input(*a):
-    raise RuntimeError("input n'est pas utilisé ici : mets directement une valeur dans une variable.")
+_inp = [str(x) for x in W.INP] if W.HASINP else None
+def _input(prompt=""):
+    if _inp is None:
+        raise RuntimeError("input n'est pas utilisé ici : mets directement une valeur dans une variable.")
+    if not _inp:
+        raise EOFError("il manque une réponse pour input() : ajoute une ligne dans « Réponses aux input() ».")
+    v = _inp.pop(0)
+    _t.append(str(prompt) + v + chr(10))
+    return v
 try:
     exec(W.SRC, {"print": _print, "input": _input, "__name__": "__main__"})
     W.OK = True
@@ -31,7 +38,8 @@ let ready = false;
 onmessage = e => {
   try {
     if (!ready) { brython({ debug: 0 }); ready = true; }
-    self.SRC = e.data; self.OK = false; self.OUT = ""; self.ERR = ""; self.MSG = ""; self.LINE = -1;
+    const d = typeof e.data === "string" ? { src: e.data } : e.data;
+    self.SRC = d.src; self.HASINP = Array.isArray(d.inputs); self.INP = self.HASINP ? d.inputs : []; self.OK = false; self.OUT = ""; self.ERR = ""; self.MSG = ""; self.LINE = -1;
     __BRYTHON__.runPythonSource(H);
     postMessage({ ok: !!self.OK, out: String(self.OUT || ""), err: String(self.ERR || ""), msg: String(self.MSG || ""), line: +self.LINE });
   } catch (x) { postMessage({ ok: false, out: "", err: "Erreur", msg: String(x && x.message || x), line: -1 }); }

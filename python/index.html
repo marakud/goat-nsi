@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Python, bac à sable · GOAT NSI</title>
+<meta name="description" content="Écrire et lancer du Python sur son téléphone, sans rien installer.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5a2ee0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--deep:#22124f;--lime:#c8f53a;--violet:#5a2ee0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select,textarea{font:800 15px Nunito,system-ui,sans-serif;color:inherit}
+button{border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif;margin-right:auto}
+.home img{width:34px;height:34px;border-radius:10px}
+.top a.b{color:#fff;text-decoration:none;font-weight:800;font-size:15px;background:rgba(255,255,255,.16);border-radius:999px;padding:7px 12px}
+h1{font:800 clamp(28px,7vw,38px)/1.05 "Baloo 2",sans-serif;margin:22px 0 4px}
+.lead{margin:0 0 12px;color:var(--mute);font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.bar select{padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);max-width:100%}
+.sm{min-height:42px;padding:6px 12px;border-radius:12px;background:var(--panel);border:2px solid var(--line)}
+.edw{display:grid;grid-template-columns:auto minmax(0,1fr);background:#1b1240;border-radius:16px;border:3px solid #1b1240;overflow:hidden}
+.edw:focus-within{border-color:var(--lime)}
+.gut{margin:0;padding:12px 8px 12px 10px;font:700 16px/1.5 "JetBrains Mono",monospace;color:#8f83c4;text-align:right;user-select:none;overflow:hidden;background:#140d33}
+.gut b{color:#1b1240;background:#ffb4b4;border-radius:4px;padding:0 3px}
+#ed{display:block;width:100%;min-height:260px;height:42dvh;font:700 16px/1.5 "JetBrains Mono",monospace;background:#1b1240;color:#efe9ff;border:0;padding:12px 14px;resize:vertical;tab-size:4;white-space:pre;overflow:auto;font-variant-ligatures:none;outline:none}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.keys button{min-height:42px;min-width:42px;padding:4px 10px;border-radius:10px;background:var(--panel);border:2px solid var(--line);font:700 15px "JetBrains Mono",monospace;font-variant-ligatures:none}
+details{background:var(--panel);border-radius:14px;padding:8px 12px;margin:10px 0 0;box-shadow:0 3px 0 var(--line)}
+summary{font-weight:800;cursor:pointer}
+#inp{width:100%;min-height:70px;margin:8px 0 2px;font:500 15px "JetBrains Mono",monospace;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--page);color:var(--ink)}
+.acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:12px 0}
+.big{min-height:54px;border-radius:16px;font:800 18px Nunito,sans-serif;background:var(--lime);color:var(--deep);box-shadow:0 5px 0 #6f8f12}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #6f8f12}
+.big.alt{background:var(--panel);color:var(--ink);box-shadow:0 5px 0 var(--line);border:3px solid var(--line);font-size:15px}
+.big:disabled{opacity:.6}
+.outw{background:var(--panel);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:12px 14px}
+.outw h2{font:800 20px "Baloo 2",sans-serif;margin:0 0 6px}
+#out{margin:0;min-height:3em;max-height:40dvh;overflow:auto;font:500 15px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--page);border-radius:12px;padding:10px}
+.err{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#fde8e8,#4a1d2a);font-weight:700}
+.err b{display:block}
+.err button{margin-top:6px;text-decoration:underline;font-weight:800}
+.tips{margin:14px 0 0;padding-left:20px;color:var(--mute);font-weight:700;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#22124f;color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;z-index:9}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="top"><div class="col">
+ <a class="home" href="/" aria-label="Accueil GOAT NSI"><img src="/icons/goat.svg" alt=""><span>GOAT NSI</span></a>
+ <a class="b" href="/parcours/">Parcours →</a>
+</div></div>
+<main class="col">
+ <h1>🐍 Python, bac à sable</h1>
+ <p class="lead">Écris ton programme et lance-le. Du vrai Python, sur ton téléphone, même sans Internet. Tes programmes restent sur ton appareil.</p>
+ <div class="bar">
+  <label class="sr" for="prog">Mes programmes</label><select id="prog"></select>
+  <button type="button" class="sm" id="nouv">＋ Nouveau</button>
+  <button type="button" class="sm" id="suppr" aria-label="Supprimer ce programme">🗑</button>
+  <label class="sr" for="ex">Charger un exemple</label><select id="ex"><option value="">📚 Exemples…</option></select>
+ </div>
+ <div class="edw"><pre class="gut" id="gut" aria-hidden="true">1</pre><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Ton programme Python"></textarea></div>
+ <div class="keys" aria-label="Touches rapides"></div>
+ <details id="inpd"><summary>⌨️ Réponses aux input()</summary>
+  <label for="inp" style="font-size:14px;font-weight:700;color:var(--mute)">Une réponse par ligne, dans l'ordre des input() du programme.</label>
+  <textarea id="inp" spellcheck="false" autocapitalize="off"></textarea>
+ </details>
+ <div class="acts">
+  <button type="button" class="big" id="run">▶ Exécuter</button>
+  <button type="button" class="big alt" id="boites">🎬 En boîtes</button>
+  <button type="button" class="big alt" id="share">🔗 Partager</button>
+ </div>
+ <section class="outw" aria-labelledby="oh"><h2 id="oh">Ce que Python affiche</h2>
+  <pre id="out" tabindex="0" aria-live="polite">Touche ▶ Exécuter.</pre>
+  <div id="errb" role="alert"></div>
+ </section>
+ <ul class="tips">
+  <li>« En boîtes » montre ton programme pas à pas, avec les variables rangées dans des boîtes (pour les programmes simples).</li>
+  <li>« Partager » copie un lien : la personne qui l'ouvre voit ton programme.</li>
+  <li>Un programme qui tourne plus de 5 secondes est arrêté (boucle infinie ?).</li>
+ </ul>
+ <footer>GOAT NSI · par Harry Kancel</footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="/engine/python.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const EX = [
+  ["Bonjour", 'prenom = "Lina"\nage = 16\nprint("Bonjour", prenom)\nprint("Dans 2 ans, tu auras", age + 2, "ans.")'],
+  ["Table de multiplication (for)", "n = 7\nfor i in range(1, 11):\n    print(n, \"x\", i, \"=\", n * i)"],
+  ["Deviner un nombre (while, input)", 'secret = 42\nessai = int(input("Ton nombre ? "))\nwhile essai != secret:\n    if essai < secret:\n        print("Plus grand !")\n    else:\n        print("Plus petit !")\n    essai = int(input("Ton nombre ? "))\nprint("Bravo !")', "50\n30\n42"],
+  ["Fonction et tests (assert)", 'def maximum(t):\n    """Renvoie le plus grand élément de la liste t (non vide)."""\n    m = t[0]\n    for x in t:\n        if x > m:\n            m = x\n    return m\n\nassert maximum([3, 9, 2]) == 9\nassert maximum([-5, -1]) == -1\nprint("Tous les tests passent ✅")'],
+  ["Listes", "notes = [12, 15, 9, 18]\nnotes.append(14)\nprint(notes)\nprint(\"Moyenne :\", sum(notes) / len(notes))\ncarres = [x * x for x in range(6)]\nprint(carres)"],
+  ["Dictionnaire", 'stock = {"pommes": 5, "poires": 2}\nstock["kiwis"] = 8\nfor fruit, n in stock.items():\n    print(fruit, ":", n)'],
+  ["Tri par sélection", "def tri_selection(t):\n    n = len(t)\n    for i in range(n - 1):\n        imin = i\n        for j in range(i + 1, n):\n            if t[j] < t[imin]:\n                imin = j\n        t[i], t[imin] = t[imin], t[i]\n\nt = [5, 2, 9, 1, 7]\ntri_selection(t)\nprint(t)"],
+  ["Recherche dichotomique", "def dichotomie(t, x):\n    g, d = 0, len(t) - 1\n    while g <= d:\n        m = (g + d) // 2\n        if t[m] == x:\n            return m\n        elif t[m] < x:\n            g = m + 1\n        else:\n            d = m - 1\n    return -1\n\nprint(dichotomie([1, 3, 5, 8, 13, 21], 8))"],
+  ["Binaire", "n = 13\nprint(bin(n))\nprint(int(\"1101\", 2))\nprint(hex(255))"]
+];
+const PYERR = {
+  SyntaxError: "Erreur de syntaxe : vérifie les deux-points, les parenthèses, les guillemets.",
+  IndentationError: "Erreur d'indentation : les lignes d'un bloc doivent être décalées de 4 espaces.",
+  NameError: "Un nom inconnu : une variable ou une fonction mal écrite, ou utilisée avant d'exister.",
+  TypeError: "Erreur de type : une opération entre des valeurs incompatibles (texte + nombre ? Pense à int() ou str()).",
+  IndexError: "Indice hors de la liste : une case qui n'existe pas.",
+  KeyError: "Clé absente du dictionnaire.",
+  ZeroDivisionError: "Division par zéro.",
+  ValueError: "Valeur incorrecte pour cette opération (int(\"abc\") par exemple).",
+  UnboundLocalError: "Une variable est utilisée dans la fonction avant d'avoir reçu une valeur.",
+  RecursionError: "La fonction s'appelle elle-même sans fin.",
+  AssertionError: "Un test assert est faux : ta fonction ne renvoie pas ce qui est attendu.",
+  EOFError: "Il manque une réponse pour input() : ajoute une ligne dans « Réponses aux input() ».",
+  AttributeError: "Cette méthode n'existe pas pour ce type de valeur (append sur un texte ?)."
+};
+
+// ---------- programmes gardés sur l'appareil ----------
+const KEY = "bac-sable";
+let B = { cur: "Mon programme", p: { "Mon programme": "# Écris ton programme ici\nprint(\"Bonjour !\")\n" }, inp: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.p && Object.keys(s.p).length) B = Object.assign(B, s); } catch (e) {}
+B.inp = B.inp || {};
+if (!B.p[B.cur]) B.cur = Object.keys(B.p)[0];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(B)); } catch (e) {} };
+const ed = $("ed"), gut = $("gut");
+function nomLibre(base) { let n = base, i = 2; while (B.p[n] != null) n = `${base} ${i++}`; return n; }
+function liste() { $("prog").innerHTML = Object.keys(B.p).map(n => `<option${n === B.cur ? " selected" : ""}>${esc(n)}</option>`).join(""); }
+function ouvrir(n) { B.cur = n; ed.value = B.p[n]; $("inp").value = B.inp[n] || ""; $("inpd").open = /\binput\s*\(/.test(ed.value); liste(); lignes(); save(); }
+let errLine = -1;
+function lignes() { const n = ed.value.split("\n").length; gut.innerHTML = Array.from({ length: n }, (_, i) => i + 1 === errLine ? `<b>${i + 1}</b>` : i + 1).join("\n"); gut.scrollTop = ed.scrollTop; }
+ed.addEventListener("scroll", () => { gut.scrollTop = ed.scrollTop; });
+ed.addEventListener("input", () => { B.p[B.cur] = ed.value; if (errLine > 0) errLine = -1; lignes(); save(); });
+$("inp").addEventListener("input", () => { B.inp[B.cur] = $("inp").value; save(); });
+$("prog").onchange = () => ouvrir($("prog").value);
+$("nouv").onclick = () => { const n = prompt("Nom du nouveau programme :", nomLibre("Programme")); if (!n || !n.trim()) return; const k = B.p[n.trim()] != null ? nomLibre(n.trim()) : n.trim().slice(0, 40); B.p[k] = ""; ouvrir(k); ed.focus(); };
+$("suppr").onclick = () => {
+  if (!confirm(`Supprimer « ${B.cur} » ?`)) return;
+  delete B.p[B.cur]; delete B.inp[B.cur];
+  if (!Object.keys(B.p).length) B.p["Mon programme"] = "";
+  ouvrir(Object.keys(B.p)[0]);
+};
+$("ex").innerHTML += EX.map((e, i) => `<option value="${i}">${esc(e[0])}</option>`).join("");
+$("ex").onchange = () => {
+  const e = EX[$("ex").value]; $("ex").value = ""; if (!e) return;
+  const k = nomLibre(e[0]); B.p[k] = e[1]; if (e[2]) B.inp[k] = e[2]; ouvrir(k); toast(`Exemple « ${e[0]} » ouvert : à toi de le modifier !`);
+};
+
+// ---------- éditeur : tabulation, indentation automatique, touches rapides ----------
+const ins = (txt, back = 0) => { const a = ed.selectionStart, b = ed.selectionEnd; ed.setRangeText(txt, a, b, "end"); ed.selectionStart = ed.selectionEnd = a + txt.length - back; ed.focus(); ed.dispatchEvent(new Event("input")); };
+ed.addEventListener("keydown", ev => {
+  if (ev.key === "Tab" && !ev.shiftKey) { ev.preventDefault(); ins("    "); }
+  else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); lancer(); }
+  else if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); const line = ed.value.slice(0, ed.selectionStart).split("\n").pop(); ins("\n" + line.match(/^ */)[0] + (/:\s*(#.*)?$/.test(line) ? "    " : "")); }
+});
+const KEYS = ["⇥", ":", "( )", "[ ]", '" "', "=", "==", "print", "input", "for", "if", "while", "def", "return", "⌫ ligne"];
+document.querySelector(".keys").innerHTML = KEYS.map(k => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("");
+document.querySelector(".keys").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k;
+  if (k === "⇥") ins("    ");
+  else if (k === "⌫ ligne") { const a = ed.value.lastIndexOf("\n", ed.selectionStart - 1) + 1, z = ed.value.indexOf("\n", ed.selectionStart); ed.setRangeText("", a, z < 0 ? ed.value.length : z + 1, "start"); ed.focus(); ed.dispatchEvent(new Event("input")); }
+  else if (k.length === 3 && k[1] === " ") ins(k[0] + k[2], 1);
+  else if (k === "=" || k === "==") ins(` ${k} `);
+  else if (k === "print" || k === "input") ins(k + "()", 1);
+  else ins(k + " ");
+};
+
+// ---------- exécuter ----------
+function allerLigne(n) { const L = ed.value.split("\n"); const a = L.slice(0, n - 1).reduce((s, l) => s + l.length + 1, 0); ed.focus(); ed.setSelectionRange(a, a + (L[n - 1] || "").length); }
+async function lancer() {
+  const code = ed.value.replace(/\t/g, "    ");
+  $("run").disabled = true; $("run").textContent = "⏳ Python…"; $("errb").innerHTML = ""; $("out").textContent = "";
+  const inputs = /\binput\s*\(/.test(code) ? $("inp").value.split("\n").filter((l, i, a) => i < a.length - 1 || l !== "") : null;
+  const r = await GOAT_PY.run(code, { inputs: inputs || undefined, timeout: 5000 });
+  $("run").disabled = false; $("run").textContent = "▶ Exécuter";
+  $("out").textContent = r.out || (r.ok ? "(Le programme n'affiche rien : utilise print() pour voir un résultat.)" : "");
+  errLine = r.ok ? -1 : r.line; lignes();
+  if (!r.ok) {
+    $("errb").innerHTML = `<div class="err"><b>⚠️ ${esc(r.err)}${r.line > 0 ? ` · ligne ${r.line}` : ""}</b>${esc(PYERR[r.err] || "")}${r.msg && PYERR[r.err] && r.err !== "EOFError" ? `<br><small>Python : ${esc(r.msg)}</small>` : esc(r.msg || "")}${r.line > 0 ? `<br><button type="button" id="goline">Aller à la ligne ${r.line}</button>` : ""}</div>`;
+    if (r.line > 0) $("goline").onclick = () => allerLigne(r.line);
+    if (r.err === "EOFError") $("inpd").open = true;
+  }
+}
+$("run").onclick = lancer;
+$("boites").onclick = () => { location.href = "/anim/#code=" + encodeURIComponent(ed.value); };
+function toast(t) { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => $("toast").hidden = true, 2600); }
+$("share").onclick = async () => {
+  const url = `${location.origin}/python/#code=${encodeURIComponent(ed.value)}`;
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ title: "Mon programme Python", url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); toast("Lien copié ✅"); } catch (e) { toast("Copie impossible ici."); }
+};
+
+// un lien partagé (#code=…) ouvre le programme reçu dans un nouvel onglet de la liste
+liste();
+try {
+  if (location.hash.startsWith("#code=")) {
+    const c = decodeURIComponent(location.hash.slice(6)); history.replaceState(null, "", location.pathname);
+    const k = nomLibre("Programme reçu"); B.p[k] = c; ouvrir(k); toast("Programme reçu ✅ Touche ▶ Exécuter.");
+  } else ouvrir(B.cur);
+} catch (e) { ouvrir(B.cur); }
+</script>
+</body>
+</html>

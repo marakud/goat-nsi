@@ -141,4 +141,34 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
     }).catch(() => {});
   });
 }
+
+/* ---------- inviter à installer l'appli sur l'écran d'accueil ----------
+   Seulement sur l'accueil et le parcours, après une première leçon, hors appli installée, et pas plus d'une fois tous les 10 jours. */
+const installee = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function peutInviter() {
+  if (installee() || !/^\/(index\.html|parcours\/?(index\.html)?)?$/.test(location.pathname)) return false;
+  try {
+    const P = JSON.parse(localStorage.getItem("parcours") || "{}");
+    if (!Object.keys(P.done || {}).length) return false;
+    return Date.now() - Number(localStorage.getItem("install-non") || 0) > 10 * 864e5;
+  } catch (e) { return false; }
+}
+function inviter(texte, bouton, action) {
+  if (document.querySelector(".goat-maj") || document.querySelector("dialog[open]")) return;
+  const t = document.createElement("div"); t.className = "goat-maj goat-inst"; t.setAttribute("role", "status");
+  t.innerHTML = `<span>${texte}</span><button type="button" class="go">${bouton}</button><button type="button" class="x" aria-label="Plus tard">✕</button>`;
+  document.body.appendChild(t);
+  const fin = () => { try { localStorage.setItem("install-non", String(Date.now())); } catch (e) {} t.remove(); };
+  t.querySelector(".go").onclick = () => { action(); fin(); };
+  t.querySelector(".x").onclick = fin;
+}
+let demande = null;
+addEventListener("beforeinstallprompt", e => {   // Android, Chrome, Edge
+  e.preventDefault(); demande = e;
+  if (peutInviter()) setTimeout(() => inviter("📲 Installe GOAT NSI sur ton téléphone : une icône, et ça marche même sans Internet.", "Installer", () => demande.prompt()), 4000);
+});
+addEventListener("load", () => {   // iPhone / iPad (Safari) : pas de bouton possible, on explique le geste
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios && peutInviter()) setTimeout(() => inviter("📲 Mets GOAT NSI sur ton écran d'accueil : touche <b>Partager</b> ⬆️ puis <b>« Sur l'écran d'accueil »</b>.", "Compris", () => {}), 4000);
+});
 })();
