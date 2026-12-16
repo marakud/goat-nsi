@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquette · Le voyage · GOAT NSI</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<meta name="theme-color" content="#1a0838">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#c8f53a;--sun:#ffd23f;--deep:#22124f}
+*{box-sizing:border-box}
+html,body{margin:0;background:#1a0838;color:#fff;font:400 17px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block}
+.piste{height:var(--h,6000px)}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:12px 16px;z-index:3;background:linear-gradient(#1a0838cc,transparent)}
+.hud b{font:800 20px/1.1 "Baloo 2",sans-serif;display:block}
+.hud small{font-weight:800;font-size:13px;color:var(--lime);letter-spacing:.08em;text-transform:uppercase}
+.hud .g{flex:1}
+.maq{background:var(--sun);color:var(--deep);font:800 11px Nunito,sans-serif;border-radius:999px;padding:2px 8px;text-transform:uppercase}
+.go{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;min-height:56px;padding:0 26px;border-radius:999px;border:0;background:var(--lime);color:var(--deep);font:800 18px Nunito,sans-serif;box-shadow:0 6px 0 #6f8f12,0 0 30px rgba(200,245,58,.5);cursor:pointer;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#22124fee;border-radius:16px;padding:10px 16px;font-weight:800;z-index:4;max-width:92vw;text-align:center}
+.indice{position:fixed;bottom:92px;left:0;right:0;text-align:center;z-index:3;font-weight:800;font-size:14px;opacity:.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div class="piste" id="piste"></div>
+<div class="hud"><span class="g"><small id="hs"></small><b id="hb"></b></span><span class="maq">Maquette</span></div>
+<p class="indice" id="indice">☝️ Fais défiler vers le haut pour avancer</p>
+<button type="button" class="go" id="go"></button>
+<div class="toast" id="toast" role="status" hidden></div>
+<ol class="sr" id="liste" aria-label="Les leçons du parcours"></ol>
+<script src="/parcours/lecons.js"></script>
+<script src="/engine/jeu.js"></script>
+<script src="/engine/themes.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const UNITS = PARCOURS.units.filter(u => !u.soon && u.lessons.length);
+const S = { done: {}, boss: { var: 1, for: 1, if: 1 } };
+for (const u of UNITS) { if (u.id === "listes") { S.done["listes-0"] = S.done["listes-1"] = 1; break; } u.lessons.forEach((l, i) => S.done[`${u.id}-${i}`] = 1); }
+// le monde : des panneaux le long d'une route qui file vers l'horizon
+const PAS = 9, OBJ = []; let z = 14, ici = null;
+UNITS.forEach((u, ui) => {
+  OBJ.push({ t: "porte", z, u, ui }); z += PAS;
+  u.lessons.forEach((l, li) => { const f = !!S.done[`${u.id}-${li}`]; const o = { t: "lecon", z, x: li % 2 ? 1.45 : -1.45, u, l, f }; if (!f && !ici) { ici = o; o.ici = true; } OBJ.push(o); z += PAS; });
+  OBJ.push({ t: "boss", z, x: 0, u, B: GOAT_JEU.boss(u), battu: !!S.boss[u.id] }); z += PAS * 1.4;
+});
+const FIN = z;
+const cv = $("cv"), g = cv.getContext("2d"); let W, H, DPR;
+function taille() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); $("piste").style.setProperty("--h", (FIN * 60 + H) + "px"); }
+const camZ = () => scrollY / 60;            // 1 unité du monde = 60 px de défilement
+const HOR = () => H * .36, F = () => H * .95, CH = 1.4;
+function proj(x, y, zz) { const d = zz - camZ(); if (d < .4) return null; const k = F() / d; return { x: W / 2 + x * k, y: HOR() + (CH - y) * k, k, d }; }
+let t0 = performance.now();
+function rect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function dessine(now) {
+  const t = (now - t0) / 1000, cz = camZ(), hz = HOR();
+  // ciel du soir, soleil rayé, montagnes
+  let gr = g.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, "#1a0838"); gr.addColorStop(.6, "#5a2ee0"); gr.addColorStop(1, "#ff8fc7"); g.fillStyle = gr; g.fillRect(0, 0, W, hz + 1);
+  const sr = Math.min(W, H) * .22, sx = W / 2, sy = hz - sr * .35;
+  g.save(); g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.clip();
+  gr = g.createLinearGradient(0, sy - sr, 0, sy + sr); gr.addColorStop(0, "#ffd23f"); gr.addColorStop(1, "#ff5fa2"); g.fillStyle = gr; g.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+  g.fillStyle = "#5a2ee0"; for (let i = 0; i < 6; i++) { const yy = sy + i * sr * .16, hh = 2 + i * 2.2; g.fillRect(sx - sr, yy, sr * 2, hh); }
+  g.restore();
+  g.fillStyle = "#3a1d8a"; g.beginPath(); g.moveTo(0, hz); for (let i = 0; i <= 12; i++) { const xx = i / 12 * W, yy = hz - (Math.sin(i * 1.7 + 1) * .5 + .7) * H * .07 - (i % 3 === 0 ? H * .03 : 0); g.lineTo(xx, yy); } g.lineTo(W, hz); g.fill();
+  // sol : grille néon qui défile
+  gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, "#2a0f5e"); gr.addColorStop(1, "#0d0322"); g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
+  g.strokeStyle = "rgba(255,143,199,.35)"; g.lineWidth = 1;
+  for (let k = Math.floor(cz); k < cz + 60; k++) { const p = proj(0, 0, k); if (!p) continue; g.globalAlpha = Math.max(0, 1 - p.d / 60); g.beginPath(); g.moveTo(0, p.y); g.lineTo(W, p.y); g.stroke(); }
+  g.globalAlpha = 1;
+  for (let x = -40; x <= 40; x += 2.5) { const a = proj(x, 0, cz + .5), b = proj(x, 0, cz + 80); if (!a || !b) continue; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+  // la route
+  const r1 = proj(-1.1, 0, cz + .5), r2 = proj(1.1, 0, cz + .5), r3 = proj(1.1, 0, cz + 90), r4 = proj(-1.1, 0, cz + 90);
+  g.fillStyle = "rgba(20,6,50,.85)"; g.beginPath(); g.moveTo(r1.x, r1.y); g.lineTo(r2.x, r2.y); g.lineTo(r3.x, r3.y); g.lineTo(r4.x, r4.y); g.fill();
+  g.strokeStyle = "#c8f53a"; g.lineWidth = 3; g.shadowColor = "#c8f53a"; g.shadowBlur = 12;
+  [[r1, r4], [r2, r3]].forEach(([a, b]) => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+  g.shadowBlur = 0;
+  // pointillés du milieu
+  g.fillStyle = "rgba(255,210,63,.8)";
+  for (let k = Math.floor(cz); k < cz + 60; k++) { if (k % 2) continue; const a = proj(-.05, 0, k), b = proj(.05, 0, k), c = proj(.05, 0, k + 1), d = proj(-.05, 0, k + 1); if (!a || !c) continue; g.globalAlpha = Math.max(0, 1 - a.d / 60); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y); g.lineTo(d.x, d.y); g.fill(); }
+  g.globalAlpha = 1;
+  // les objets, du plus loin au plus proche
+  const vus = OBJ.filter(o => o.z > cz + .6 && o.z < cz + 70).sort((a, b) => b.z - a.z);
+  HIT.length = 0;
+  for (const o of vus) {
+    const brouillard = Math.max(0, Math.min(1, 1.25 - (o.z - cz) / 55));
+    g.globalAlpha = brouillard;
+    if (o.t === "porte") {
+      const a = proj(-2.4, 0, o.z), b = proj(2.4, 3.4, o.z); if (!a) continue;
+      g.strokeStyle = o.u.color; g.lineWidth = Math.max(2, a.k * .35); g.shadowColor = o.u.color; g.shadowBlur = 20;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(a.x, b.y + (a.y - b.y) * .15); g.quadraticCurveTo((a.x + b.x) / 2, b.y - (a.y - b.y) * .25, b.x, b.y + (a.y - b.y) * .15); g.lineTo(b.x, a.y); g.stroke(); g.shadowBlur = 0;
+      if (a.d > 30) { g.shadowBlur = 0; continue; } const fs = Math.max(11, a.k * .45); g.font = `800 ${fs}px "Baloo 2", sans-serif`; g.textAlign = "center"; g.fillStyle = "#fff";
+      g.fillText(`Étape ${o.ui + 1} · ${o.u.title}`, (a.x + b.x) / 2, b.y + (a.y - b.y) * .1);
+    } else if (o.t === "lecon") {
+      const p = proj(o.x, 0, o.z); if (!p) continue;
+      const s = p.k * 1.25, x = p.x - s / 2, y = p.y - s * 1.25 - (o.ici ? Math.sin(t * 3) * p.k * .12 : 0);
+      g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(p.x, p.y, s * .45, s * .1, 0, 0, Math.PI * 2); g.fill();
+      if (o.ici) { g.shadowColor = "#c8f53a"; g.shadowBlur = 30; }
+      g.fillStyle = o.f ? "#ffd23f" : o.ici ? o.u.color : "rgba(255,255,255,.16)"; rect(x, y, s, s, s * .28); g.fill(); g.shadowBlur = 0;
+      if (o.ici) { g.strokeStyle = "#c8f53a"; g.lineWidth = Math.max(2, s * .06); rect(x - s * .08, y - s * .08, s * 1.16, s * 1.16, s * .34); g.stroke(); }
+      g.font = `${s * .48}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = o.f ? "#22124f" : "#fff";
+      g.fillText(o.f ? "★" : o.ici ? "▶" : "🔒", p.x, y + s / 2 + s * .02);
+      g.textBaseline = "alphabetic";
+      if (s > 34 && p.d < 16) { g.font = `800 ${Math.min(17, s * .2)}px Nunito, sans-serif`; g.fillStyle = "#fff"; g.fillText(o.l.title.length > 26 ? o.l.title.slice(0, 25) + "…" : o.l.title, p.x, y + s + Math.min(20, s * .26)); }
+      HIT.push({ x, y, w: s, h: s, o });
+    } else {
+      const p = proj(0, 0, o.z); if (!p) continue;
+      const s = p.k * 2.6, bob = o.battu ? 0 : Math.sin(t * 2.2) * p.k * .15;
+      g.fillStyle = "rgba(255,90,95,.25)"; g.beginPath(); g.ellipse(p.x, p.y, s * .55, s * .13, 0, 0, Math.PI * 2); g.fill();
+      if (!o.battu) { g.shadowColor = "#ff5a5f"; g.shadowBlur = 30; }
+      g.fillStyle = "#fff"; g.font = `${s}px sans-serif`; g.textAlign = "center"; g.fillText(o.battu ? "🏆" : o.B.e, p.x, p.y - s * .15 + bob); g.shadowBlur = 0;
+      if (s > 50 && p.d < 20) { g.font = `800 ${Math.min(18, s * .14)}px Nunito, sans-serif`; g.fillStyle = "#fff"; g.fillText(o.battu ? `${o.B.nom} : vaincu` : `BOSS · ${o.B.nom}`, p.x, p.y + Math.min(24, s * .2)); }
+      HIT.push({ x: p.x - s / 2, y: p.y - s, w: s, h: s, o });
+    }
+  }
+  g.globalAlpha = 1;
+  // la chèvre qui court devant nous
+  const cs = Math.min(W, H) * .13, cx = W / 2 + Math.sin(t * 1.3) * 6, cy = H - 110 - Math.abs(Math.sin(t * 7)) * 8;
+  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(cx, H - 104, cs * .4, cs * .1, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#fff"; g.font = `${cs}px sans-serif`; g.textAlign = "center"; g.save(); g.translate(cx, cy); g.scale(-1, 1); g.fillText("🐐", 0, 0); g.restore();
+  // la vitesse : des traits quand on défile vite
+  if (Math.abs(vit) > 2) { g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 2; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + t, r = Math.min(W, H) * (.35 + (i % 3) * .1); g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r, hz + Math.sin(a) * r * .6); g.lineTo(W / 2 + Math.cos(a) * (r + Math.min(80, Math.abs(vit) * 3)), hz + Math.sin(a) * (r + Math.min(80, Math.abs(vit) * 3)) * .6); g.stroke(); } }
+  hud();
+  requestAnimationFrame(dessine);
+}
+const HIT = [];
+let vit = 0, dernier = 0, arret = 0;
+addEventListener("scroll", () => { vit = scrollY - dernier; dernier = scrollY; $("indice").hidden = true; clearTimeout(arret); arret = setTimeout(() => vit = 0, 120); }, { passive: true });
+function hud() {
+  const cz = camZ(), p = [...OBJ].reverse().find(o => o.t === "porte" && o.z <= cz + 20) || OBJ[0];
+  const th = GOAT_THEME_OF(p.u.id);
+  $("hs").textContent = th ? `${th.e} ${th.t}` : ""; $("hb").textContent = `Étape ${p.ui + 1} · ${p.u.title}`;
+}
+cv.style.pointerEvents = "auto";
+cv.addEventListener("click", e => {
+  const h = [...HIT].reverse().find(r => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h); if (!h) return;
+  const o = h.o; toast(o.t === "boss" ? (o.battu ? `🏆 ${o.B.nom} est vaincu` : `${o.B.e} ${o.B.nom} t'attend au bout de l'étape !`) : o.ici ? `▶ C'est parti : « ${o.l.title} »` : o.f ? `★ « ${o.l.title} » : déjà faite` : "🔒 Pas encore : avance sur la route !");
+});
+function toast(t) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => e.hidden = true, 2400); }
+// « Reprendre » : la caméra file jusqu'à la leçon du moment
+$("go").textContent = ici ? `▶ Reprendre : ${ici.l.title}` : "▶ Continuer";
+function filer(cible, ms) { const a = scrollY, b = (cible - 12) * 60, t1 = performance.now(); const pas = n => { const k = Math.min(1, (n - t1) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; scrollTo(0, a + (b - a) * e); if (k < 1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
+$("go").onclick = () => { if (Math.abs(camZ() - (ici.z - 12)) < 1) toast(`▶ C'est parti : « ${ici.l.title} »`); else filer(ici.z, 900); };
+$("liste").innerHTML = OBJ.filter(o => o.t === "lecon").map(o => `<li>${o.u.title} : ${o.l.title}${o.f ? " (faite)" : o.ici ? " (à faire maintenant)" : " (verrouillée)"}</li>`).join("");
+taille(); addEventListener("resize", taille);
+// au chargement : un petit vol depuis le départ jusqu'à la leçon du moment
+history.scrollRestoration = "manual"; scrollTo(0, 0);
+requestAnimationFrame(dessine);
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+setTimeout(() => calme ? scrollTo(0, (ici.z - 12) * 60) : filer(ici.z, 2600), 500);
+</script>
+</body>
+</html>

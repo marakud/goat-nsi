@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquette · Les planètes · GOAT NSI</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<meta name="theme-color" content="#07031a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#c8f53a;--sun:#ffd23f;--pink:#ff8fc7;--deep:#22124f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#07031a;color:#fff;font:400 17px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* le ciel : 3 couches d'étoiles qui bougent à des vitesses différentes */
+.ciel{position:fixed;inset:-20%;pointer-events:none}
+.c1{background:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfc4ff,transparent),radial-gradient(1px 1px at 200px 160px,#fff,transparent) 0 0/240px 200px;opacity:.5}
+.c2{background:radial-gradient(1.6px 1.6px at 50px 60px,#fff,transparent),radial-gradient(1.6px 1.6px at 250px 210px,#ffd6f0,transparent) 0 0/330px 290px;opacity:.75}
+.c3{background:radial-gradient(2.4px 2.4px at 90px 120px,#fff,transparent),radial-gradient(2px 2px at 380px 40px,#d9ff8a,transparent) 0 0/460px 420px}
+.neb{position:fixed;inset:0;pointer-events:none;background:radial-gradient(60vmax 40vmax at 20% 80%,rgba(90,46,224,.35),transparent 60%),radial-gradient(50vmax 35vmax at 85% 20%,rgba(255,143,199,.22),transparent 60%)}
+/* haut */
+.hud{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.hud .th{flex:1;font:800 15px Nunito,sans-serif;opacity:.9}
+.hud .xp{font:800 16px Nunito;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px}
+.maq{background:var(--sun);color:var(--deep);font:800 11px Nunito,sans-serif;border-radius:999px;padding:2px 8px;text-transform:uppercase}
+/* le défilement horizontal, une planète par écran */
+.rail{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;z-index:2}
+.rail::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 20px 40px;position:relative}
+.scene{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center;transform:scale(var(--s,1)) translateY(var(--y,0px));transition:transform .08s linear}
+.planete{width:62%;aspect-ratio:1;border-radius:50%;position:relative;overflow:hidden;background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--c) 40%,#fff) 0,var(--c) 38%,color-mix(in srgb,var(--c) 45%,#000) 100%);box-shadow:inset -22px -18px 40px rgba(0,0,0,.55),0 0 60px color-mix(in srgb,var(--c) 70%,transparent),0 0 140px color-mix(in srgb,var(--c) 35%,transparent);animation:flotte 6s ease-in-out infinite}
+.planete::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(170deg,transparent 0 14px,rgba(255,255,255,.12) 14px 22px,transparent 22px 40px,rgba(0,0,0,.12) 40px 52px);background-size:200% 100%;animation:tourne 14s linear infinite;mix-blend-mode:overlay}
+.planete::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 70% 75%,transparent 40%,rgba(0,0,0,.45) 75%)}
+.planete .ico{position:absolute;inset:0;display:grid;place-items:center;font-size:min(16vw,64px);z-index:2;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+@keyframes tourne{to{background-position:-200% 0}}
+@keyframes flotte{50%{transform:translateY(-8px)}}
+.anneau{position:absolute;width:96%;height:26%;border-radius:50%;border:6px solid rgba(255,210,63,.85);transform:rotate(-14deg);box-shadow:0 0 18px rgba(255,210,63,.6);pointer-events:none;clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);z-index:3}
+.anneau.der{clip-path:polygon(0 0,100% 0,100% 50%,0 50%);z-index:1}
+/* les leçons en orbite */
+.orbite{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.18);animation:orb 40s linear infinite}
+.lune{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:800;transform:rotate(var(--a)) translate(calc(min(78vw,340px) / 2 - 4px)) rotate(calc(-1 * var(--a)));}
+.lune span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;animation:orb 40s linear infinite reverse}
+.lune.fait span{background:var(--sun);color:var(--deep);box-shadow:0 0 14px rgba(255,210,63,.7)}
+.lune.ici span{background:var(--lime);color:var(--deep);box-shadow:0 0 0 4px rgba(200,245,58,.35),0 0 24px var(--lime)}
+.lune.verrou span{background:rgba(255,255,255,.14);color:rgba(255,255,255,.6)}
+@keyframes orb{to{transform:rotate(360deg)}}
+.slide.verrou .planete{filter:grayscale(.85) brightness(.45)}
+.slide.verrou .planete .ico{filter:none;opacity:.9}
+.slide.verrou .orbite{opacity:.35}
+.titre{text-align:center;margin-top:10px}
+.titre small{display:block;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--lime)}
+.titre h2{font:800 34px/1.05 "Baloo 2",sans-serif;margin:2px 0 0;text-shadow:0 0 30px color-mix(in srgb,var(--c) 80%,transparent)}
+.titre p{margin:4px 0 0;font-weight:700;opacity:.85}
+.atterrir{margin-top:14px;min-height:54px;padding:0 28px;border-radius:999px;background:var(--lime);color:var(--deep);font:800 18px Nunito,sans-serif;box-shadow:0 6px 0 #6f8f12,0 0 30px rgba(200,245,58,.45)}
+.atterrir.off{background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.boss{position:absolute;right:4%;top:6%;font-size:34px;filter:drop-shadow(0 0 10px rgba(255,90,95,.8));animation:flotte 3s ease-in-out infinite;z-index:4}
+.points{position:fixed;bottom:18px;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.points i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.3);transition:width .2s}
+.points i.on{width:22px;background:var(--lime)}
+.points i.f{background:var(--sun)}
+.points{align-items:center}.points b{font:800 13px Nunito,sans-serif;margin-left:8px;opacity:.8}
+/* atterrissage */
+.zoom{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none}
+.zoom i{width:40vmin;height:40vmin;border-radius:50%;background:var(--c);transform:scale(.1);opacity:0}
+.zoom.go i{animation:plonge .7s cubic-bezier(.6,0,.9,.5) forwards}
+@keyframes plonge{20%{opacity:1}to{transform:scale(9);opacity:1}}
+.sol{position:fixed;inset:0;z-index:21;background:radial-gradient(circle at 50% -30%,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 35%,color-mix(in srgb,var(--c) 40%,#000));display:flex;flex-direction:column;padding:20px 18px;overflow:auto;animation:apparait .35s ease-out}
+@keyframes apparait{from{opacity:0}}
+.sol h3{font:800 30px/1.1 "Baloo 2",sans-serif;margin:30px 0 4px}
+.sol .lec{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.25);border-radius:18px;padding:12px 14px;margin:8px 0 0;font-weight:800;text-align:left;width:100%;animation:monte .4s ease-out backwards}
+.sol .lec i{font-style:normal;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
+.sol .lec.ici{background:var(--lime);color:var(--deep)}
+@keyframes monte{from{opacity:0;transform:translateY(20px)}}
+.retour{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(0,0,0,.3);font-weight:800}
+/* déblocage */
+.flash{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .6s ease-out}
+@keyframes flash{10%{opacity:.85}}
+.part{position:fixed;z-index:31;width:10px;height:10px;border-radius:50%;pointer-events:none}
+.secoue{animation:secoue .5s}
+@keyframes secoue{20%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.demo{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:10;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(255,143,199,.25);border:1px solid var(--pink);font-weight:800;font-size:14px}
+.indice{position:fixed;bottom:84px;left:0;right:0;text-align:center;z-index:9;font-weight:800;font-size:14px;opacity:.7;animation:glisse 1.6s ease-in-out infinite}
+@keyframes glisse{50%{transform:translateX(-12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="ciel c1" id="c1"></div><div class="ciel c2" id="c2"></div><div class="ciel c3" id="c3"></div><div class="neb"></div>
+<div class="hud"><span class="th" id="th"></span><span class="xp">⚡ 640</span><span class="maq">Maquette</span></div>
+<div class="rail" id="rail" aria-label="Les étapes du parcours, une planète par écran"></div>
+<div class="points" id="points" aria-hidden="true"></div>
+<p class="indice" id="indice" aria-hidden="true">👈 Glisse pour voyager</p>
+<button type="button" class="demo" id="demo" hidden>✨ Démo : débloquer la planète</button>
+<div class="zoom" id="zoom"><i></i></div>
+<div class="flash" id="flash"></div>
+<script src="/parcours/lecons.js"></script>
+<script src="/engine/themes.js"></script>
+<script src="/engine/jeu.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const UNITS = PARCOURS.units.filter(u => !u.soon && u.lessons.length);
+const S = { done: {}, boss: { var: 1, for: 1, if: 1 } };
+for (const u of UNITS) { if (u.id === "listes") { S.done["listes-0"] = S.done["listes-1"] = 1; break; } u.lessons.forEach((l, i) => S.done[`${u.id}-${i}`] = 1); }
+const ICO = { var: "📦", for: "🔄", if: "🔀", while: "⏳", listes: "📋", listes2: "🧮", tuples: "🔒", dico: "🗂️", fonc: "🧑‍🍳", fonc2: "🧪", classiques: "🏋️", tri: "📶", dicho: "🎯", glouton: "🪙", kppv: "🧭" };
+let deverrouille = new Set();
+const etat = u => { const n = u.lessons.filter((l, i) => S.done[`${u.id}-${i}`]).length; return n === u.lessons.length ? "fait" : n || u === UNITS.find(x => x.lessons.some((l, i) => !S.done[`${x.id}-${i}`])) || deverrouille.has(u.id) ? "en" : "verrou"; };
+function rend() {
+  const rail = $("rail");
+  rail.innerHTML = UNITS.map((u, ui) => {
+    const e = etat(u), n = u.lessons.filter((l, i) => S.done[`${u.id}-${i}`]).length, ici = u.lessons.findIndex((l, i) => !S.done[`${u.id}-${i}`]);
+    const lunes = u.lessons.map((l, li) => { const a = li / u.lessons.length * 360 - 90, f = S.done[`${u.id}-${li}`], c = f ? "fait" : e !== "verrou" && li === ici ? "ici" : "verrou"; return `<span class="lune ${c}" style="--a:${a}deg" aria-hidden="true"><span>${f ? "★" : c === "ici" ? "▶" : li + 1}</span></span>`; }).join("");
+    const B = GOAT_JEU.boss(u), battu = S.boss[u.id];
+    return `<section class="slide ${e === "verrou" ? "verrou" : ""}" style="--c:${u.color}" data-ui="${ui}" aria-label="Étape ${ui + 1} : ${esc(u.title)}, ${e === "fait" ? "terminée" : e === "verrou" ? "verrouillée" : `${n} leçons sur ${u.lessons.length}`}">
+      <div class="scene">${e === "fait" ? '<i class="anneau der" aria-hidden="true"></i>' : ""}<div class="orbite">${lunes}</div><div class="planete"><span class="ico" aria-hidden="true">${e === "verrou" ? "🔒" : ICO[u.id] || "🪐"}</span></div>${e === "fait" ? '<i class="anneau" aria-hidden="true"></i>' : ""}${e !== "verrou" && !battu ? `<span class="boss" aria-hidden="true" title="Boss">${B.e}</span>` : ""}</div>
+      <div class="titre"><small>Planète ${ui + 1}</small><h2>${esc(u.title)}</h2><p>${e === "fait" ? `✅ Conquise${battu ? " · boss vaincu 🏆" : ""}` : e === "verrou" ? "🔒 Termine la planète d'avant" : `${n} / ${u.lessons.length} leçons · ${B.e} ${esc(B.nom)} t'attend`}</p></div>
+      <button type="button" class="atterrir ${e === "verrou" ? "off" : ""}" data-ui="${ui}">${e === "verrou" ? "🔒 Verrouillée" : e === "fait" ? "🚀 Revisiter" : "🚀 Atterrir"}</button></section>`;
+  }).join("");
+
+  rail.querySelectorAll(".atterrir").forEach(b => b.onclick = () => atterrir(+b.dataset.ui));
+}
+// profondeur : la planète au centre est grande, les voisines rapetissent et descendent ; le ciel glisse en parallaxe
+function bouge() {
+  const rail = $("rail"), W = rail.clientWidth, x = rail.scrollLeft;
+  [...rail.children].forEach((sl, i) => { const d = Math.min(1, Math.abs(i * W - x) / W); const sc = sl.querySelector(".scene"); sc.style.setProperty("--s", (1 - d * .45).toFixed(3)); sc.style.setProperty("--y", (d * 60).toFixed(0) + "px"); sl.style.opacity = (1 - d * .7).toFixed(2); });
+  $("c1").style.transform = `translateX(${-x * .03}px)`; $("c2").style.transform = `translateX(${-x * .08}px)`; $("c3").style.transform = `translateX(${-x * .16}px)`;
+  const i = Math.round(x / W), u = UNITS[i]; if (!u) return;
+  const th = GOAT_THEME_OF(u.id); $("th").textContent = th ? `${th.e} ${th.t}` : "";
+  // les points : seulement les planètes du thème en cours, et le compteur
+  const memes = UNITS.map((x, k) => [x, k]).filter(([x]) => GOAT_THEME_OF(x.id) === th);
+  $("points").innerHTML = memes.map(([x, k]) => `<i class="${k === i ? "on" : etat(x) === "fait" ? "f" : ""}"></i>`).join("") + `<b>${i + 1} / ${UNITS.length}</b>`;
+  $("demo").hidden = etat(u) !== "verrou" || etat(UNITS[i - 1] || u) === "verrou";
+  if (x > 20) $("indice").hidden = true;
+}
+$("rail").addEventListener("scroll", () => requestAnimationFrame(bouge), { passive: true });
+// atterrir : on plonge dans la planète, puis les leçons montent du sol
+function atterrir(ui) {
+  const u = UNITS[ui]; if (etat(u) === "verrou") return;
+  const z = $("zoom"); z.style.setProperty("--c", u.color); z.classList.remove("go"); void z.offsetWidth; z.classList.add("go"); son([[330, 0, .1], [440, .08, .1], [660, .16, .25]]);
+  setTimeout(() => {
+    z.classList.remove("go");
+    const ici = u.lessons.findIndex((l, i) => !S.done[`${u.id}-${i}`]);
+    const d = document.createElement("div"); d.className = "sol"; d.style.setProperty("--c", u.color); d.setAttribute("role", "dialog"); d.setAttribute("aria-label", u.title);
+    d.innerHTML = `<button type="button" class="retour">↩ Décoller</button><h3>${ICO[u.id] || "🪐"} ${esc(u.title)}</h3><p style="margin:0;font-weight:700;opacity:.9">Tu as atterri ! Voici les leçons de cette planète.</p>${u.lessons.map((l, li) => { const f = S.done[`${u.id}-${li}`]; return `<button type="button" class="lec ${li === ici ? "ici" : ""}" style="animation-delay:${li * 70}ms"><i aria-hidden="true">${f ? "★" : li === ici ? "▶" : "🔒"}</i>${esc(l.title)}</button>`; }).join("")}<button type="button" class="lec" style="animation-delay:${u.lessons.length * 70}ms"><i aria-hidden="true">${GOAT_JEU.boss(u).e}</i>Boss : ${esc(GOAT_JEU.boss(u).nom)}</button>`;
+    document.body.append(d); d.querySelector(".retour").onclick = () => d.remove(); d.querySelector(".retour").focus();
+  }, 650);
+}
+// déblocage : la planète tremble, flash, explosion de particules, elle s'allume
+function debloquer() {
+  const rail = $("rail"), i = Math.round(rail.scrollLeft / rail.clientWidth), u = UNITS[i], sl = rail.children[i], sc = sl.querySelector(".scene");
+  sc.classList.add("secoue"); son([[200, 0, .08], [240, .1, .08], [280, .2, .08]], "triangle");
+  setTimeout(() => {
+    $("flash").classList.remove("go"); void $("flash").offsetWidth; $("flash").classList.add("go");
+    const r = sc.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let k = 0; k < 46; k++) { const p = document.createElement("i"); p.className = "part"; p.style.background = ["#c8f53a", "#ffd23f", "#ff8fc7", "#fff", u.color][k % 5]; p.style.left = cx + "px"; p.style.top = cy + "px"; document.body.append(p);
+      const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 220; p.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v}px) scale(.2)`, opacity: 0 }], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.1,.8,.3,1)" }).onfinish = () => p.remove(); }
+    son([[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .32, .4]]);
+    deverrouille.add(u.id); const x = rail.scrollLeft; rend(); rail.scrollLeft = x; bouge();
+  }, 520);
+}
+$("demo").onclick = debloquer;
+let AC; function son(notes, type = "sine") { try { AC = AC || new AudioContext(); notes.forEach(([f, t, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(AC.destination); const s = AC.currentTime + t; g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.15, s + .01); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.start(s); o.stop(s + d + .02); }); } catch (e) {} }
+rend();
+// on arrive sur la planète en cours
+const cur = UNITS.findIndex(u => etat(u) === "en");
+requestAnimationFrame(() => { $("rail").scrollLeft = cur * $("rail").clientWidth; bouge(); });
+addEventListener("resize", () => { $("rail").scrollLeft = Math.round($("rail").scrollLeft / $("rail").clientWidth) * $("rail").clientWidth; bouge(); });
+</script>
+</body>
+</html>
