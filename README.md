@@ -316,6 +316,9 @@ l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage
   contenus traités, heures, part de projet face à l'objectif d'un quart du temps), progression par trimestre et par chapitre, couverture du programme contenu par contenu
   (traité, commencé, séance prévue, à venir), séances réalisées, projets, évaluations (séances et évaluations blanches des codes de suivi), suivi des élèves et différenciation.
   La couverture du programme affiche aussi la colonne « En classe ».
+- **Capacités attendues** : `engine/programme.js` donne pour chaque contenu ses capacités attendues (champ `k`, recopiées du BO : 51 au total).
+  Dans une séance, on coche les contenus puis les capacités travaillées (champ `k` de la séance, `"contenu.capacité"`) ; la fiche et le cahier de textes les listent.
+  État de chaque capacité : travaillée (séance faite), chapitre fait (avancement), séance prévue ou à venir ; affiché dans la couverture du programme et le dossier.
 - **Sauvegarde** : export d'un fichier JSON (`prof-avancement`, `prof-seances`, `prof-ident`, `prof-suivi`) et import sur un autre appareil. Rappel dans l'onglet Séances après un mois.
 
 ## Navigation : 4 onglets, un rôle chacun

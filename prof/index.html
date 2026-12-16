@@ -95,6 +95,10 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
 .ptab td.pc{white-space:nowrap;font-weight:800;text-align:right}
 .pchip{display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;background:var(--soft);color:inherit;text-decoration:none;font-weight:800;font-size:13.5px}
 .pchip.m{border:2px solid var(--line);background:none}
+.caps{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:700}
+.caps .pill{font-size:12px;padding:1px 8px;margin-right:2px}
+.bo .caps{display:flex;flex-direction:column;gap:2px;margin:0 0 6px 30px;padding:4px 0 4px 10px;border-left:3px solid var(--line)}
+.bo .caps label{font-size:14px}
 .avd{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;align-items:end}
 .avd label{font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:2px}
 .avd input,.avl input[type=date]{font:700 15px Nunito,sans-serif;min-height:44px;padding:4px 8px;border-radius:10px;border:2px solid var(--line);background:var(--page);color:var(--ink)}
@@ -525,7 +529,7 @@ function renderProg() {
   $("progc").innerHTML = GOAT_THEMES.map(t => {
     const L = (window.GOAT_PROGRAMME || []).filter(x => x.th === t.id); if (!L.length) return "";
     return `<h3 class="pth">${t.e} ${esc(t.o || t.t)}</h3><div style="overflow-x:auto"><table class="ptab"><thead><tr><th scope="col">Contenu du programme</th><th scope="col">Dans l'appli</th><th scope="col">En classe</th><th scope="col">Élèves</th></tr></thead><tbody>`
-      + L.map(x => `<tr><td>${esc(x.c)}</td><td>${x.u.map(id => { const i = U.findIndex(u => u.id === id); return i < 0 ? "" : `<a class="pchip" href="/parcours/#u-${id}">Étape ${i + 1} · ${esc(U[i].title)}</a>`; }).join("")}${x.p.map(([ti, h]) => `<a class="pchip m" href="${esc(h)}">▶ ${esc(ti)}</a>`).join("")}</td><td class="pst">${window.statutHtml ? statutHtml(GOAT_PROGRAMME.indexOf(x)) : ""}</td><td class="pc">${part(x.u) || "–"}</td></tr>`).join("")
+      + L.map(x => `<tr><td><b>${esc(x.c)}</b>${window.capsHtml ? capsHtml(GOAT_PROGRAMME.indexOf(x)) : ""}</td><td>${x.u.map(id => { const i = U.findIndex(u => u.id === id); return i < 0 ? "" : `<a class="pchip" href="/parcours/#u-${id}">Étape ${i + 1} · ${esc(U[i].title)}</a>`; }).join("")}${x.p.map(([ti, h]) => `<a class="pchip m" href="${esc(h)}">▶ ${esc(ti)}</a>`).join("")}</td><td class="pst">${window.statutHtml ? statutHtml(GOAT_PROGRAMME.indexOf(x)) : ""}</td><td class="pc">${part(x.u) || "–"}</td></tr>`).join("")
       + `</tbody></table></div>`;
   }).join("") + `<p style="font-weight:700;margin:10px 0 0">✅ ${(window.GOAT_PROGRAMME || []).length} contenus du programme, tous traités dans l'appli : ${U.length} étapes, ${U.reduce((a, u) => a + u.lessons.reduce((b, l) => b + l.ex.length, 0), 0)} exercices.</p>`;
 }

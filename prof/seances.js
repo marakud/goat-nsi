@@ -20,12 +20,14 @@ function propre(s) {
     id: txt(s.id, 12).replace(/[^a-z0-9]/gi, "") || id6(), date: s.date, h: /^\d\d:\d\d$/.test(s.h) ? s.h : "",
     duree: nb(s.duree, 600) || 60, titre: txt(s.titre, 120), u: (Array.isArray(s.u) ? s.u : []).filter(id => uOf(id)).slice(0, 3),
     c: (Array.isArray(s.c) ? s.c : []).map(Number).filter(i => Number.isInteger(i) && P[i]),
+    k: Array.isArray(s.k) ? s.k.filter(id => typeof id === "string" && /^\d+\.\d+$/.test(id) && capTxt(id)).slice(0, 80) : null,
     blocs: (Array.isArray(s.blocs) ? s.blocs : []).slice(0, 20).map(b => ({ k: BLOCS[b && b.k] ? b.k : "cours", m: nb(b && b.m, 600), t: txt(b && b.t, 1500),
       r: (Array.isArray(b && b.r) ? b.r : []).slice(0, 12).map(r => Array.isArray(r) && chemin(r[1]) ? [txt(r[0], 120), chemin(r[1])] : null).filter(Boolean) })),
     afaire: txt(s.afaire, 1500), fin: !!s.fin, fait: !!s.fait
   };
 }
-const loadSe = () => { const L = lire(SKEY, []); return (Array.isArray(L) ? L : []).map(propre).filter(Boolean); };
+const fixK = s => { if (s && !s.k) s.k = capsDe(s.c); return s; };   // séances d'avant les capacités : toutes celles des contenus cochés
+const loadSe = () => { const L = lire(SKEY, []); return (Array.isArray(L) ? L : []).map(propre).filter(Boolean).map(fixK); };
 const saveSe = L => ecrire(SKEY, L);
 const trie = L => L.sort((a, b) => (a.date + a.h).localeCompare(b.date + b.h));
 const jour = s => { const t = new Date(s + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
@@ -79,6 +81,8 @@ function ressources(s) {
   return R;
 }
 const contenusDe = uid => P.map((x, i) => x.u.includes(uid) ? i : -1).filter(i => i >= 0);
+const capsDe = c => c.flatMap(i => (P[i].k || []).map((_, j) => `${i}.${j}`));     // capacités attendues : « contenu.capacité »
+const capTxt = id => { const [i, j] = id.split(".").map(Number); return (P[i] && P[i].k || [])[j] || ""; };
 
 // ================= LA SÉANCE SUIVANTE, PROPOSÉE =================
 function suivante() {
@@ -106,9 +110,9 @@ function suivante() {
   }
   if (long) blocs.push({ k: "projet", m: 30, t: "Projet en binôme : avancement, point d'étape avec chaque groupe.", r: [] });
   blocs.push({ k: "bilan", m: 5 + (long ? 5 : 0), t: "Ce qu'il faut retenir (3 phrases au tableau). Travail à faire annoncé.", r: [] });
-  const s = propre({ id, date: dernier, duree, titre: u.title + (avant.length ? " (suite)" : ""), u: [uid], c: contenusDe(uid), blocs,
+  const s = propre({ id, date: dernier, duree, titre: u.title + (avant.length ? " (suite)" : ""), u: [uid], c: contenusDe(uid), k: capsDe(contenusDe(uid)), blocs,
     afaire: apres.length ? `Faire dans GOAT NSI : ${apres.slice(0, 2).map(r => r[0]).join(" ; ")}.` : `Réviser avec la fiche de l'étape « ${u.title} ».`, fin: !apres.length && !prises.length });
-  return s;
+  return fixK(s);
 }
 
 // ================= LISTE DES SÉANCES =================
@@ -137,7 +141,7 @@ $("slist").addEventListener("click", e => {
   else if (a === "tab") tableau(s);
   else if (a === "fiche") imprimer(ficheHtml(s));
   else if (a === "cdt") montrerCdt(s);
-  else if (a === "dup") { const c = propre(Object.assign({}, s, { id: id6(), date: today() > s.date ? today() : plusJours(s.date, 7), fait: false })); editer(c, true); }
+  else if (a === "dup") { const c = fixK(propre(Object.assign({}, s, { id: id6(), date: today() > s.date ? today() : plusJours(s.date, 7), fait: false }))); editer(c, true); }
   else if (a === "fait" || a === "defait") {
     s.fait = a === "fait"; saveSe(L);
     if (s.fait && s.fin && s.u[0]) { const A = AV.etat(); if (!A.fait[s.u[0]]) { A.fait[s.u[0]] = s.date; AV.save(A); AV.render(); toast(`✅ Séance faite · « ${uOf(s.u[0]).title} » cochée dans ton avancement`); } else toast("✅ Séance faite"); }
@@ -146,7 +150,7 @@ $("slist").addEventListener("click", e => {
   }
 });
 $("snext").onclick = () => editer(suivante(), true);
-$("snew").onclick = () => editer(propre({ id: id6(), date: today(), duree: 120, blocs: [{ k: "cours", m: 60 }, { k: "exos", m: 60 }] }), true);
+$("snew").onclick = () => editer(fixK(propre({ id: id6(), date: today(), duree: 120, blocs: [{ k: "cours", m: 60 }, { k: "exos", m: 60 }] })), true);
 
 // ================= ÉDITEUR DE SÉANCE =================
 document.body.insertAdjacentHTML("beforeend", `<dialog class="ed" id="sed" aria-labelledby="sedt"><h2 id="sedt">Séance</h2><div id="sedb"></div></dialog>
@@ -163,7 +167,7 @@ function formulaire() {
     <label>Durée (minutes)<input type="number" id="fdur" min="15" max="600" step="5" value="${D.duree}"></label>
     <label class="w">Titre<input id="ftit" maxlength="120" value="${esc(D.titre)}" placeholder="ex. Les listes (suite)"></label>
     <label class="w">Étape du parcours travaillée<select id="funit">${optUnites(D.u[0])}</select></label></div>
-    <h3 class="sgrp" id="fbol">Contenus du programme officiel</h3><div class="bo" id="fbo" role="group" aria-labelledby="fbol"></div>
+    <h3 class="sgrp" id="fbol">Contenus et capacités attendues du programme officiel</h3><p style="margin:0 0 6px;font-size:14px;font-weight:700;color:var(--mute)">⭐ = traité dans cette étape de l'appli. Coche un contenu, puis les capacités travaillées pendant la séance.</p><div class="bo" id="fbo" role="group" aria-labelledby="fbol"></div>
     <h3 class="sgrp">Déroulé</h3><div id="fblk"></div><p class="tot" id="ftot" role="status"></p>
     <div class="sbar"><button type="button" id="fadd">+ Ajouter une phase</button></div>
     <div class="sf"><label class="w">Travail à faire<textarea id="faf" maxlength="1500">${esc(D.afaire)}</textarea></label>
@@ -178,7 +182,7 @@ function formulaire() {
   $("ffin").onchange = e => D.fin = e.target.checked;
   $("funit").onchange = e => {
     const avant = D.u[0]; D.u = e.target.value ? [e.target.value] : [];
-    if (D.u[0]) { if (!D.c.length || D.c.every(i => avant && P[i].u.includes(avant))) D.c = contenusDe(D.u[0]); if (!D.titre || (avant && D.titre.startsWith(uOf(avant).title))) { D.titre = uOf(D.u[0]).title; $("ftit").value = D.titre; } }
+    if (D.u[0]) { if (!D.c.length || D.c.every(i => avant && P[i].u.includes(avant))) { D.c = contenusDe(D.u[0]); D.k = capsDe(D.c); } if (!D.titre || (avant && D.titre.startsWith(uOf(avant).title))) { D.titre = uOf(D.u[0]).title; $("ftit").value = D.titre; } }
     formBo(); formBlocs();
   };
   $("fadd").onclick = () => { D.blocs.push({ k: "exos", m: 15, t: "", r: [] }); formBlocs(); const z = $("fblk").querySelectorAll("select[data-f=k]"); z[z.length - 1].focus(); };
@@ -186,7 +190,7 @@ function formulaire() {
   if ($("fdel")) $("fdel").onclick = () => { if (!confirm("Supprimer cette séance ?")) return; saveSe(loadSe().filter(x => x.id !== D.id)); $("sed").close(); renderSeances(); renderProg(); toast("Séance supprimée"); };
   $("fok").onclick = () => {
     if (!DATE.test(D.date)) { $("fdate").focus(); toast("Indique la date de la séance."); return; }
-    const s = propre(D), L = loadSe(), i = L.findIndex(x => x.id === s.id);
+    const s = fixK(propre(D)), L = loadSe(), i = L.findIndex(x => x.id === s.id);
     if (i >= 0) L[i] = s; else L.push(s);
     saveSe(L); $("sed").close(); renderSeances(); renderProg(); toast("Séance enregistrée ✅");
     const n = $("slist").querySelector(`[data-id="${s.id}"][data-s="edit"]`); if (n) n.focus();
@@ -195,8 +199,15 @@ function formulaire() {
 function formBo() {
   const uid = D.u[0], th = uid && thOf(uid);
   const ordre = P.map((x, i) => i).sort((a, b) => (uid ? (P[b].u.includes(uid) - P[a].u.includes(uid)) || ((P[b].th === (th && th.id)) - (P[a].th === (th && th.id))) : 0) || a - b);
-  $("fbo").innerHTML = ordre.map(i => `<label><input type="checkbox" value="${i}"${D.c.includes(i) ? " checked" : ""}><span>${esc(P[i].c)}${uid && P[i].u.includes(uid) ? " ⭐" : ""}</span></label>`).join("");
-  $("fbo").onchange = e => { const i = +e.target.value; D.c = e.target.checked ? [...new Set([...D.c, i])] : D.c.filter(x => x !== i); };
+  $("fbo").innerHTML = ordre.map(i => `<label><input type="checkbox" value="${i}"${D.c.includes(i) ? " checked" : ""}><span><b>${esc(P[i].c)}</b>${uid && P[i].u.includes(uid) ? " ⭐" : ""}</span></label>`
+    + (D.c.includes(i) ? `<div class="caps" role="group" aria-label="Capacités attendues : ${esc(P[i].c)}">${(P[i].k || []).map((t, j) => `<label><input type="checkbox" data-cap="${i}.${j}"${D.k.includes(`${i}.${j}`) ? " checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>` : "")).join("");
+  $("fbo").onchange = e => {
+    const el = e.target;
+    if (el.dataset.cap) { D.k = el.checked ? [...new Set([...D.k, el.dataset.cap])] : D.k.filter(x => x !== el.dataset.cap); return; }
+    const i = +el.value, ks = capsDe([i]);
+    if (el.checked) { D.c = [...new Set([...D.c, i])]; D.k = [...new Set([...D.k, ...ks])]; } else { D.c = D.c.filter(x => x !== i); D.k = D.k.filter(x => !ks.includes(x)); }
+    const top = $("fbo").scrollTop; formBo(); $("fbo").scrollTop = top; const n = $("fbo").querySelector(`input[value="${i}"]`); if (n) n.focus();
+  };
 }
 function total() {
   const t = D.blocs.reduce((a, b) => a + (nb(b.m, 600)), 0), ok = t === D.duree;
@@ -235,8 +246,9 @@ $("sedb").addEventListener("click", e => {
 function cdt(s) {
   const lignes = [`${jour(s.date)}${s.h ? " à " + s.h : ""} · ${hm(s.duree)} · NSI`, s.titre || "Séance", ""];
   if (s.c.length) lignes.push("Programme : " + s.c.map(i => P[i].c).join(" ; ") + ".", "");
+  if (s.k.length) lignes.push("Capacités travaillées :", ...s.k.map(id => "- " + capTxt(id)), "");
   lignes.push("Fait en classe :");
-  s.blocs.forEach(b => lignes.push(`- ${BLOCS[b.k].replace(/^\S+\s/, "")} (${b.m} min)${b.t ? " : " + b.t : ""}`));
+  s.blocs.forEach(b => lignes.push(`- ${BLOCS[b.k].replace(/^[^\p{L}\d]+\s*/u, "")} (${b.m} min)${b.t ? " : " + b.t : ""}`));
   const liens = [...new Map(s.blocs.flatMap(b => b.r).map(r => [r[1], r])).values()];
   if (liens.length) lignes.push("", "Ressources (GOAT NSI) :", ...liens.map(r => `- ${r[0]} : ${BASE}${r[1]}`));
   if (s.afaire.trim()) lignes.push("", "Travail à faire : " + s.afaire.trim());
@@ -301,8 +313,8 @@ const ident = () => Object.assign({ nom: "", etab: "", cl: "" }, lire(IKEY, {}))
 function ficheHtml(s) {
   const I = ident(), u = uOf(s.u[0]);
   return `<h1>${esc(s.titre || "Séance")}</h1><p class="meta">${esc([I.nom, I.etab, I.cl].filter(Boolean).join(" · "))}${I.nom || I.etab || I.cl ? "<br>" : ""}NSI Première · ${jour(s.date)}${s.h ? " à " + s.h : ""} · durée ${hm(s.duree)}${u ? ` · étape « ${esc(u.title)} »` : ""}</p>`
-    + (s.c.length ? `<h2>Programme officiel</h2><ul>${s.c.map(i => `<li>${esc(P[i].c)}</li>`).join("")}</ul>` : "")
-    + `<h2>Déroulé</h2><table><thead><tr><th>Durée</th><th>Phase</th><th>Activité</th><th>Ressources</th></tr></thead><tbody>${s.blocs.map(b => `<tr><td>${b.m} min</td><td>${BLOCS[b.k].replace(/^\S+\s/, "")}</td><td>${esc(b.t)}</td><td>${b.r.map(r => `${esc(r[0])}<br><small>${esc(BASE + r[1])}</small>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`
+    + (s.c.length ? `<h2>Programme officiel</h2><table><thead><tr><th>Contenu</th><th>Capacités attendues travaillées</th></tr></thead><tbody>${s.c.map(i => `<tr><td>${esc(P[i].c)}</td><td>${s.k.filter(id => id.startsWith(i + ".")).map(id => esc(capTxt(id))).join("<br>") || "–"}</td></tr>`).join("")}</tbody></table>` : "")
+    + `<h2>Déroulé</h2><table><thead><tr><th>Durée</th><th>Phase</th><th>Activité</th><th>Ressources</th></tr></thead><tbody>${s.blocs.map(b => `<tr><td>${b.m} min</td><td>${BLOCS[b.k].replace(/^[^\p{L}\d]+\s*/u, "")}</td><td>${esc(b.t)}</td><td>${b.r.map(r => `${esc(r[0])}<br><small>${esc(BASE + r[1])}</small>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`
     + (s.afaire.trim() ? `<h2>Travail à faire</h2><p>${esc(s.afaire)}</p>` : "")
     + `<h2>Bilan de la séance (après coup)</h2><p style="min-height:3cm;border:1px solid #888;border-radius:6px"></p>`;
 }
@@ -317,6 +329,16 @@ function statut(i, A, L) {
   if (Pv.length) return { k: "prevu", t: "🗓️ Séance prévue", d: Pv.map(s => s.date).sort()[0], F };
   return { k: "avenir", t: "À venir", d: prevu, F };
 }
+function capStatut(id, A, L) {
+  const i = +id.split(".")[0], x = P[i], F = L.filter(s => s.fait && s.k.includes(id)), Pv = L.filter(s => !s.fait && s.k.includes(id));
+  if (F.length) return { k: "ok", t: "✅ Travaillée", d: F.map(s => s.date).sort().pop(), F };
+  const faits = x.u.filter(u => A.fait[u]);
+  if (x.u.length && faits.length === x.u.length) return { k: "ok", t: "✅ Chapitre fait", d: faits.map(u => A.fait[u]).sort().pop(), F };
+  if (Pv.length) return { k: "prevu", t: "🗓️ Séance prévue", d: Pv.map(s => s.date).sort()[0], F };
+  return { k: "avenir", t: "À venir", d: x.u.map(u => A.plan[u]).filter(Boolean).sort()[0], F };
+}
+const court = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+window.capsHtml = i => { const A = AV.etat(), L = loadSe(); return `<ul class="caps">${(P[i].k || []).map((t, j) => { const z = capStatut(`${i}.${j}`, A, L); return `<li><span class="pill${z.k === "ok" ? " ok" : ""}">${z.t}${z.d && z.k !== "avenir" ? " · " + court(z.d) : ""}</span> ${esc(t)}</li>`; }).join("")}</ul>`; };
 window.statutHtml = i => { const z = statut(i, AV.etat(), loadSe()); return `<span class="pill${z.k === "ok" ? " ok" : ""}">${z.t}</span>${z.d ? `<br><small style="font-weight:700;color:var(--mute)">${z.k === "avenir" ? "prévu " : ""}${new Date(z.d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small>` : ""}`; };
 function trimestres(A) {
   const y = +A.deb.slice(0, 4);
@@ -329,9 +351,10 @@ function bilan() {
   const fait = comptes.filter(u => A.fait[u.id]).reduce((a, u) => a + AV.poids(u), 0) / tot, prevu = AV.courbe(A)(AV.dt(AV.auj()).getTime());
   const min = F.reduce((a, s) => a + s.duree, 0), proj = F.reduce((a, s) => a + minProjet(s), 0);
   const st = P.map((x, i) => statut(i, A, L)), nOk = st.filter(z => z.k === "ok").length, nCours = st.filter(z => z.k === "cours").length;
+  const caps = capsDe(P.map((_, i) => i)).map(id => ({ id, z: capStatut(id, A, L) })), nCap = caps.filter(c => c.z.k === "ok").length;
   const etat = ($("avst").querySelector("b") || {}).textContent || "";
   const E = Object.values(loadS()).map(x => x.o);
-  return { A, L, F, fait, prevu, min, proj, st, nOk, nCours, etat, E };
+  return { A, L, F, fait, prevu, min, proj, st, nOk, nCours, caps, nCap, etat, E };
 }
 const pc = x => Math.round(100 * x) + " %";
 function renderDossier() {
@@ -342,6 +365,7 @@ function renderDossier() {
     <div class="st" style="--c:#5a2ee0"><small>Programme fait</small><b>${pc(B.fait)}</b></div>
     <div class="st" style="--c:#2457c5"><small>Prévu à ce jour</small><b>${pc(B.prevu)}</b></div>
     <div class="st" style="--c:#17793f"><small>Contenus traités</small><b>${B.nOk}/${P.length}</b></div>
+    <div class="st" style="--c:#0e5e73"><small>Capacités</small><b>${B.nCap}/${B.caps.length}</b></div>
     <div class="st" style="--c:#8a6d00"><small>Heures (séances)</small><b>${hm(B.min).replace(" min", "′")}</b></div>
     <div class="st" style="--c:${B.min && pj < .25 ? "#b3261e" : "#17793f"}"><small>Part projet</small><b>${B.min ? pc(pj) : "–"}</b></div></div>
     <p style="margin:0 0 6px;font-weight:700">${esc(B.etat)}${B.nCours ? ` · ${B.nCours} contenu${B.nCours > 1 ? "s" : ""} commencé${B.nCours > 1 ? "s" : ""}` : ""} · ${B.F.length} séance${B.F.length > 1 ? "s" : ""} faite${B.F.length > 1 ? "s" : ""} enregistrée${B.F.length > 1 ? "s" : ""}.</p>
@@ -363,14 +387,14 @@ function dossierHtml() {
   return `<h1>Dossier d'avancement · NSI Première</h1>
     <p class="meta">${esc([I.nom, I.etab, I.cl].filter(Boolean).join(" · ")) || "Professeur de NSI"}<br>Année scolaire ${y}-${y + 1} · document édité le ${jourC(today())}</p>
     <h2>1. Synthèse</h2>
-    <div class="syn"><div>Avancement<b>${esc(B.etat.replace(/^\W+\s*/, ""))}</b></div><div>Programme fait / prévu à ce jour<b>${pc(B.fait)} / ${pc(B.prevu)}</b></div><div>Contenus du programme traités<b>${B.nOk} sur ${P.length}</b>${B.nCours ? `(${B.nCours} commencés)` : ""}</div>
+    <div class="syn"><div>Avancement<b>${esc(B.etat.replace(/^\W+\s*/, ""))}</b></div><div>Programme fait / prévu à ce jour<b>${pc(B.fait)} / ${pc(B.prevu)}</b></div><div>Contenus du programme traités<b>${B.nOk} sur ${P.length}</b>${B.nCours ? `(${B.nCours} commencés) · ` : ""}capacités attendues travaillées : ${B.nCap} sur ${B.caps.length}</div>
     <div>Séances enregistrées<b>${B.F.length} · ${hm(B.min)}</b></div><div>Temps de projet<b>${B.min ? pc(pj) : "–"}</b>${B.min ? `${hm(B.proj)} (objectif : au moins 25 %)` : ""}</div><div>Élèves suivis<b>${B.E.length}</b>${B.E.length ? `leçons faites en moyenne : ${fN(B.E.reduce((a, o) => a + nl(o), 0) / B.E.length)} / ${NL}` : ""}</div></div>
     <h2>2. Progression annuelle</h2>
     <table><thead><tr><th>Période</th><th>Chapitres prévus</th><th>Chapitres faits</th><th>Séances</th></tr></thead><tbody>${tri}</tbody></table>
     <table><thead><tr><th>Chapitre (étape)</th><th>Thème du programme</th><th>Prévu pour le</th><th>Fait le</th></tr></thead><tbody>${U.slice().sort((a, b) => (A.plan[a.id] || "9999").localeCompare(A.plan[b.id] || "9999") || U.indexOf(a) - U.indexOf(b)).map(u => { const t = thOf(u.id) || { t: "" }; return `<tr><td>${esc(u.title)}</td><td>${esc(t.t)}</td><td>${A.plan[u.id] ? jourC(A.plan[u.id]) : "–"}</td><td>${A.fait[u.id] ? jourC(A.fait[u.id]) + (A.plan[u.id] && A.fait[u.id] > A.plan[u.id] ? " (retard)" : "") : "–"}</td></tr>`; }).join("")}</tbody></table>
     <h2 class="pb">3. Couverture du programme officiel</h2><p>Programme de NSI de Première, BO spécial n° 1 du 22 janvier 2019.</p>
-    <table><thead><tr><th>Thème</th><th>Contenu</th><th>État</th><th>Séances</th></tr></thead><tbody>${P.map((x, i) => { const z = B.st[i], t = TH.find(t => t.id === x.th) || (window.GOAT_THEMES || []).find(t => t.id === x.th); return `<tr><td>${esc(t ? t.o || t.t : x.th)}</td><td>${esc(x.c)}</td><td>${z.t.replace(/^\S+\s/, "")}${z.d ? " · " + jourC(z.d) : ""}</td><td>${z.F.map(s => jourC(s.date)).join(", ") || "–"}</td></tr>`; }).join("")}</tbody></table>
-    <h2 class="pb">4. Séances réalisées</h2>${B.F.length ? `<table><thead><tr><th>Date</th><th>Durée</th><th>Séance</th><th>Déroulé</th></tr></thead><tbody>${B.F.map(s => `<tr><td>${jourC(s.date)}</td><td>${hm(s.duree)}</td><td><b>${esc(s.titre)}</b>${s.c.length ? `<br><small>${s.c.map(i => esc(P[i].c)).join(" ; ")}</small>` : ""}</td><td>${s.blocs.map(b => `${BLOCS[b.k].replace(/^\S+\s/, "")} ${b.m} min`).join(", ")}</td></tr>`).join("")}</tbody></table>` : "<p>Aucune séance enregistrée comme faite.</p>"}
+    <table><thead><tr><th>Contenu</th><th>Capacité attendue</th><th>État</th><th>Séances</th></tr></thead><tbody>${(window.GOAT_THEMES || []).map(t => { const ix = P.map((x, i) => x.th === t.id ? i : -1).filter(i => i >= 0); if (!ix.length) return ""; return `<tr><th colspan="4">${esc(t.o || t.t)}</th></tr>` + ix.map(i => { const x = P[i], ks = x.k || []; return ks.map((k, j) => { const c = B.caps.find(c => c.id === `${i}.${j}`).z; return `<tr>${j ? "" : `<td rowspan="${ks.length}">${esc(x.c)}</td>`}<td>${esc(k)}</td><td>${c.t.replace(/^[^\p{L}\d]+\s*/u, "")}${c.d && c.k !== "avenir" ? " · " + jourC(c.d) : c.d ? " (prévu " + jourC(c.d) + ")" : ""}</td><td>${c.F.map(s => jourC(s.date)).join(", ") || "–"}</td></tr>`; }).join(""); }).join(""); }).join("")}</tbody></table>
+    <h2 class="pb">4. Séances réalisées</h2>${B.F.length ? `<table><thead><tr><th>Date</th><th>Durée</th><th>Séance</th><th>Déroulé</th></tr></thead><tbody>${B.F.map(s => `<tr><td>${jourC(s.date)}</td><td>${hm(s.duree)}</td><td><b>${esc(s.titre)}</b>${s.c.length ? `<br><small>${s.c.map(i => esc(P[i].c)).join(" ; ")}</small>` : ""}</td><td>${s.blocs.map(b => `${BLOCS[b.k].replace(/^[^\p{L}\d]+\s*/u, "")} ${b.m} min`).join(", ")}</td></tr>`).join("")}</tbody></table>` : "<p>Aucune séance enregistrée comme faite.</p>"}
     <h2>5. Projets</h2>${projS.length ? `<table><thead><tr><th>Date</th><th>Temps</th><th>Travail</th></tr></thead><tbody>${projS.map(s => `<tr><td>${jourC(s.date)}</td><td>${hm(minProjet(s))}</td><td>${s.blocs.filter(b => b.k === "projet").map(b => esc(b.t)).join(" / ")}</td></tr>`).join("")}</tbody></table>` : "<p>Aucun temps de projet enregistré.</p>"}
     <h2>6. Évaluations</h2>${evalS.length ? `<table><thead><tr><th>Date</th><th>Séance</th><th>Évaluation</th></tr></thead><tbody>${evalS.map(s => `<tr><td>${jourC(s.date)}</td><td>${esc(s.titre)}</td><td>${s.blocs.filter(b => b.k === "eval").map(b => esc(b.t)).join(" / ")}</td></tr>`).join("")}</tbody></table>` : ""}
     ${evs.length ? `<p><b>Évaluations blanches dans l'appli</b> (codes de suivi des élèves) :</p><table><thead><tr><th>Date</th><th>Élèves</th><th>Moyenne</th></tr></thead><tbody>${evs.map(([d, z]) => `<tr><td>${jourC(d)}</td><td>${z.n}</td><td>${fN(z.s / z.n)} / 20</td></tr>`).join("")}</tbody></table>` : ""}
