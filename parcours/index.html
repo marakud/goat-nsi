@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--deep:#22124f;--lime:#c8f53a;--sun:#ffd23f;--ok:#1f9d55;--bad:#e5484d;--violet:#5a2ee0}
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--gris:light-dark(#e3ddf3,#2e2263);--gris2:light-dark(#c9c0e3,#1d1445);--grisi:light-dark(#a89fc7,#6f63a3);--deep:#22124f;--lime:#c8f53a;--sun:#ffd23f;--ok:#1f9d55;--bad:#e5484d;--violet:#5a2ee0}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -24,17 +24,18 @@ pre,.tile,.bl,.slot,.inp,.opt pre{font-variant-ligatures:none}
 .col{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 
 /* ---------- barre du haut (chemin) ---------- */
-.top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
-.top .col{display:flex;align-items:center;gap:10px}
-.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif;margin-right:auto}
+.top{position:sticky;top:0;z-index:30;background:var(--page);color:var(--ink);padding-top:max(env(safe-area-inset-top),6px);padding-bottom:6px;border-bottom:2px solid var(--line)}
+.top .col{display:flex;align-items:center;gap:4px}
+.home{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:800 20px "Baloo 2",sans-serif;margin-right:auto}
 .home img{width:34px;height:34px;border-radius:10px}
 .home span{white-space:nowrap}
-@media(max-width:400px){.home span{display:none}}
-.stat{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:16px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;min-height:34px}
-.stat.cold{background:rgba(0,0,0,.2)}
-.ring{--p:0;width:30px;height:30px;border-radius:50%;background:conic-gradient(var(--lime) calc(var(--p)*1%),rgba(255,255,255,.25) 0);display:grid;place-items:center}
-.ring::after{content:"";width:20px;height:20px;border-radius:50%;background:var(--violet)}
-.mute{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:18px}
+@media(max-width:420px){.home span{display:none}}
+.stat{display:inline-flex;align-items:center;gap:3px;font:900 17px Nunito,sans-serif;min-height:44px;padding:0 5px;white-space:nowrap}
+.stat svg{width:24px;height:24px;flex:none}
+.stat.feu{color:light-dark(#b34e00,#ff9600)}.stat.xp{color:light-dark(#7d5b00,#ffc800)}.stat.obj{color:light-dark(#3a6b00,var(--lime))}
+.stat.feu.cold{color:var(--mute)}
+.stat.feu.cold svg{filter:grayscale(1);opacity:.6}
+.mute{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:18px}
 
 /* ---------- chemin ---------- */
 .intro{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;margin:20px 0 6px}
@@ -44,10 +45,6 @@ pre,.tile,.bl,.slot,.inp,.opt pre{font-variant-ligatures:none}
 .review:active{transform:translateY(3px);box-shadow:0 2px 0 #c9a20f}
 .review b{display:block;font:800 19px "Baloo 2",sans-serif}
 .review span{font-weight:700;font-size:15px}
-.unit{margin-top:22px}
-.banner{background:var(--c);color:#fff;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
-.banner small{display:block;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
-.banner h2{font:800 23px/1.1 "Baloo 2",sans-serif;margin:0}
 
 dialog.why{border:0;padding:0;border-radius:24px;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--page);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 dialog.why::backdrop{background:rgba(20,10,51,.6)}
@@ -57,19 +54,73 @@ dialog.why::backdrop{background:rgba(20,10,51,.6)}
 .whytop .x{background:var(--soft)}
 .whyin .pq{margin:0 0 12px}
 #whyok{position:sticky;bottom:0}
-.unit.soon .banner{background:var(--soft);color:var(--mute);box-shadow:none;border:3px dashed var(--line)}
-.nodes{display:flex;flex-direction:column;align-items:center;gap:22px;padding:40px 0 4px}
-.stop{display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateX(var(--x,0))}
-.node{width:76px;height:70px;border-radius:50%;background:var(--c);color:#fff;font-size:30px;display:grid;place-items:center;box-shadow:0 7px 0 color-mix(in srgb,var(--c) 60%,#000);position:relative}
-.node:active{transform:translateY(5px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 60%,#000)}
-.node.done{background:var(--sun);color:var(--deep);box-shadow:0 7px 0 #c9a20f}
-.node.locked{background:var(--soft);color:var(--mute);box-shadow:0 7px 0 var(--line);cursor:default}
-.node.locked:active{transform:none;box-shadow:0 7px 0 var(--line)}
-.node.cur::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--c);opacity:.5;animation:pulse 1.6s ease-out infinite}
-@keyframes pulse{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.18);opacity:0}}
-.go-tag{position:absolute;top:-34px;left:50%;transform:translateX(-50%);background:var(--panel);color:light-dark(var(--c),#fff);border:3px solid var(--line);border-radius:12px;padding:1px 10px;font:800 14px Nunito,sans-serif;white-space:nowrap;animation:bob 1.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translate(-50%,-4px)}}
-.stop .lbl{font-weight:800;font-size:14px;color:var(--mute);max-width:150px;text-align:center;line-height:1.2}
+/* ---------- le chemin, façon Duolingo : une route, une bannière collante par étape ---------- */
+.chemin{position:relative;margin-top:6px}
+.ban{position:sticky;top:var(--toph,58px);z-index:20;padding:8px 0 0;background:linear-gradient(var(--page) 60%,transparent)}
+.ban .in{display:flex;align-items:center;gap:12px;background:var(--uc,var(--violet));color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 5px 0 var(--ud,#3a1b9e);transition:background .3s,box-shadow .3s}
+.ban small{display:block;font:900 12.5px/1.3 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.ban b{display:block;font:800 21px/1.15 "Baloo 2",sans-serif}
+.ban .g{flex:1}
+.ban .guide{flex:none;display:flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border-radius:14px;border:2px solid rgba(255,255,255,.5);color:#fff;font:900 14px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.ban .guide:active{transform:translateY(3px);box-shadow:none}
+.unit{position:relative;padding:14px 0 10px;scroll-margin-top:calc(var(--toph,58px) + 90px)}
+.thsep{text-align:center;margin:40px 0 0;font:800 15px Nunito,sans-serif;color:var(--mute)}
+.thsep span{font-size:20px}
+.sep{display:flex;align-items:center;gap:14px;margin:18px 0 4px;color:var(--mute);font:800 16px/1.25 Nunito,sans-serif;text-align:center}
+.sep::before,.sep::after{content:"";flex:1;min-width:24px;height:2px;background:var(--line)}
+.path{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stop{position:relative;transform:translateX(var(--x,0px));display:grid;place-items:center;width:110px;height:100px}
+.stop.bossst{height:114px}
+.stop.ouvert{z-index:12}
+.nd{--c:var(--uc);--d:var(--ud);position:relative;width:76px;height:70px;border-radius:50%;background:var(--c);box-shadow:0 8px 0 var(--d);display:grid;place-items:center;transition:transform .08s,box-shadow .08s}
+.nd::before{content:"";position:absolute;top:8px;left:16px;right:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.25)}
+.nd svg{width:36px;height:36px;position:relative}
+.nd:active{transform:translateY(6px);box-shadow:0 2px 0 var(--d)}
+.nd.fait{--c:var(--sun);--d:#c9a20f}
+.nd.verrou{--c:var(--gris);--d:var(--gris2)}
+.nd.verrou svg{color:var(--grisi)}
+.nd.cof{background:none;box-shadow:none;width:86px;height:80px;font-size:58px;line-height:1}
+.nd.cof::before{display:none}
+.nd.cof.verrou{filter:grayscale(1) opacity(.55)}
+.nd.cof.pret span{display:inline-block;animation:secoue 1.6s ease-in-out infinite}
+.nd.boss{width:92px;height:84px}
+.nd.boss .em{font-size:44px;position:relative;line-height:1}
+.nd.boss.verrou .em{filter:grayscale(1);opacity:.6}
+.nd.boss.pret{--c:#3b1d6e;--d:#1c0b3d;animation:bossdanse 1.4s ease-in-out infinite}
+.arrive .nd{animation:atterrit .8s ease-out}
+@keyframes atterrit{0%{transform:scale(.5)}55%{transform:scale(1.15)}100%{transform:none}}
+/* l'anneau de progression de l'étape autour de la prochaine leçon */
+.anneau{position:absolute;inset:0;margin:auto;width:104px;height:104px;pointer-events:none;transform:rotate(-90deg)}
+.anneau circle{fill:none;stroke-width:8;stroke-linecap:round}
+.anneau .fond{stroke:var(--gris)}
+.anneau .av{stroke:var(--uc)}
+.bulle{position:absolute;bottom:calc(100% - 2px);left:50%;transform:translateX(-50%);background:var(--panel);color:light-dark(var(--ud),#fff);border:2px solid var(--line);border-radius:14px;padding:6px 14px;font:900 15px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;animation:rebond 1.2s ease-in-out infinite;z-index:3;pointer-events:none}
+.bulle::after{content:"";position:absolute;left:50%;top:100%;width:12px;height:12px;background:var(--panel);border:2px solid var(--line);border-top:0;border-left:0;transform:translate(-50%,-6px) rotate(45deg)}
+@keyframes rebond{50%{transform:translate(-50%,-7px)}}
+/* la chèvre au bord du chemin, du côté libre */
+.mascotte{position:absolute;top:-10px;left:50%;width:110px;height:110px;margin-left:-55px;transform:translateX(calc(var(--cote) * min(140px, 50vw - 70px) - var(--x)));pointer-events:none}
+.mascotte .goat-chevre{width:110px;height:110px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));display:block;animation:respire 3s ease-in-out infinite}
+@keyframes respire{50%{transform:translateY(-4px) rotate(-2deg)}}
+.mascotte .dit{position:absolute;top:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:2px 10px;font:800 13px Nunito,sans-serif;color:var(--ink)}
+/* la fiche de la leçon, au toucher */
+.pop{--pc:var(--uc);position:absolute;z-index:10;left:50%;top:calc(100% + 10px);width:min(320px,86vw);transform:translateX(calc(-50% - var(--x,0px)));background:var(--pc);color:#fff;border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:popf .18s ease-out;text-align:left}
+.pop::before{content:"";position:absolute;top:-8px;left:calc(50% + var(--x,0px));width:18px;height:18px;background:var(--pc);transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.pop b{display:block;font:800 20px/1.2 "Baloo 2",sans-serif}
+.pop p{margin:2px 0 12px;font-weight:700}
+.pop .go{display:block;width:100%;min-height:50px;border-radius:14px;background:#fff;color:var(--pc);font:900 16px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.pop.gris{--pc:var(--gris);color:var(--ink)}
+.pop.gris .go{background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--gris2)}
+@keyframes popf{from{opacity:0;transform:translateX(calc(-50% - var(--x,0px))) scale(.9)}}
+/* bouton « revenir à ma leçon » */
+.retour{position:fixed;right:16px;bottom:calc(var(--goat-nav,0px) + 16px);z-index:25;width:56px;height:56px;border-radius:16px;background:var(--panel);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);display:grid;place-items:center;transition:opacity .2s,transform .2s}
+.retour.cache{opacity:0;transform:translateY(20px);pointer-events:none;visibility:hidden}
+.retour svg{width:26px;height:26px;color:light-dark(var(--uc0,var(--violet)),#fff);transition:transform .2s}
+.glinks{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}
+.glinks a,.glinks button{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border-radius:16px;background:var(--panel);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);color:var(--ink);font:800 17px Nunito,sans-serif;text-decoration:none;text-align:left}
+.glinks i{font-style:normal;font-size:24px}
+.glinks small{display:block;font:700 13px Nunito,sans-serif;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.bulle,.mascotte .goat-chevre,.nd.cof.pret span,.nd.boss.pret{animation:none}}
+html.calme .bulle,html.calme .mascotte .goat-chevre,html.calme .nd.cof.pret span,html.calme .nd.boss.pret{animation:none}
 .soonmsg{text-align:center;color:var(--mute);font-weight:700;margin:12px 0 0}
 footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:40px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
 
@@ -244,33 +295,9 @@ h2.sec small{display:block;font:700 14px Nunito,sans-serif;color:var(--mute)}
 .train .ri{font-size:28px!important}
 .review.dark{background:var(--deep);color:#fff;box-shadow:0 5px 0 #000}
 .review.teal{background:#0e5e73;color:#fff;box-shadow:0 5px 0 #073846}
-details.thg{margin-top:14px;border-radius:20px}
-details.thg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px;border-radius:18px;background:var(--panel);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
-details.thg>summary::-webkit-details-marker{display:none}
-details.thg>summary:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
-details.thg>summary::after{content:"▾";margin-left:auto;font-size:22px;color:var(--mute);transition:transform .2s}
-details.thg[open]>summary::after{transform:rotate(180deg)}
-.theme-h{display:flex;align-items:center;gap:10px;margin:0;font:800 18px/1.2 "Baloo 2",sans-serif;color:var(--ink);flex:1;min-width:0}
-.theme-h>span{font-size:26px}
-.theme-h small{display:block;font:800 13px Nunito,sans-serif;color:var(--mute)}
-.thbar{display:block;height:8px;border-radius:99px;background:var(--soft);margin-top:4px;overflow:hidden;max-width:220px}
-.thbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
-details.thg.cur>summary{border-color:var(--violet)}
-.unit .links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
-.unit .plus{margin:6px 0 0;text-align:right}
-.unit .plus summary{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font:800 14px Nunito,sans-serif;cursor:pointer;list-style:none}
-.unit .plus summary::-webkit-details-marker{display:none}
-.unit .plus[open] summary{background:var(--soft)}
-.unit .plus .links{text-align:left}
 .saytoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--goat-nav,0px) + 14px);z-index:45;max-width:min(92vw,460px);background:#22124f;color:#fff;border-radius:16px;padding:10px 16px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display:block;font:700 14px Nunito,sans-serif;color:var(--mute)}
-.unit .links a,.unit .links button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border-radius:14px;background:var(--panel);border:3px solid var(--line);color:var(--ink);font:800 14px Nunito,sans-serif;text-decoration:none;white-space:nowrap}
-.nodes.mini{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:12px;padding:14px 0 0}
-.nodes.mini .stop{transform:none}
-.nodes.mini .node{width:56px;height:52px;font-size:22px;box-shadow:0 5px 0 #c9a20f}
-.nodes.mini .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.fini{text-align:center;color:var(--mute);font-weight:700;font-size:14px;margin:8px 0 0}
 .home{min-height:44px;min-width:44px}
 /* ---------- jeu : rang, quêtes, boss (engine/jeu.js) ---------- */
 .rb{display:block;height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 2px}
@@ -310,13 +337,6 @@ h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display
 .qfin span{background:light-dark(#d9f7e6,#163d2a);color:light-dark(#0f5132,#b8f0cf);border-radius:999px;padding:5px 14px;font-weight:800}
 .rangbar{width:100%;max-width:420px;font-weight:800;text-align:left}
 .rangbar small{display:block;color:var(--mute);font-weight:700;font-size:13px}
-.stop{position:relative}
-.node.boss{width:92px;height:86px;font-size:44px;background:#3b1d6e;box-shadow:0 8px 0 #1c0b3d;border:4px solid #ff8fc7}
-.node.boss.locked{background:var(--soft);border-color:var(--line);box-shadow:0 8px 0 var(--line);filter:grayscale(.6)}
-.node.boss.locked span{opacity:.55}
-.node.boss.pret{animation:bossdanse 1.4s ease-in-out infinite}
-.node.boss.battu{background:var(--sun);border-color:#c9a20f;box-shadow:0 8px 0 #c9a20f;width:76px;height:70px;font-size:34px}
-.nodes.bossrow{padding:30px 0 0}
 @keyframes bossdanse{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) scale(1.05)}}
 .bossb{display:flex;align-items:center;gap:12px;background:#3b1d6e;color:#fff;border-radius:18px;padding:8px 14px;margin:10px 0 0}
 .bossb .be{font-size:40px;line-height:1;display:inline-block}
@@ -334,7 +354,7 @@ h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display
 .bossko span{font-size:84px;line-height:1;filter:grayscale(.4);transform:rotate(90deg)}
 .bossko b{font:800 30px "Baloo 2",sans-serif;color:#e5484d;margin-top:-6px}
 .coffre.quetes{background:linear-gradient(135deg,#7fd8ff,#c8f53a)}
-@media(prefers-reduced-motion:reduce){.node.boss.pret,.rangup i,.rangup,.bossb .be{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.rangup i,.rangup,.bossb .be{animation:none!important}}
 /* ---------- fun : chèvre, semaine, sprint, duel, combo, coffre ---------- */
 .chevb{width:64px;height:64px;padding:0;border-radius:20px;overflow:visible;background:none}
 .chevb .goat-chevre,.intro .goat-chevre{width:64px;height:64px;display:block}
@@ -375,10 +395,6 @@ h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display
 .envoi input{width:100%;min-height:48px;font:700 18px Nunito,sans-serif;padding:8px 12px;border-radius:14px;border:3px solid var(--line);background:var(--panel);color:var(--ink)}
 .envoi .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .envoi .big{font-size:15px;min-height:50px;text-transform:none;letter-spacing:0}
-.node .mgoat{position:absolute;left:-60px;top:6px;width:46px;height:46px;pointer-events:none}
-.node .mgoat .goat-chevre{width:46px;height:46px;display:block}
-.arrive .mgoat{animation:arrive .9s ease-out}
-@keyframes arrive{0%{transform:translate(-40px,-80px) scale(.6);opacity:0}60%{transform:translate(0,-12px) scale(1.05);opacity:1}100%{transform:none}}
 .mute{width:44px;height:44px}
 .evth{margin:10px 0 2px;font-weight:800;font-size:15px}
 </style>
@@ -389,9 +405,9 @@ h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display
 <div id="path">
  <div class="top"><div class="col">
   <a class="home" href="/" aria-label="Accueil GOAT NSI"><img src="/icons/goat.svg" alt=""><span>GOAT NSI</span></a>
-  <span class="stat" id="streak" title="Jours d'affilée">🔥 0</span>
-  <span class="stat" id="xp" title="Points d'expérience">⚡ 0</span>
-  <span class="ring" id="ring" title="Objectif du jour"></span>
+  <span class="stat feu" id="streak" role="img" title="Jours d'affilée"></span>
+  <span class="stat xp" id="xp" role="img" title="Points d'expérience"></span>
+  <span class="stat obj" id="ring" role="img" title="Objectif du jour"></span>
   <button type="button" class="mute" id="mute" aria-label="Couper le son">🔊</button>
  </div></div>
  <main class="col">
@@ -413,10 +429,14 @@ h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display
   </div>
   <div class="chips"><button type="button" class="chip" id="chevc">🐐 Ma chèvre <span id="chevn"></span></button><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/#avis" id="avisc" hidden>💬 Donne ton avis (1 min)</a><a class="chip" href="/python/">🐍 Python</a><a class="chip" href="/fiches/">📄 Fiches</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
   </div>
-  <h1 class="sec">🗺️ Ton chemin <small>Toutes les leçons, dans l'ordre. Touche un thème pour l'ouvrir ou le fermer.</small></h1>
-  <div id="units"></div>
+  <h1 class="sec">🗺️ Ton chemin <small>Toutes les leçons, dans l'ordre. Touche une leçon pour la commencer.</small></h1>
+  <div class="chemin">
+   <div class="ban" id="ban"><div class="in"><span class="g"><small id="bs"></small><b id="bt"></b></span><button type="button" class="guide" id="bguide" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5.5C6.5 4 9.5 4 12 5.8 14.5 4 17.5 4 20 5.5V19c-2.5-1.4-5.5-1.4-8 .4-2.5-1.8-5.5-1.8-8-.4z"/></svg>Guide<span class="sr" id="bguides"></span></button></div></div>
+   <div id="units"></div>
+  </div>
   <footer>Objectif du jour : 20 XP · Progression gardée sur ton appareil, rien n'est envoyé.</footer>
  </main>
+ <button type="button" class="retour cache" id="retour" aria-label="Revenir à ma prochaine leçon"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </div>
 
 <!-- =============== UNE LEÇON =============== -->
@@ -440,6 +460,7 @@ h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display
 
 <dialog class="why" id="why" aria-labelledby="whyt"><div class="whyin"><div class="whytop"><h2 id="whyt"></h2><button type="button" class="x" id="whyx" aria-label="Fermer">✕</button></div><div id="whyb"></div><button type="button" class="big" id="whyok">J'ai compris</button></div></dialog>
 <dialog class="why" id="bdgd" aria-labelledby="bdgt"><div class="whyin"><div class="whytop"><h2 id="bdgt">🏅 Mes badges</h2><button type="button" class="x" id="bdgx" aria-label="Fermer">✕</button></div><div id="bdgbody"></div><button type="button" class="big" id="bdgok">Fermer</button></div></dialog>
+<dialog class="why" id="gd" aria-labelledby="gdt"><div class="whyin"><div class="whytop"><h2 id="gdt"></h2><button type="button" class="x" id="gdx" aria-label="Fermer">✕</button></div><div id="gdb"></div><button type="button" class="big" id="gdok">Fermer</button></div></dialog>
 <dialog class="why" id="jeud" aria-labelledby="jeut"><div class="whyin"><div class="whytop"><h2 id="jeut">🎯 Quêtes du jour</h2><button type="button" class="x" id="jeux" aria-label="Fermer">✕</button></div><div id="jeubody"></div><button type="button" class="big" id="jeuok">C'est parti !</button></div></dialog>
 <dialog class="why" id="evd" aria-labelledby="evt"><div class="whyin"><div class="whytop"><h2 id="evt">📝 Évaluation blanche</h2><button type="button" class="x" id="evx" aria-label="Fermer">✕</button></div>
  <ul class="evrules" id="evrules"><li>20 points : des questions (1 point) et 2 fonctions à écrire (2 points chacune).</li><li>25 minutes. Pas de vies, pas d'aide, pas de correction pendant l'épreuve.</li><li>À la fin : ta note sur 20 et la correction détaillée.</li></ul>
@@ -556,9 +577,27 @@ function hl(src) {
 }
 
 // ================= LE CHEMIN =================
-const OFFS = [0, 64, 0, -64];
 function unlocked(u, li) { return li === 0 || !!S.done[`${u.id}-${li - 1}`]; }
-const THG_OPEN = new Set(), THG_SHUT = new Set();
+const X = i => Math.round(Math.sin(i * .9) * 72);       // le chemin ondule
+const fonce = c => `color-mix(in srgb, ${c} 72%, #000)`;
+// les icônes des leçons, dessinées : nettes et blanches, dans le style des boutons
+const IC = {
+  etoile: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>',
+  fait: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  verrou: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>',
+  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/></svg>',
+  oeil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 5C6.5 5 2.5 12 2.5 12S6.5 19 12 19s9.5-7 9.5-7S17.5 5 12 5z"/><circle cx="12" cy="12" r="3.6" style="fill:var(--c)"/></svg>',
+  livre: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M4 5.5C6.5 4 9.5 4 12 5.8 14.5 4 17.5 4 20 5.5V19c-2.5-1.4-5.5-1.4-8 .4-2.5-1.8-5.5-1.8-8-.4z"/><path d="M12 5.8v13.6" style="stroke:var(--c)" stroke-width="1.6"/></svg>',
+  feu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 10.5 11C9 7 12 2 12 2z"/><path fill="#ffd23f" d="M12 13s2 1.6 2 3.4a2 2 0 0 1-4 0c0-1.6 2-3.4 2-3.4z"/></svg>',
+  xp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>'
+};
+function iconeLecon(l, li) {
+  const t = (l.ex || []).map(e => e.t);
+  if (t.includes("predis") || t.includes("modifie")) return "oeil";
+  if (t.includes("fonction")) return "code";
+  return li === 0 ? "livre" : "etoile";
+}
+const sansFond = svg => svg.replace(/<rect width="512" height="512" rx="112"[^>]*\/>/, "");
 // ---------- la chèvre (engine/chevre.js) ----------
 const chevre = (expr = "normal", cls = "") => window.GOAT_CHEVRE ? GOAT_CHEVRE.svg(expr, undefined, cls) : `<img src="/icons/goat.svg" alt="" class="goat-chevre ${cls}">`;
 function drawChevre() {
@@ -566,7 +605,7 @@ function drawChevre() {
   if (window.GOAT_CHEVRE) { const c = GOAT_CHEVRE.compte(); $("chevn").textContent = `${c.ok} / ${c.n}`; }
 }
 const ouvrirChevre = () => window.GOAT_CHEVRE && GOAT_CHEVRE.ouvrir();
-document.addEventListener("goat-chevre", () => { drawChevre(); document.querySelectorAll(".mgoat").forEach(m => m.innerHTML = chevre("joie")); });
+document.addEventListener("goat-chevre", () => { drawChevre(); if (!$("path").hidden) renderPath(); });
 // ---------- ta semaine : 🔥 jour avec une leçon, ❄️ jour sauvé par un joker ----------
 function drawSemaine() {
   const j = new Set(S.jours || []), g = new Set(S.gelJours || []), now = new Date(), lun = new Date(now);
@@ -582,7 +621,7 @@ function drawSemaine() {
 // retour au chemin après une leçon : la chèvre arrive sur la prochaine leçon
 function retourChemin() {
   L = null; show("path"); renderPath();
-  const n = document.querySelector(".node.cur"); if (!n) return;
+  const n = document.querySelector(".nd.cur"); if (!n) return;
   n.closest(".stop").classList.add("arrive");
   const calme = window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : false;
   setTimeout(() => n.scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" }), 60);
@@ -611,10 +650,12 @@ $("jeuc").onclick = () => { $("jeubody").innerHTML = quetesHtml() + rangsHtml();
 $("jeux").onclick = $("jeuok").onclick = () => $("jeud").close();
 function renderPath() {
   const st = streakNow();
-  $("streak").textContent = `🔥 ${st}${S.gel ? ` ❄️${S.gel}` : ""}`; $("streak").title = `Jours d'affilée${S.gel ? ` · ${S.gel} joker${S.gel > 1 ? "s" : ""} : il${S.gel > 1 ? "s sauvent" : " sauve"} ta série si tu rates un jour` : ""}`; $("streak").classList.toggle("cold", !st || S.last !== dayStr());
-  $("xp").textContent = `⚡ ${S.xp}`;
-  $("ring").style.setProperty("--p", Math.min(100, dayXp() / GOAL * 100));
-  $("ring").title = `Objectif du jour : ${dayXp()} / ${GOAL} XP`;
+  $("streak").innerHTML = `${IC.feu}${st}${S.gel ? ` ❄️${S.gel}` : ""}`; $("streak").title = `Jours d'affilée${S.gel ? ` · ${S.gel} joker${S.gel > 1 ? "s" : ""} : il${S.gel > 1 ? "s sauvent" : " sauve"} ta série si tu rates un jour` : ""}`; $("streak").classList.toggle("cold", !st || S.last !== dayStr());
+  $("streak").setAttribute("aria-label", `Série : ${st} jour${st > 1 ? "s" : ""}${S.gel ? `, ${S.gel} joker${S.gel > 1 ? "s" : ""}` : ""}`);
+  $("xp").innerHTML = `${IC.xp}${S.xp}`; $("xp").setAttribute("aria-label", `${S.xp} XP`);
+  const dx = Math.min(dayXp(), GOAL), circ = 2 * Math.PI * 9;
+  $("ring").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/>${dx ? `<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(circ * dx / GOAL).toFixed(1)} 99" transform="rotate(-90 12 12)"/>` : ""}</svg>${dayXp()}/${GOAL}`;
+  $("ring").title = `Objectif du jour : ${dayXp()} / ${GOAL} XP`; $("ring").setAttribute("aria-label", $("ring").title);
   drawChevre(); drawSemaine();
   $("sprinttxt").textContent = S.sprintBest ? `Ton record : ${S.sprintBest} bonnes réponses` : "Un max de bonnes réponses en 1 minute";
   $("mute").textContent = S.mute ? "🔇" : "🔊"; $("mute").setAttribute("aria-label", S.mute ? "Remettre le son" : "Couper le son");
@@ -646,47 +687,129 @@ function renderPath() {
     $("resume").onclick = () => openLesson(curUi, curLi);
     try { localStorage.setItem("parcours-next", JSON.stringify({ t: u.lessons[curLi].title, u: u.title, n: curUi + 1, d: nDone })); } catch (e) {}
   } else { try { localStorage.setItem("parcours-next", JSON.stringify({ fini: 1, d: nDone })); } catch (e) {} }
-  // les étapes, regroupées par thème du programme dans des blocs repliables
-  const segs = [];
+  // le chemin, façon Duolingo : une seule route qui ondule ; la bannière du haut suit l'étape qu'on regarde
+  let html = "", k = 0, thPrev = null;
   UNITS.forEach((u, ui) => {
-    const th = (window.GOAT_THEME_OF && GOAT_THEME_OF(u.id)) || { id: "tout", e: "🐐", t: "Le parcours" };
-    const last = segs[segs.length - 1];
-    if (last && last.th === th) last.ids.push(ui); else segs.push({ th, ids: [ui], suite: segs.some(s => s.th === th) });
+    const th = (window.GOAT_THEME_OF && GOAT_THEME_OF(u.id)) || null;
+    const thSep = ui && th && th !== thPrev ? `<p class="thsep"><span aria-hidden="true">${th.e}</span> ${esc(th.t)}</p>` : ""; thPrev = th;
+    const titre = ui ? `${thSep}<h2 class="sep">Étape ${ui + 1} · ${esc(u.title)}</h2>` : `<h2 class="sr">Étape 1 · ${esc(u.title)}</h2>`;
+    const sty = `--uc:${u.color};--ud:${fonce(u.color)}`;
+    if (u.soon || !u.lessons.length) { html += `<section class="unit soon" id="u-${u.id}" data-ui="${ui}" style="${sty}">${titre}<p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`; return; }
+    const n = u.lessons.length, nd = u.lessons.filter((l, li) => S.done[`${u.id}-${li}`]).length, allDone = nd === n;
+    const B = JEU.boss(u), battu = (S.boss || {})[u.id], mid = Math.floor(n / 2);
+    const items = [];
+    u.lessons.forEach((l, li) => { items.push({ t: "l", li }); if (n > 3 && li === mid) items.push({ t: "c", li }); });
+    items.push({ t: "b" });
+    let out = "";
+    items.forEach((it, j) => {
+      const x = X(k++);
+      // la chèvre se tient au bord du chemin, du côté libre, près du 2e arrêt de chaque étape
+      const masc = j === 1 ? `<div class="mascotte" aria-hidden="true" style="--cote:${x > 0 ? -1 : 1}">${sansFond(chevre(allDone ? "joie" : "normal"))}${ui === curUi ? '<span class="dit">On y va !</span>' : ""}</div>` : "";
+      if (it.t === "l") {
+        const li = it.li, l = u.lessons[li], done = !!S.done[`${u.id}-${li}`], open = unlocked(u, li), cur = ui === curUi && li === curLi;
+        const cls = done ? "fait" : open ? (cur ? "cur" : "") : "verrou";
+        const ring = cur ? `<svg class="anneau" viewBox="0 0 104 104" aria-hidden="true"><circle class="fond" cx="52" cy="52" r="46"/><circle class="av" cx="52" cy="52" r="46" stroke-dasharray="${(2 * Math.PI * 46 * Math.max(.03, nd / n)).toFixed(1)} 999"/></svg><span class="bulle" aria-hidden="true">${nDone ? "Commencer" : "C'est parti"}</span>` : "";
+        out += `<div class="stop" style="--x:${x}px">${masc}${ring}<button type="button" class="nd ${cls}" data-u="${ui}" data-l="${li}" aria-haspopup="dialog" aria-label="Leçon ${li + 1} : ${esc(l.title)}${done ? " (terminée)" : cur ? " (ta prochaine leçon)" : open ? "" : " (verrouillée)"}">${done ? IC.fait : open ? IC[iconeLecon(l, li)] : IC.verrou}</button></div>`;
+      } else if (it.t === "c") {
+        const pret = !!S.done[`${u.id}-${it.li}`], ouvert = !!(S.cofm || {})[u.id];
+        out += `<div class="stop" style="--x:${x}px">${masc}<button type="button" class="nd cof ${ouvert ? "ouvert" : pret ? "pret" : "verrou"}" data-cof="${ui}" aria-haspopup="dialog" aria-label="Coffre de l'étape : ${ouvert ? "déjà ouvert" : pret ? "à ouvrir" : "pas encore atteint"}"><span aria-hidden="true">${ouvert ? "🎉" : "🎁"}</span></button></div>`;
+      } else {
+        out += `<div class="stop bossst" style="--x:${x}px">${masc}${allDone && !battu ? '<span class="bulle" aria-hidden="true">Boss !</span>' : ""}<button type="button" class="nd boss ${battu ? "fait" : allDone ? "pret" : "verrou"}" data-boss="${ui}" aria-haspopup="dialog" aria-label="Boss ${esc(B.nom)} : ${battu ? "battu" : allDone ? "prêt à combattre" : "termine les leçons de l'étape pour le combattre"}"><span class="em" aria-hidden="true">${battu ? "🏆" : B.e}</span></button></div>`;
+      }
+    });
+    html += `<section class="unit" id="u-${u.id}" data-ui="${ui}" style="${sty}">${titre}<div class="path">${out}</div></section>`;
   });
-  $("units").innerHTML = segs.map((sg, si) => {
-    const key = sg.th.id + "-" + si, hasCur = sg.ids.includes(curUi);
-    let n = 0, d = 0; sg.ids.forEach(ui => UNITS[ui].lessons.forEach((l, li) => { n++; if (S.done[`${UNITS[ui].id}-${li}`]) d++; }));
-    const open = THG_OPEN.has(key) || (hasCur && !THG_SHUT.has(key)) || (curUi < 0 && si === 0 && !THG_SHUT.has(key));
-    return `<details class="thg${hasCur ? " cur" : ""}" data-k="${key}"${open ? " open" : ""}><summary><h2 class="theme-h"><span aria-hidden="true">${sg.th.e}</span><span style="font-size:inherit">${esc(sg.th.t)}${sg.suite ? " (suite)" : ""}<small>${d === n ? "✅ Terminé" : hasCur ? "▶ Tu es ici" : (sg.ids.length > 1 ? `Étapes ${sg.ids[0] + 1} à ${sg.ids[sg.ids.length - 1] + 1}` : `Étape ${sg.ids[0] + 1}`)} · ${d} / ${n} leçons</small><span class="thbar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span></span></h2></summary>${sg.ids.map(ui => unitHtml(UNITS[ui], ui)).join("")}</details>`;
-  }).join("");
-  function unitHtml(u, ui) {
-    const links = `<details class="plus"><summary>⋯ Plus <span class="sr">sur l'étape ${esc(u.title)}</span></summary><div class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">🎬 Animation</a></div></details>`;
-    if (u.soon) return `<section class="unit soon" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div></div>${links}<p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`;
-    const uCur = ui === curUi ? curLi : -1, allDone = u.lessons.every((l, li) => S.done[`${u.id}-${li}`]);
-    const nodes = u.lessons.map((l, li) => {
-      const done = !!S.done[`${u.id}-${li}`], open = unlocked(u, li), cur = li === uCur;
-      const cls = done ? "done" : open ? (cur ? "cur" : "") : "locked";
-      const icon = done ? "★" : open ? "▶" : "🔒";
-      return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${cur ? "Commencer : " : ""}${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur ? '<span class="go-tag">Commencer</span><span class="mgoat">' + chevre("joie") + "</span>" : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
-    }).join("");
-    // le boss de l'étape : il attend au bout du chemin
-    const B = JEU.boss(u), battu = (S.boss || {})[u.id];
-    const bossH = `<div class="stop bossst"><button type="button" class="node boss${battu ? " battu" : allDone ? " pret" : " locked"}" data-boss="${ui}" aria-label="${battu ? `${esc(B.nom)} : battu. Le combattre encore` : allDone ? `Combattre le boss : ${esc(B.nom)}` : `Boss : ${esc(B.nom)} (termine toutes les leçons de l'étape pour le combattre)`}">${allDone && !battu ? '<span class="go-tag">Boss !</span>' : ""}<span aria-hidden="true">${battu ? "🏆" : B.e}</span></button><span class="lbl">${battu ? `${esc(B.nom)} est battu` : `Boss : ${esc(B.nom)}`}</span></div>`;
-    return `<section class="unit" id="u-${u.id}" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}${allDone ? " · ✅ terminée" : ""}</small><h2>${esc(u.title)}</h2></div></div>${links}<div class="nodes${allDone ? " mini" : ""}">${nodes}${allDone ? "" : bossH}</div>${allDone ? `<div class="nodes bossrow">${bossH}</div><p class="fini">Touche une ★ pour revoir une leçon${battu ? "" : ", ou affronte le boss"}.</p>` : ""}</section>`;
-  }
-  $("units").querySelectorAll("details.thg").forEach(d => d.addEventListener("toggle", () => { const k = d.dataset.k; if (d.open) { THG_OPEN.add(k); THG_SHUT.delete(k); } else { THG_SHUT.add(k); THG_OPEN.delete(k); } }));
-  $("units").querySelectorAll(".node[data-boss]").forEach(b => b.onclick = () => {
-    const u = UNITS[+b.dataset.boss];
-    if (!u.lessons.every((l, i) => S.done[`${u.id}-${i}`])) { b.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 250); say(`${JEU.boss(u).e} Le boss t'attend : termine d'abord toutes les leçons de l'étape.`); return; }
-    startBoss(u);
-  });
-  $("units").querySelectorAll(".node:not([data-boss])").forEach(b => b.onclick = () => {
-    const u = UNITS[+b.dataset.u], li = +b.dataset.l;
-    if (!unlocked(u, li)) { b.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], 250); say(`Termine d'abord « ${u.lessons[li - 1].title} » pour ouvrir cette leçon.`); return; }
-    openLesson(+b.dataset.u, li);
-  });
-  $("units").querySelectorAll(".whyb").forEach(b => b.onclick = () => showWhy(UNITS.find(u => u.id === b.dataset.n)));
+  $("units").innerHTML = html;
+  $("units").querySelectorAll(".nd").forEach(b => b.onclick = e => { e.stopPropagation(); sndTap(); fiche(b); });
+  $("ban").dataset.ui = ""; requestAnimationFrame(banniere);
 }
+// ---------- la fiche d'un arrêt du chemin (leçon, coffre ou boss), comme une bulle sous le bouton ----------
+function fermerFiche() {
+  document.querySelectorAll(".pop").forEach(p => p.remove());
+  document.querySelectorAll(".stop.ouvert").forEach(s => s.classList.remove("ouvert"));
+  document.querySelectorAll(".nd[aria-expanded]").forEach(b => b.removeAttribute("aria-expanded"));
+}
+function fiche(b) {
+  const vieux = document.querySelector(".pop"), meme = vieux && vieux.parentNode === b.parentNode;
+  fermerFiche(); if (meme) return;
+  const st = b.parentNode, ui = +(b.dataset.u ?? b.dataset.boss ?? b.dataset.cof), u = UNITS[ui], c = b.classList;
+  let t, p, go, act = null;
+  if (b.dataset.boss) {
+    const B = JEU.boss(u);
+    t = `${B.e} ${B.nom}`;
+    p = c.contains("verrou") ? "Termine toutes les leçons de l'étape pour le combattre." : c.contains("fait") ? "Déjà battu ! Tu peux le combattre encore." : `${BOSS_PV} points de vie, et chaque erreur le soigne !`;
+    go = c.contains("verrou") ? "Pas encore" : c.contains("fait") ? "Rejouer · +10 XP" : "Combattre · +25 XP";
+    if (!c.contains("verrou")) act = () => startBoss(u);
+  } else if (b.dataset.cof) {
+    t = "🎁 Le coffre de l'étape";
+    p = c.contains("ouvert") ? "Déjà ouvert. Continue jusqu'au boss !" : c.contains("pret") ? "Tu es arrivé jusqu'ici : il est à toi !" : "Avance jusqu'ici sur le chemin pour l'ouvrir.";
+    go = c.contains("pret") ? "Ouvrir · +5 XP" : "OK";
+    if (c.contains("pret")) act = () => ouvrirCofm(u);
+  } else {
+    const li = +b.dataset.l, l = u.lessons[li], f = !!S.done[`${u.id}-${li}`], v = !unlocked(u, li);
+    t = l.title;
+    p = v ? `Termine d'abord « ${u.lessons[li - 1].title} » pour l'ouvrir.` : `Leçon ${li + 1} sur ${u.lessons.length} · ${(l.ex || []).length} exercices`;
+    go = v ? "Pas encore" : f ? "Revoir · +5 XP" : "Commencer · +10 XP";
+    if (!v) act = () => openLesson(ui, li);
+  }
+  const d = document.createElement("div");
+  d.className = "pop" + (act ? "" : " gris"); d.style.setProperty("--x", st.style.getPropertyValue("--x") || "0px");
+  if (act) d.style.setProperty("--pc", u.color);
+  d.setAttribute("role", "dialog"); d.setAttribute("aria-label", t);
+  d.innerHTML = `<b>${esc(t)}</b><p>${esc(p)}</p><button type="button" class="go">${esc(go)}</button>`;
+  d.querySelector(".go").onclick = e => { e.stopPropagation(); fermerFiche(); if (act) act(); else b.focus({ preventScroll: true }); };
+  st.classList.add("ouvert"); st.append(d); b.setAttribute("aria-expanded", "true");
+  d.querySelector(".go").focus({ preventScroll: true });
+  const r = d.getBoundingClientRect(), bas = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--goat-nav")) || 0) - 20;
+  if (r.bottom > bas) scrollBy({ top: r.bottom - bas, behavior: window.GOAT_REGLAGES && GOAT_REGLAGES.calme() ? "auto" : "smooth" });
+}
+document.addEventListener("click", e => { if (!e.target.closest(".pop")) fermerFiche(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector(".pop")) { const b = document.querySelector(".stop.ouvert .nd"); fermerFiche(); if (b) b.focus(); } });
+// le coffre au milieu de chaque étape : +5 XP, une seule fois
+function ouvrirCofm(u) {
+  S.cofm = S.cofm || {}; if (S.cofm[u.id]) return;
+  S.cofm[u.id] = 1;
+  const t = dayStr(); if (S.day !== t) { S.day = t; S.dayXp = 0; }
+  S.xp += 5; S.dayXp += 5; save();
+  tone([[523, 0, .1], [659, .08, .1], [784, .16, .1], [1047, .24, .25]]); buzz([15, 30, 25]);
+  renderPath(); say("🎉 Coffre ouvert : +5 XP ! Continue jusqu'au boss.");
+  const c = document.querySelector(`.nd.cof[data-cof="${UNITS.indexOf(u)}"]`);
+  if (c) { c.focus({ preventScroll: true }); c.closest(".stop").classList.add("arrive"); }
+}
+// ---------- la bannière prend la couleur et le nom de l'étape qu'on regarde ----------
+const topH = () => { const t = document.querySelector("#path .top"); return t ? t.offsetHeight : 58; };
+function banniere() {
+  if ($("path").hidden) return;
+  document.documentElement.style.setProperty("--toph", topH() + "px");
+  const secs = [...$("units").querySelectorAll(".unit")]; if (!secs.length) return;
+  const y = topH() + 110; let s = secs[0];
+  for (const x of secs) if (x.getBoundingClientRect().top < y) s = x;
+  const ui = +s.dataset.ui, ban = $("ban");
+  if (ban.dataset.ui !== String(ui)) {
+    const u = UNITS[ui], th = window.GOAT_THEME_OF && GOAT_THEME_OF(u.id), inn = ban.firstElementChild;
+    ban.dataset.ui = ui; inn.style.setProperty("--uc", u.color); inn.style.setProperty("--ud", fonce(u.color));
+    $("bs").textContent = `Étape ${ui + 1}${th ? " · " + th.t : ""}`; $("bt").textContent = u.title;
+    $("bguides").textContent = ` de l'étape ${u.title}`;
+  }
+  const a = document.querySelector(".anneau"), rb = $("retour");
+  if (!a) { rb.classList.add("cache"); return; }
+  const r = a.getBoundingClientRect(), vu = r.top > topH() + 80 && r.bottom < innerHeight - 80;
+  rb.classList.toggle("cache", vu);
+  rb.style.setProperty("--uc0", a.closest(".unit").style.getPropertyValue("--uc"));
+  rb.firstElementChild.style.transform = r.top < topH() + 80 ? "" : "rotate(180deg)";
+}
+addEventListener("scroll", () => { if (!banniere.f) banniere.f = requestAnimationFrame(() => { banniere.f = 0; banniere(); }); }, { passive: true });
+addEventListener("resize", () => requestAnimationFrame(banniere));
+$("retour").onclick = () => { const a = document.querySelector(".anneau"); if (a) a.scrollIntoView({ block: "center", behavior: window.GOAT_REGLAGES && GOAT_REGLAGES.calme() ? "auto" : "smooth" }); };
+// le guide de l'étape : pourquoi l'apprendre, la carte mentale, l'animation
+$("bguide").onclick = () => {
+  const u = UNITS[+$("ban").dataset.ui || 0];
+  $("gdt").textContent = u.title;
+  $("gdb").innerHTML = `<div class="glinks"><button type="button" id="gdwhy"><i aria-hidden="true">🎯</i><span>Pourquoi apprendre ça ?<small>À quoi ça sert, en 1 minute</small></span></button><a href="/cartes/#${u.id}"><i aria-hidden="true">🧠</i><span>La carte mentale<small>Tout le chapitre d'un coup d'œil</small></span></a>${u.mission ? `<a href="${esc(u.mission)}"><i aria-hidden="true">🎬</i><span>L'animation<small>Le cours, pas à pas</small></span></a>` : ""}<a href="/fiches/#${u.id}"><i aria-hidden="true">📄</i><span>La fiche de révision<small>À imprimer ou garder en PDF</small></span></a></div>`;
+  $("gdwhy").onclick = () => { $("gd").close(); showWhy(u); };
+  $("gd").showModal();
+};
+$("gdx").onclick = $("gdok").onclick = () => $("gd").close();
 const NOTION = { var: "variables", for: "for", if: "if", while: "while", listes: "listes", listes2: "listes2", tuples: "tuples", dico: "dico", fonc: "fonctions", fonc2: "fonc2", tri: "tri", dicho: "dicho", glouton: "glouton", kppv: "kppv", tables: "tables", requetes: "requetes", trifus: "trifus", conv: "conversion", repr: "repr", portes: "portes", machine: "machine", systeme: "systeme", reseau: "reseau", html: "html", evenements: "evenements", http: "http", formulaires: "formulaires", complements: "complements", classiques: "classiques", histoire: "histoire" };
 let whyThen = null;
 function showWhy(u, then) {
@@ -1519,6 +1642,11 @@ function confetti() {
 }
 
 renderPath();
+// à l'ouverture : on arrive directement sur sa prochaine leçon (ou sur l'étape demandée par #u-…)
+(() => {
+  const h = location.hash.match(/^#u-([a-z0-9]+)$/), cible = h ? $("u-" + h[1]) : Object.keys(S.done).length ? document.querySelector(".anneau") : null;
+  if (cible && !location.search) requestAnimationFrame(() => { banniere(); cible.scrollIntoView({ block: h ? "start" : "center" }); banniere(); });
+})();
 
 // ---------- liens de séance : /parcours/?lecon=listes-2 ouvre directement la leçon 2 de l'étape « listes » ; ?defi ouvre le défi du jour ----------
 (() => {

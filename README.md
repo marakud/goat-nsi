@@ -318,8 +318,12 @@ l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage
 
 - **Reprendre** : le parcours et l'accueil ont un gros bouton qui ouvre directement la prochaine leçon
   (`/parcours/?reprendre`). Le parcours enregistre cette leçon dans `localStorage["parcours-next"]` pour l'accueil.
-- **Thèmes repliables** : dans le parcours, seul le thème en cours est ouvert ; les étapes terminées sont
-  réduites à une rangée d'étoiles.
+- **Le chemin, façon Duolingo** : une seule route qui ondule, des boutons en relief avec des icônes dessinées
+  (doré et coché = fait, gris et cadenas = verrouillé). La prochaine leçon a un anneau (avancée de l'étape) et une bulle
+  « Commencer ». Une bannière collante prend la couleur et le nom de l'étape qu'on regarde, avec un bouton **Guide**
+  (pourquoi apprendre ça, carte mentale, animation, fiche). Toucher un arrêt ouvre sa fiche (titre, nombre d'exercices,
+  bouton Commencer). Un coffre au milieu de chaque étape (+5 XP une fois, `S.cofm`), le boss au bout, la chèvre au bord
+  du chemin. À l'ouverture, la page se place sur la prochaine leçon ; un bouton flèche y ramène. `#u-<étape>` ouvre une étape.
 - **Zones de toucher** : tous les boutons et liens font au moins 44 px de haut (taille conseillée pour un doigt).
 - Sur téléphone, les cartes des missions de l'accueil sont compactes (image à gauche, sans description).
 
