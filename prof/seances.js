@@ -150,33 +150,70 @@ $("slist").addEventListener("click", e => {
   }
 });
 $("snext").onclick = () => editer(suivante(), true);
-$("snew").onclick = () => editer(fixK(propre({ id: id6(), date: today(), duree: 120, blocs: [{ k: "cours", m: 60 }, { k: "exos", m: 60 }] })), true);
+$("snew").onclick = () => { const L = trie(loadSe()), d = L.length ? L[L.length - 1].duree : 120, bl = MODELES.cours[1].map(([k, m, t]) => ({ k, m, t, r: [] })); echelle(bl, d); editer(fixK(propre({ id: id6(), date: today(), duree: d, blocs: bl })), true); };
 
 // ================= ÉDITEUR DE SÉANCE =================
-document.body.insertAdjacentHTML("beforeend", `<dialog class="ed" id="sed" aria-labelledby="sedt"><h2 id="sedt">Séance</h2><div id="sedb"></div></dialog>
+// Une seule fenêtre qui défile, avec en bas (toujours visible) la frise du déroulé, le total et « Enregistrer ».
+const BCOL = { accroche: "#f08c00", cours: "#5a2ee0", exos: "#12946a", projet: "#d6336c", eval: "#b08900", bilan: "#1c7ed6" };
+const DUREES = [55, 60, 90, 120, 180];
+const MODELES = {
+  cours: ["📖 Cours + exos", [["accroche", 10, "Rappel de la séance précédente ou question flash."], ["cours", 35, "Nouvelle notion avec l'animation projetée, trace écrite à partir de la carte mentale."], ["exos", 45, "Leçons de l'appli en autonomie (QR codes au tableau)."], ["bilan", 10, "Ce qu'il faut retenir (3 phrases au tableau). Travail à faire annoncé."]]],
+  tp: ["✍️ Sur l'appli", [["accroche", 5, "Objectif de la séance au tableau."], ["exos", 85, "Leçons de l'appli en autonomie. Aide individualisée ; les plus rapides prennent la leçon suivante."], ["bilan", 10, "Correction collective des erreurs les plus fréquentes."]]],
+  eval: ["📝 Évaluation", [["accroche", 10, "Rappel des consignes et questions de dernière minute."], ["eval", 80, "Évaluation sur l'étape."], ["bilan", 10, "Premiers retours, correction d'un exercice."]]],
+  projet: ["🛠️ Projet", [["accroche", 5, "Objectif de la séance pour chaque groupe."], ["projet", 85, "Projet en binôme : point d'étape avec chaque groupe."], ["bilan", 10, "Chaque groupe dit où il en est et ce qu'il fait la prochaine fois."]]]
+};
+document.body.insertAdjacentHTML("beforeend", `<dialog class="ed" id="sed" aria-labelledby="sedt"><div class="sedh"><h2 id="sedt">Séance</h2><button type="button" id="fx" aria-label="Fermer l'éditeur">✕</button></div><div id="sedb"></div><div class="sfoot" id="sedf"></div></dialog>
 <dialog class="ed" id="cdtd" aria-labelledby="cdtt"><h2 id="cdtt">📋 Cahier de textes</h2><p style="margin:0 0 6px;font-weight:700">À coller dans Pronote (ou l'ENT). Modifie-le si besoin avant de copier.</p><label for="cdtx" class="sr">Texte du cahier de textes</label><textarea id="cdtx" style="width:100%;min-height:260px;font:600 15px/1.45 Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)"></textarea><div class="sbar" style="justify-content:flex-end"><button type="button" id="cdtx2">Fermer</button><button type="button" class="go" id="cdtc">Copier</button></div></dialog>`);
-let D = null, neuve = false;
-function editer(s, nouvelle) { D = JSON.parse(JSON.stringify(s)); neuve = !!nouvelle; $("sedt").textContent = nouvelle ? "Nouvelle séance" : "Modifier la séance"; formulaire(); $("sed").showModal(); $("sedb").scrollTop = 0; }
+let D = null, D0 = "", neuve = false, tout = false, OUV = new Set();
+const somme = () => D.blocs.reduce((a, b) => a + nb(b.m, 600), 0);
+// remet les minutes des phases à l'échelle d'une durée (par pas de 5 min, le reste sur la plus longue phase)
+function echelle(blocs, duree) {
+  const t = blocs.reduce((a, b) => a + b.m, 0); if (!blocs.length || duree <= 0) return;
+  blocs.forEach(b => b.m = t ? Math.max(5, Math.round(b.m * duree / t / 5) * 5) : Math.max(5, Math.round(duree / blocs.length / 5) * 5));
+  const r = duree - blocs.reduce((a, b) => a + b.m, 0), g = blocs.reduce((a, b) => b.m > a.m ? b : a, blocs[0]);
+  g.m = Math.max(0, g.m + r);
+}
+function editer(s, nouvelle) {
+  D = JSON.parse(JSON.stringify(s)); D0 = JSON.stringify(D); neuve = !!nouvelle; tout = false; OUV = new Set();
+  $("sedt").textContent = nouvelle ? "Nouvelle séance" : "Modifier la séance";
+  formulaire(); $("sed").showModal(); $("sed").scrollTop = 0;
+}
+function quitter() { if (JSON.stringify(D) !== D0 && !confirm("Fermer sans enregistrer ? Tes changements seront perdus.")) return; $("sed").close(); }
+$("fx").onclick = quitter;
+$("sed").addEventListener("cancel", e => { e.preventDefault(); quitter(); });
+$("sed").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enregistrer(); } });
 function optUnites(sel) {
   return `<option value="">— aucune —</option>` + TH.map(t => `<optgroup label="${esc(t.t)}">${t.units.map(uOf).filter(Boolean).map(u => `<option value="${u.id}"${u.id === sel ? " selected" : ""}>Étape ${U.indexOf(u) + 1} · ${esc(u.title)}</option>`).join("")}</optgroup>`).join("");
 }
+function chipsDuree() {
+  return DUREES.map(m => `<button type="button" class="chip" data-dur="${m}" aria-pressed="${D.duree === m}">${hm(m)}</button>`).join("");
+}
 function formulaire() {
-  $("sedb").innerHTML = `<div class="sf">
-    <label>Date<input type="date" id="fdate" value="${D.date}" required></label>
-    <label>Heure<input type="time" id="fh" value="${D.h}"></label>
-    <label>Durée (minutes)<input type="number" id="fdur" min="15" max="600" step="5" value="${D.duree}"></label>
-    <label class="w">Titre<input id="ftit" maxlength="120" value="${esc(D.titre)}" placeholder="ex. Les listes (suite)"></label>
-    <label class="w">Étape du parcours travaillée<select id="funit">${optUnites(D.u[0])}</select></label></div>
-    <h3 class="sgrp" id="fbol">Contenus et capacités attendues du programme officiel</h3><p style="margin:0 0 6px;font-size:14px;font-weight:700;color:var(--mute)">⭐ = traité dans cette étape de l'appli. Coche un contenu, puis les capacités travaillées pendant la séance.</p><div class="bo" id="fbo" role="group" aria-labelledby="fbol"></div>
-    <h3 class="sgrp">Déroulé</h3><div id="fblk"></div><p class="tot" id="ftot" role="status"></p>
-    <div class="sbar"><button type="button" id="fadd">+ Ajouter une phase</button></div>
+  $("sedb").innerHTML = `
+    <section class="ez" aria-labelledby="fq"><h3 class="sgrp" id="fq"><span class="no" aria-hidden="true">1</span>Quand ?</h3>
+    <div class="sf"><label>Date<input type="date" id="fdate" value="${D.date}" required></label>
+    <label>Heure<input type="time" id="fh" value="${D.h}"></label></div>
+    <div class="dur" role="group" aria-labelledby="fdl"><span id="fdl" class="lab">Durée</span><span id="fdc">${chipsDuree()}</span><label class="autre"><span class="sr">Durée en minutes</span><input type="number" id="fdur" min="15" max="600" step="5" value="${D.duree}" inputmode="numeric"> min</label></div></section>
+    <section class="ez" aria-labelledby="fqq"><h3 class="sgrp" id="fqq"><span class="no" aria-hidden="true">2</span>Quoi ?</h3>
+    <div class="sf"><label class="w">Étape du parcours travaillée<select id="funit">${optUnites(D.u[0])}</select></label>
+    <label class="w">Titre<input id="ftit" maxlength="120" value="${esc(D.titre)}" placeholder="ex. Les listes (suite)"></label></div>
+    <p class="aide" id="fbol">Programme officiel : coche un contenu, puis les capacités travaillées pendant la séance.</p><div class="bo" id="fbo" role="group" aria-labelledby="fbol"></div></section>
+    <section class="ez" aria-labelledby="fqd"><h3 class="sgrp" id="fqd"><span class="no" aria-hidden="true">3</span>Déroulé</h3>
+    <div class="mods" role="group" aria-labelledby="fml"><span id="fml" class="lab">Partir d'un modèle :</span>${Object.entries(MODELES).map(([k, [t]]) => `<button type="button" class="chip" data-mod="${k}">${t}</button>`).join("")}</div>
+    <div id="fblk"></div>
+    <div class="adds" role="group" aria-labelledby="fal"><span id="fal" class="lab">+ Ajouter une phase :</span>${Object.entries(BLOCS).map(([k, t]) => `<button type="button" class="chip" data-add="${k}" style="--bc:${BCOL[k]}">${t}</button>`).join("")}</div></section>
+    <section class="ez" aria-labelledby="fqa"><h3 class="sgrp" id="fqa"><span class="no" aria-hidden="true">4</span>Après la séance</h3>
     <div class="sf"><label class="w">Travail à faire<textarea id="faf" maxlength="1500">${esc(D.afaire)}</textarea></label>
-    <label class="w" style="flex-direction:row;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="ffin" style="width:24px;height:24px;min-height:0;flex:none;accent-color:var(--violet)"${D.fin ? " checked" : ""}> Le chapitre est terminé à la fin de cette séance</label></div>
-    <div class="sbar" style="justify-content:space-between;margin-top:14px">${neuve ? "<span></span>" : `<button type="button" id="fdel">🗑 Supprimer</button>`}<span class="sbar" style="margin:0"><button type="button" id="fann">Annuler</button><button type="button" class="go" id="fok">Enregistrer</button></span></div>`;
+    <label class="w chk"><input type="checkbox" id="ffin"${D.fin ? " checked" : ""}> Le chapitre est terminé à la fin de cette séance</label></div>
+    ${neuve ? "" : `<div class="sbar" style="margin-top:14px"><button type="button" id="fdel">🗑 Supprimer la séance</button></div>`}</section>`;
+  $("sedf").innerHTML = `<div class="tl" id="ftl" aria-hidden="true"></div><div class="fr"><p class="tot" id="ftot" role="status"></p><button type="button" class="sbtn" id="fadj" hidden>Ajuster</button></div>
+    <div class="sbar fr2"><button type="button" id="fann">Annuler</button><button type="button" class="go" id="fok">Enregistrer</button></div>`;
   formBo(); formBlocs();
   $("fdate").onchange = e => D.date = e.target.value;
   $("fh").onchange = e => D.h = e.target.value;
-  $("fdur").oninput = e => { D.duree = nb(e.target.value, 600); total(); };
+  const duree = m => { const avant = D.duree; if (somme() === avant && m > 0) echelle(D.blocs, m); D.duree = m; $("fdc").innerHTML = chipsDuree(); formBlocs(); };
+  $("fdur").onchange = e => duree(nb(e.target.value, 600));
+  $("fdc").onclick = e => { const b = e.target.closest("[data-dur]"); if (!b) return; duree(+b.dataset.dur); $("fdur").value = D.duree; $("fdc").querySelector(`[data-dur="${D.duree}"]`).focus(); };
   $("ftit").oninput = e => D.titre = e.target.value;
   $("faf").oninput = e => D.afaire = e.target.value;
   $("ffin").onchange = e => D.fin = e.target.checked;
@@ -185,61 +222,88 @@ function formulaire() {
     if (D.u[0]) { if (!D.c.length || D.c.every(i => avant && P[i].u.includes(avant))) { D.c = contenusDe(D.u[0]); D.k = capsDe(D.c); } if (!D.titre || (avant && D.titre.startsWith(uOf(avant).title))) { D.titre = uOf(D.u[0]).title; $("ftit").value = D.titre; } }
     formBo(); formBlocs();
   };
-  $("fadd").onclick = () => { D.blocs.push({ k: "exos", m: 15, t: "", r: [] }); formBlocs(); const z = $("fblk").querySelectorAll("select[data-f=k]"); z[z.length - 1].focus(); };
-  $("fann").onclick = () => $("sed").close();
-  if ($("fdel")) $("fdel").onclick = () => { if (!confirm("Supprimer cette séance ?")) return; saveSe(loadSe().filter(x => x.id !== D.id)); $("sed").close(); renderSeances(); renderProg(); toast("Séance supprimée"); };
-  $("fok").onclick = () => {
-    if (!DATE.test(D.date)) { $("fdate").focus(); toast("Indique la date de la séance."); return; }
-    const s = fixK(propre(D)), L = loadSe(), i = L.findIndex(x => x.id === s.id);
-    if (i >= 0) L[i] = s; else L.push(s);
-    saveSe(L); $("sed").close(); renderSeances(); renderProg(); toast("Séance enregistrée ✅");
-    const n = $("slist").querySelector(`[data-id="${s.id}"][data-s="edit"]`); if (n) n.focus();
+  document.querySelector("#sedb .mods").onclick = e => {
+    const b = e.target.closest("[data-mod]"); if (!b) return;
+    if (D.blocs.some(x => x.t.trim() || x.r.length) && !confirm("Remplacer le déroulé actuel par ce modèle ?")) return;
+    D.blocs = MODELES[b.dataset.mod][1].map(([k, m, t]) => ({ k, m, t, r: [] })); echelle(D.blocs, D.duree); OUV = new Set(); formBlocs();
+    toast(`Modèle « ${b.textContent.replace(/^[^\p{L}\d]+\s*/u, "")} » appliqué`);
   };
+  document.querySelector("#sedb .adds").onclick = e => {
+    const b = e.target.closest("[data-add]"); if (!b) return;
+    const reste = D.duree - somme(), n = { k: b.dataset.add, m: reste > 0 ? Math.min(reste, 60) : 10, t: "", r: [] };
+    D.blocs.push(n); OUV.add(n); formBlocs();
+    const z = $("fblk").querySelectorAll("textarea[data-f=t]"); z[z.length - 1].focus();
+  };
+  $("fadj").onclick = () => { echelle(D.blocs, D.duree); formBlocs(); toast("Déroulé ajusté à la durée de la séance"); $("fok").focus(); };
+  $("fann").onclick = quitter;
+  if ($("fdel")) $("fdel").onclick = () => { if (!confirm("Supprimer cette séance ?")) return; saveSe(loadSe().filter(x => x.id !== D.id)); $("sed").close(); renderSeances(); renderProg(); toast("Séance supprimée"); };
+  $("fok").onclick = enregistrer;
+}
+function enregistrer() {
+  if (!DATE.test(D.date)) { $("fdate").focus(); toast("Indique la date de la séance."); return; }
+  const s = fixK(propre(D)), L = loadSe(), i = L.findIndex(x => x.id === s.id);
+  if (i >= 0) L[i] = s; else L.push(s);
+  saveSe(L); D0 = JSON.stringify(D); $("sed").close(); renderSeances(); renderProg(); toast("Séance enregistrée ✅");
+  const n = $("slist").querySelector(`[data-id="${s.id}"][data-s="edit"]`); if (n) n.focus();
 }
 function formBo() {
   const uid = D.u[0], th = uid && thOf(uid);
   const ordre = P.map((x, i) => i).sort((a, b) => (uid ? (P[b].u.includes(uid) - P[a].u.includes(uid)) || ((P[b].th === (th && th.id)) - (P[a].th === (th && th.id))) : 0) || a - b);
-  $("fbo").innerHTML = ordre.map(i => `<label><input type="checkbox" value="${i}"${D.c.includes(i) ? " checked" : ""}><span><b>${esc(P[i].c)}</b>${uid && P[i].u.includes(uid) ? " ⭐" : ""}</span></label>`
-    + (D.c.includes(i) ? `<div class="caps" role="group" aria-label="Capacités attendues : ${esc(P[i].c)}">${(P[i].k || []).map((t, j) => `<label><input type="checkbox" data-cap="${i}.${j}"${D.k.includes(`${i}.${j}`) ? " checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>` : "")).join("");
+  const vis = i => tout || !uid || D.c.includes(i) || P[i].u.includes(uid), cache = ordre.filter(i => !vis(i)).length;
+  $("fbo").innerHTML = ordre.filter(vis).map(i => `<label><input type="checkbox" value="${i}"${D.c.includes(i) ? " checked" : ""}><span><b>${esc(P[i].c)}</b>${uid && P[i].u.includes(uid) ? ' <span class="et">dans cette étape</span>' : ""}</span></label>`
+    + (D.c.includes(i) ? `<div class="caps" role="group" aria-label="Capacités attendues : ${esc(P[i].c)}">${(P[i].k || []).map((t, j) => `<label><input type="checkbox" data-cap="${i}.${j}"${D.k.includes(`${i}.${j}`) ? " checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>` : "")).join("")
+    + (uid && (cache || tout) ? `<button type="button" class="sbtn plus" id="ftout" aria-expanded="${tout}">${tout ? "Masquer les autres contenus" : `+ Autres contenus du programme (${cache})`}</button>` : "");
+  const bt = $("ftout"); if (bt) bt.onclick = () => { tout = !tout; formBo(); $("ftout").focus(); };
   $("fbo").onchange = e => {
     const el = e.target;
     if (el.dataset.cap) { D.k = el.checked ? [...new Set([...D.k, el.dataset.cap])] : D.k.filter(x => x !== el.dataset.cap); return; }
     const i = +el.value, ks = capsDe([i]);
     if (el.checked) { D.c = [...new Set([...D.c, i])]; D.k = [...new Set([...D.k, ...ks])]; } else { D.c = D.c.filter(x => x !== i); D.k = D.k.filter(x => !ks.includes(x)); }
-    const top = $("fbo").scrollTop; formBo(); $("fbo").scrollTop = top; const n = $("fbo").querySelector(`input[value="${i}"]`); if (n) n.focus();
+    formBo(); const n = $("fbo").querySelector(`input[value="${i}"]`); if (n) n.focus();
   };
 }
 function total() {
-  const t = D.blocs.reduce((a, b) => a + (nb(b.m, 600)), 0), ok = t === D.duree;
-  $("ftot").textContent = `Total du déroulé : ${hm(t)}${ok ? " ✅" : ` · séance de ${hm(D.duree)} (${t < D.duree ? "il reste " + hm(D.duree - t) : "dépasse de " + hm(t - D.duree)})`}`;
+  const t = somme(), ok = t === D.duree;
+  $("ftot").innerHTML = `<b>${hm(t)}</b> sur ${hm(D.duree)}${ok ? " ✅" : ` · ${t < D.duree ? "il reste " + hm(D.duree - t) : "dépasse de " + hm(t - D.duree)}`}`;
   $("ftot").className = "tot" + (ok ? "" : " ko");
+  $("fadj").hidden = ok || !D.blocs.length;
+  const base = Math.max(t, D.duree) || 1;
+  $("ftl").innerHTML = D.blocs.map(b => `<span style="flex:${nb(b.m, 600)} 1 0;background:${BCOL[b.k]}"></span>`).join("") + (t < D.duree ? `<span class="vide" style="flex:${D.duree - t} 1 0"></span>` : "");
+  $("ftl").style.setProperty("--trop", t > D.duree ? (D.duree / base * 100) + "%" : "");
+  $("ftl").classList.toggle("trop", t > D.duree);
 }
 function formBlocs() {
   const R = ressources(D);
-  $("fblk").innerHTML = D.blocs.map((b, i) => `<div class="blk" data-i="${i}">
-    <div class="r1"><label>Phase ${i + 1}<select data-f="k">${Object.entries(BLOCS).map(([k, t]) => `<option value="${k}"${k === b.k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-    <label>Minutes<input type="number" data-f="m" min="0" max="600" step="5" value="${b.m}"></label>
-    <button type="button" data-a="up" aria-label="Monter la phase ${i + 1}"${i ? "" : " disabled"}>↑</button><button type="button" data-a="down" aria-label="Descendre la phase ${i + 1}"${i < D.blocs.length - 1 ? "" : " disabled"}>↓</button><button type="button" data-a="rm" aria-label="Supprimer la phase ${i + 1}">✕</button></div>
-    <label>Activité, consigne<textarea data-f="t" maxlength="1500">${esc(b.t)}</textarea></label>
+  $("fblk").innerHTML = D.blocs.map((b, i) => { const on = OUV.has(b); return `<div class="blk${on ? " on" : ""}" data-i="${i}" style="--bc:${BCOL[b.k]}">
+    <div class="r1"><span class="ty">${BLOCS[b.k]}<span class="sr"> · phase ${i + 1}</span></span>
+    <span class="mn" role="group" aria-label="Durée de la phase ${i + 1}"><button type="button" data-a="m-" aria-label="5 minutes de moins">−</button><label><span class="sr">Minutes</span><input type="number" data-f="m" min="0" max="600" step="5" value="${b.m}" inputmode="numeric"></label><span class="u" aria-hidden="true">min</span><button type="button" data-a="m+" aria-label="5 minutes de plus">+</button></span>
+    <button type="button" class="tog" data-a="tog" aria-expanded="${on}" aria-controls="bd${i}" aria-label="Détails de la phase ${i + 1}">${on ? "▴" : "▾"}</button></div>
+    ${on ? `<div class="bd" id="bd${i}"><label>Type de phase<select data-f="k">${Object.entries(BLOCS).map(([k, t]) => `<option value="${k}"${k === b.k ? " selected" : ""}>${t}</option>`).join("")}</select></label><label>Activité, consigne<textarea data-f="t" maxlength="1500">${esc(b.t)}</textarea></label>
     <div class="res">${b.r.map((r, j) => `<span>${esc(r[0])}<button type="button" data-a="rr" data-j="${j}" aria-label="Retirer ${esc(r[0])}">✕</button></span>`).join("")}
-    <select data-a="add" aria-label="Ajouter une ressource de l'appli à la phase ${i + 1}"><option value="">+ Ressource de l'appli (QR au tableau)…</option>${R.filter(r => !b.r.some(x => x[1] === r[1])).map(r => `<option value="${esc(r[1])}">${esc(r[0])}</option>`).join("")}</select></div></div>`).join("")
-    || `<p style="font-weight:700;margin:0">Aucune phase : ajoute la première.</p>`;
+    <select data-a="add" aria-label="Ajouter une ressource de l'appli à la phase ${i + 1}"><option value="">+ Ressource de l'appli (QR au tableau)…</option>${R.filter(r => !b.r.some(x => x[1] === r[1])).map(r => `<option value="${esc(r[1])}">${esc(r[0])}</option>`).join("")}</select></div>
+    <div class="mv"><button type="button" data-a="up" aria-label="Monter la phase ${i + 1}"${i ? "" : " disabled"}>↑ Monter</button><button type="button" data-a="down" aria-label="Descendre la phase ${i + 1}"${i < D.blocs.length - 1 ? "" : " disabled"}>↓ Descendre</button><button type="button" data-a="rm" aria-label="Supprimer la phase ${i + 1}">✕ Supprimer</button></div></div>`
+    : `<p class="pv" data-a="tog">${b.t ? esc(b.t) : '<i>Pas encore de consigne</i>'}${b.r.length ? ` <span class="nr">· ${b.r.length} ressource${b.r.length > 1 ? "s" : ""}</span>` : ""}</p>`}</div>`; }).join("")
+    || `<p style="font-weight:700;margin:0 0 8px">Aucune phase : pars d'un modèle ou ajoute la première ci-dessous.</p>`;
   total();
 }
 $("sedb").addEventListener("input", e => { const el = e.target, blk = el.closest(".blk"); if (!blk || !el.dataset.f) return; const b = D.blocs[+blk.dataset.i]; if (el.dataset.f === "m") { b.m = nb(el.value, 600); total(); } else if (el.dataset.f === "t") b.t = el.value; });
 $("sedb").addEventListener("change", e => {
   const el = e.target, blk = el.closest(".blk"); if (!blk) return; const i = +blk.dataset.i, b = D.blocs[i];
-  if (el.dataset.f === "k") b.k = el.value;
+  if (el.dataset.f === "k") { b.k = el.value; formBlocs(); $("fblk").querySelector(`[data-i="${i}"] select[data-f=k]`).focus(); }
   if (el.dataset.a === "add" && el.value) { const r = ressources(D).find(x => x[1] === el.value); if (r) b.r.push(r); formBlocs(); const s = $("fblk").querySelector(`[data-i="${i}"] select[data-a=add]`); if (s) s.focus(); }
 });
 $("sedb").addEventListener("click", e => {
-  const el = e.target.closest("button[data-a]"); if (!el) return; const blk = el.closest(".blk"), i = +blk.dataset.i;
+  const el = e.target.closest("[data-a]"); if (!el || el.tagName === "SELECT") return; const blk = el.closest(".blk"); if (!blk) return; const i = +blk.dataset.i, b = D.blocs[i];
   const a = el.dataset.a; let f = null;
-  if (a === "rm") { D.blocs.splice(i, 1); f = `#fadd`; }
+  if (a === "m-" || a === "m+") { b.m = nb(b.m + (a === "m+" ? 5 : -5), 600); blk.querySelector("input[data-f=m]").value = b.m; total(); return; }
+  if (a === "tog") { if (OUV.has(b)) OUV.delete(b); else OUV.add(b); f = `[data-i="${i}"] .tog`; }
+  else if (a === "rm") { D.blocs.splice(i, 1); OUV.delete(b); f = `[data-i="${Math.max(0, i - 1)}"] .tog`; }
   else if (a === "up" && i) { [D.blocs[i - 1], D.blocs[i]] = [D.blocs[i], D.blocs[i - 1]]; f = `[data-i="${i - 1}"] [data-a=up]`; }
   else if (a === "down" && i < D.blocs.length - 1) { [D.blocs[i + 1], D.blocs[i]] = [D.blocs[i], D.blocs[i + 1]]; f = `[data-i="${i + 1}"] [data-a=down]`; }
-  else if (a === "rr") { D.blocs[i].r.splice(+el.dataset.j, 1); f = `[data-i="${i}"] select[data-a=add]`; }
-  formBlocs(); const n = f && ($("fblk").querySelector(f) || $("sedb").querySelector(f)); if (n && !n.disabled) n.focus(); else if (f) { const m = $("fblk").querySelector(`[data-i="${Math.max(0, i - 1)}"] select`); if (m) m.focus(); }
+  else if (a === "rr") { b.r.splice(+el.dataset.j, 1); f = `[data-i="${i}"] select[data-a=add]`; }
+  else return;
+  formBlocs(); let n = f && $("fblk").querySelector(f); if (n && n.disabled) n = $("fblk").querySelector(`[data-i="${i - (a === "up" ? 1 : -1)}"] .tog`);
+  (n || document.querySelector("#sedb .adds .chip")).focus();
 });
 
 // ================= CAHIER DE TEXTES =================
