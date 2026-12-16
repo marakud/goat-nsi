@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Programme ton robot · GOAT NSI</title>
+<meta name="description" content="Pilote un robot en Python : boucles, conditions, et un labyrinthe à traverser.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<meta name="theme-color" content="#0f2a3d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1e2d;--panel:#12304a;--ink:#e9f6ff;--mute:#9cc3dd;--line:#25506f;--lime:#c8f53a;--sun:#ffd23f;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(circle at 50% -10%,#1d4a6b,var(--bg) 60%) fixed;color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;padding-bottom:calc(var(--goat-nav,0px) + 24px)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.col{max-width:720px;margin:0 auto;padding:0 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header{padding:14px 0 6px}
+.maq{display:inline-block;background:var(--sun);color:#22124f;font:800 12px Nunito,sans-serif;border-radius:999px;padding:2px 10px;text-transform:uppercase;letter-spacing:.06em}
+h1{font:800 28px/1.1 "Baloo 2",sans-serif;margin:6px 0 0}
+.niv{display:flex;gap:8px;margin:12px 0 0}
+.niv button{flex:1;min-height:44px;border-radius:14px;background:var(--panel);border:2px solid var(--line);font-weight:800}
+.niv button[aria-current]{background:var(--lime);color:#22124f;border-color:var(--lime)}
+.niv button.ok::after{content:" ✓"}
+.mission{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin:12px 0 0}
+.mission b{font:800 19px/1.2 "Baloo 2",sans-serif;display:block}
+.mission p{margin:4px 0 0}
+.grille{display:grid;gap:3px;margin:14px auto 0;width:min(100%,420px);aspect-ratio:1;background:#071521;padding:6px;border-radius:18px;box-shadow:0 0 0 2px var(--line),0 10px 30px rgba(0,0,0,.4);position:relative}
+.grille>div{min-height:0;overflow:hidden;line-height:1;border-radius:8px;background:#163a55;display:grid;place-items:center;font-size:min(7vw,32px)}
+.grille>div.mur{background:#3a2a1f;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
+.grille>div.sortie{background:#1f5d3a}
+.robot{position:absolute;display:grid;place-items:center;font-size:min(8vw,36px);transition:left .25s,top .25s;pointer-events:none}
+.robot span{display:inline-block;transition:transform .25s}
+.robot.boum span{animation:boum .4s}
+@keyframes boum{30%{transform:translateX(-6px) rotate(-15deg)}60%{transform:translateX(6px) rotate(15deg)}}
+.robot i{position:absolute;font-style:normal;font-size:.45em;color:var(--lime);font-weight:800}
+.outils{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.outils button{min-height:40px;padding:0 10px;border-radius:12px;background:#0e2638;border:2px solid var(--line);font:700 14px "JetBrains Mono",monospace;color:var(--lime)}
+label.code{display:block;font-weight:800;margin:12px 0 4px}
+textarea,.outils button{font-variant-ligatures:none}
+textarea{width:100%;min-height:170px;background:#071521;color:#e9f6ff;border:2px solid var(--line);border-radius:16px;padding:12px;font:600 16px/1.55 "JetBrains Mono",monospace;tab-size:4;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:10px 0 0}
+.go{min-height:52px;border-radius:16px;background:var(--lime);color:#22124f;font:800 18px Nunito,sans-serif;box-shadow:0 5px 0 #6f8f12}
+.go:disabled{opacity:.6}
+.alt{min-height:52px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-weight:800}
+.msg{margin:12px 0 0;border-radius:16px;padding:10px 14px;font-weight:800;min-height:1em}
+.msg:empty{display:none}
+.msg.ok{background:#1f5d3a}.msg.ko{background:#5c1f2a}.msg.info{background:var(--panel)}
+.aide{margin:12px 0 0;background:var(--panel);border-radius:16px;padding:4px 14px}
+.aide summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.aide code{font:600 14px "JetBrains Mono",monospace;color:var(--lime)}
+.aide li{margin:4px 0}
+.vite{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<header class="col">
+ <span class="maq">Maquette</span>
+ <h1>🤖 Programme ton robot</h1>
+ <nav class="niv" id="niv" aria-label="Niveaux"></nav>
+</header>
+<main class="col">
+ <div class="mission" id="mission" aria-live="polite"></div>
+ <div class="grille" id="grille" role="img"></div>
+ <details class="aide"><summary>📖 Ce que le robot sait faire</summary><ul>
+  <li><code>avancer()</code> : une case tout droit.</li>
+  <li><code>tourner_gauche()</code>, <code>tourner_droite()</code> : un quart de tour.</li>
+  <li><code>ramasser()</code> : prend la gemme 💎 de la case.</li>
+  <li><code>devant_mur()</code> : <code>True</code> s'il y a un mur (ou le bord) juste devant.</li>
+  <li><code>sur_gemme()</code> : <code>True</code> s'il y a une gemme sur sa case.</li>
+ </ul></details>
+ <div class="outils" id="outils" aria-label="Insérer une instruction"></div>
+ <label class="code" for="code">Ton programme Python</label>
+ <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+ <div class="acts"><button type="button" class="go" id="go">▶ Lancer le robot</button><button type="button" class="alt" id="reset">↺ Recommencer</button></div>
+ <label class="vite"><input type="checkbox" id="lent"> Au ralenti</label>
+ <p class="msg" id="msg" role="status"></p>
+</main>
+<script src="/engine/python.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// # mur · R robot (vers la droite) · G gemme · S sortie
+const NIVEAUX = [
+ { t: "Niveau 1 · Tout droit", m: "Amène le robot jusqu'à la sortie 🚪. Astuce : 5 fois la même instruction… une boucle <code>for</code> fait ça en 2 lignes.", code: "avancer()\n", carte: [
+  "#######", "#######", "#######", "R.....S", "#######", "#######", "#######"] },
+ { t: "Niveau 2 · L'escalier", m: "Ramasse les 3 gemmes 💎 et va à la sortie. Le même motif se répète : avancer, tourner, avancer, tourner… Utilise une boucle <code>for</code>.", code: "for i in range(3):\n    avancer()\n", carte: [
+  ".......", "R......", ".G.....", "..G....", "...G...", "....S..", "......."] },
+ { t: "Niveau 3 · Le couloir mystère", m: "Tu ne sais pas combien de cases il y a : avance <b>tant que</b> tu n'es pas devant un mur, et ramasse les gemmes <b>si</b> tu marches dessus. Un seul programme doit marcher pour les deux couloirs !", code: "while not devant_mur():\n    avancer()\n", cartes: [[
+  "#######", "#######", "#######", "RG.G..S", "#######", "#######", "#######"], [
+  "#######", "#######", "#######", "R.GG.GS", "#######", "#######", "#######"]] }
+];
+const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];   // droite, bas, gauche, haut
+let niv = 0, enCours = false;
+let fait = []; try { fait = JSON.parse(localStorage.getItem("robot-fait") || "[]"); } catch (e) {}
+const codes = {};
+
+function carteDe(n, k = 0) { const N = NIVEAUX[n]; return N.cartes ? N.cartes[k] : N.carte; }
+function analyse(c) {
+  const o = { w: c[0].length, h: c.length, x: 0, y: 0, d: 0, gemmes: [], sortie: null };
+  c.forEach((l, y) => [...l].forEach((ch, x) => { if (ch === "R") { o.x = x; o.y = y; } if (ch === "G") o.gemmes.push([x, y]); if (ch === "S") o.sortie = [x, y]; }));
+  return o;
+}
+function dessine(c, st) {
+  const g = $("grille"), A = analyse(c);
+  g.style.gridTemplateColumns = `repeat(${A.w},1fr)`; g.style.gridTemplateRows = `repeat(${A.h},1fr)`;
+  const pris = new Set((st && st.pris) || []);
+  g.innerHTML = c.map((l, y) => [...l].map((ch, x) => `<div class="${ch === "#" ? "mur" : ch === "S" ? "sortie" : ""}">${ch === "#" ? "" : ch === "S" ? "🚪" : ch === "G" && !pris.has(x + "," + y) ? "💎" : ""}</div>`).join("")).join("") + `<div class="robot" id="rob"><span>🤖</span><i id="fl">▶</i></div>`;
+  place(st || A);
+  g.setAttribute("aria-label", `Grille de ${A.w} sur ${A.h} : robot en colonne ${A.x + 1}, ligne ${A.y + 1}, ${A.gemmes.length} gemme${A.gemmes.length > 1 ? "s" : ""}, sortie en colonne ${A.sortie[0] + 1}, ligne ${A.sortie[1] + 1}.`);
+}
+function place(st) {
+  const g = $("grille"), r = $("rob"), c = carteDe(niv, st.k || 0), w = c[0].length, h = c.length;
+  const pad = 6, gap = 3, cw = (g.clientWidth - pad * 2 - gap * (w - 1)) / w, chh = (g.clientHeight - pad * 2 - gap * (h - 1)) / h;
+  Object.assign(r.style, { left: pad + st.x * (cw + gap) + "px", top: pad + st.y * (chh + gap) + "px", width: cw + "px", height: chh + "px" });
+  const fl = $("fl"); fl.textContent = ["▶", "▼", "◀", "▲"][st.d];
+  Object.assign(fl.style, { right: st.d === 0 ? "0" : "", left: st.d === 2 ? "0" : "", top: st.d === 3 ? "0" : "", bottom: st.d === 1 ? "0" : "" });
+}
+function ouvre(n) {
+  if (enCours) return;
+  codes[niv] = $("code").value; niv = n;
+  const N = NIVEAUX[n];
+  $("niv").innerHTML = NIVEAUX.map((x, i) => `<button type="button" data-n="${i}"${i === n ? ' aria-current="step"' : ""} class="${fait.includes(i) ? "ok" : ""}">Niveau ${i + 1}</button>`).join("");
+  $("niv").querySelectorAll("button").forEach(b => b.onclick = () => ouvre(+b.dataset.n));
+  $("mission").innerHTML = `<b>${N.t}</b><p>${N.m}</p>`;
+  $("code").value = codes[n] != null ? codes[n] : N.code;
+  $("msg").textContent = ""; $("msg").className = "msg";
+  dessine(carteDe(n));
+}
+// le monde du robot, écrit en Python : chaque action est notée (\x01) pour l'animation
+function prelude(c) {
+  const A = analyse(c);
+  return `_G = ${JSON.stringify(c)}
+_x, _y, _d = ${A.x}, ${A.y}, 0
+_gem = set(${JSON.stringify(A.gemmes.map(([x, y]) => x + "," + y))})
+_n = [0]
+class Boum(Exception):
+    pass
+def _note(a):
+    _n[0] += 1
+    if _n[0] > 300:
+        raise RuntimeError("Plus de 300 actions : ton robot tourne en rond ?")
+    print(chr(1) + a + " " + str(_x) + " " + str(_y) + " " + str(_d))
+def _mur(dx, dy):
+    nx, ny = _x + dx, _y + dy
+    return not (0 <= ny < len(_G) and 0 <= nx < len(_G[0])) or _G[ny][nx] == "#"
+def devant_mur():
+    d = [(1, 0), (0, 1), (-1, 0), (0, -1)][_d]
+    return _mur(d[0], d[1])
+def sur_gemme():
+    return str(_x) + "," + str(_y) in _gem
+def avancer():
+    global _x, _y
+    d = [(1, 0), (0, 1), (-1, 0), (0, -1)][_d]
+    if _mur(d[0], d[1]):
+        _note("boum")
+        raise Boum("Boum ! Le robot a foncé dans un mur.")
+    _x, _y = _x + d[0], _y + d[1]
+    _note("av")
+def tourner_gauche():
+    global _d
+    _d = (_d + 3) % 4
+    _note("tg")
+def tourner_droite():
+    global _d
+    _d = (_d + 1) % 4
+    _note("td")
+def ramasser():
+    k = str(_x) + "," + str(_y)
+    if k not in _gem:
+        _note("vide")
+        raise Boum("Il n'y a pas de gemme ici : le robot ramasse… du vide.")
+    _gem.discard(k)
+    _note("ram")
+`;
+}
+const pause = ms => new Promise(r => setTimeout(r, ms));
+async function joue(k) {
+  const c = carteDe(niv, k), P = prelude(c), nP = P.split("\n").length - 1, src = $("code").value.replace(/\t/g, "    ");
+  dessine(c);
+  const r = await GOAT_PY.run(P + src, { timeout: 4000 });
+  const lignes = (r.out || "").split("\n"), acts = lignes.filter(l => l[0] === "\x01").map(l => l.slice(1).split(" ")), prints = lignes.filter(l => l && l[0] !== "\x01");
+  const st = Object.assign(analyse(c), { k, pris: [] }), ms = $("lent").checked ? 650 : 260;
+  for (const [a, x, y, d] of acts) {
+    await pause(ms);
+    if (a === "boum" || a === "vide") { $("rob").classList.add("boum"); await pause(400); $("rob").classList.remove("boum"); continue; }
+    st.x = +x; st.y = +y; st.d = +d;
+    if (a === "ram") { st.pris.push(x + "," + y); dessine(c, st); } else place(st);
+  }
+  await pause(200);
+  const A = analyse(c), gemmesOk = st.pris.length === A.gemmes.length, sortieOk = st.x === A.sortie[0] && st.y === A.sortie[1];
+  let pb = "";
+  if (!r.ok) pb = r.err === "Boum" ? `💥 ${r.msg}` : `🐛 ${r.err} : ${r.msg.replace(/\s*\(<string>, line \d+\)/, "")}${r.line > nP ? ` (ligne ${r.line - nP})` : ""}`;
+  else if (!gemmesOk) pb = `💎 Il reste ${A.gemmes.length - st.pris.length} gemme${A.gemmes.length - st.pris.length > 1 ? "s" : ""} à ramasser.`;
+  else if (!sortieOk) pb = "🚪 Le robot n'est pas sur la sortie.";
+  return { ok: !pb, pb, prints, n: acts.length };
+}
+$("go").onclick = async () => {
+  if (enCours) return; enCours = true; $("go").disabled = true;
+  $("msg").className = "msg info"; $("msg").textContent = "⚙️ Le robot exécute ton programme…";
+  const N = NIVEAUX[niv], ks = N.cartes ? N.cartes.map((_, i) => i) : [0];
+  let res;
+  for (const k of ks) {
+    if (ks.length > 1) { $("msg").textContent = `⚙️ Couloir ${k + 1} sur ${ks.length}…`; }
+    res = await joue(k); if (!res.ok) { if (ks.length > 1) res.pb = `Couloir ${k + 1} : ` + res.pb; break; }
+    if (k < ks.length - 1) await pause(700);
+  }
+  const src = $("code").value, boucle = /\b(for|while)\b/.test(src);
+  if (res.ok) {
+    if (!fait.includes(niv)) { fait.push(niv); try { localStorage.setItem("robot-fait", JSON.stringify(fait)); } catch (e) {} }
+    $("msg").className = "msg ok";
+    $("msg").textContent = `🎉 Mission réussie en ${res.n} actions !${boucle ? "" : " Défi bonus : refais-le avec une boucle."}${niv < NIVEAUX.length - 1 ? " Passe au niveau suivant ⬆" : " Tu as fini la maquette 🏆"}`;
+    $("niv").querySelectorAll("button")[niv].classList.add("ok");
+  } else { $("msg").className = "msg ko"; $("msg").textContent = res.pb + (res.prints.length ? ` · Affiché : ${res.prints.slice(0, 3).join(" | ")}` : ""); }
+  enCours = false; $("go").disabled = false;
+};
+$("reset").onclick = () => { if (enCours) return; $("code").value = NIVEAUX[niv].code; codes[niv] = null; ouvre(niv); };
+// boutons d'insertion (pratique au téléphone)
+const INS = ["avancer()", "tourner_gauche()", "tourner_droite()", "ramasser()", "for i in range(3):", "while not devant_mur():", "if sur_gemme():", "    "];
+$("outils").innerHTML = INS.map((t, i) => `<button type="button" data-i="${i}" aria-label="Insérer ${t.trim() ? t : "une indentation"}">${t.trim() ? t : "⇥ indenter"}</button>`).join("");
+$("outils").querySelectorAll("button").forEach(b => b.onclick = () => {
+  const ta = $("code"), t = INS[+b.dataset.i], a = ta.selectionStart, v = ta.value;
+  const debut = a === 0 || v[a - 1] === "\n", ins = t === "    " ? t : (debut ? "" : "\n") + t + (t.endsWith(":") ? "\n    " : "\n");
+  ta.value = v.slice(0, a) + ins + v.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = a + ins.length; ta.focus();
+});
+$("code").addEventListener("keydown", e => { if (e.key === "Tab") { e.preventDefault(); const ta = e.target, a = ta.selectionStart; ta.value = ta.value.slice(0, a) + "    " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = a + 4; } });
+addEventListener("resize", () => dessine(carteDe(niv)));
+ouvre(0);
+</script>
+</body>
+</html>

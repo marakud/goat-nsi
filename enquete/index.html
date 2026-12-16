@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'enquête · GOAT NSI</title>
+<meta name="description" content="Une enquête où chaque indice se gagne avec du Python.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<meta name="theme-color" content="#120d1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120d1f;--panel:#1d1630;--ink:#f1ecff;--mute:#b6abd6;--line:#3a2f5c;--vert:#5dff9d;--sun:#ffd23f;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(circle at 50% 0,#2b1f4d,transparent 70%) no-repeat;color:var(--ink);font:400 17px/1.55 Nunito,system-ui,sans-serif;padding-bottom:calc(var(--goat-nav,0px) + 24px)}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.col{max-width:720px;margin:0 auto;padding:0 16px}
+.maq{display:inline-block;background:var(--sun);color:#22124f;font:800 12px Nunito,sans-serif;border-radius:999px;padding:2px 10px;text-transform:uppercase;letter-spacing:.06em}
+header{padding:14px 0 4px}
+h1{font:800 28px/1.1 "Baloo 2",sans-serif;margin:6px 0 0}
+.sous{color:var(--mute);font-weight:700;margin:2px 0 0}
+.carnet{display:flex;gap:8px;margin:12px 0 0}
+.carnet>div{flex:1;border:2px dashed var(--line);border-radius:14px;padding:6px;text-align:center;font-weight:800;font-size:13px;color:var(--mute);min-height:58px;display:flex;flex-direction:column;justify-content:center}
+.carnet>div i{font-style:normal;font-size:22px;display:block}
+.carnet>div.ok{border-style:solid;border-color:var(--vert);color:var(--ink);background:#173a2a}
+.fil{display:flex;flex-direction:column;gap:10px;margin:16px 0 0}
+.bul{display:flex;gap:10px;align-items:flex-start;animation:entre .35s ease-out}
+.bul .av{flex:none;width:44px;height:44px;border-radius:50%;background:#3a2f5c;display:grid;place-items:center;font-size:24px}
+.bul .tx{background:var(--panel);border:2px solid var(--line);border-radius:4px 18px 18px 18px;padding:9px 13px}
+.bul .tx .qui{display:block;font-size:13px;color:var(--vert);text-transform:uppercase;letter-spacing:.05em}
+.bul.moi{flex-direction:row-reverse}.bul.moi .tx{border-radius:18px 4px 18px 18px;background:#2c2150}
+.doc,textarea{font-variant-ligatures:none}
+.doc{background:#0b0814;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:600 15px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;margin:6px 0 0;color:#d9fbe6;overflow-x:auto}
+@keyframes entre{from{opacity:0;transform:translateY(8px)}}
+.epreuve{background:var(--panel);border:2px solid var(--vert);border-radius:18px;padding:12px 14px;margin:8px 0 0}
+.epreuve h2{font:800 19px/1.2 "Baloo 2",sans-serif;margin:0 0 4px;color:var(--vert)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0}
+.opts button,.susp button{min-height:52px;border-radius:14px;background:#2c2150;border:2px solid var(--line);font:800 20px "JetBrains Mono",monospace}
+.opts button.ko{border-color:var(--bad);opacity:.5}
+textarea{width:100%;min-height:150px;background:#0b0814;color:#d9fbe6;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:600 15px/1.55 "JetBrains Mono",monospace;tab-size:4;margin:8px 0 0}
+textarea:focus-visible,button:focus-visible{outline:3px solid var(--vert);outline-offset:2px}
+.go{width:100%;min-height:52px;margin:10px 0 0;border-radius:16px;background:var(--vert);color:#0b2a17;font:800 18px Nunito,sans-serif;box-shadow:0 5px 0 #1f9d55}
+.go:disabled{opacity:.6}
+.res{font-weight:800;margin:10px 0 0}
+.res:empty{display:none}
+.res.ko{color:#ffb3b3}.res.ok{color:var(--vert)}
+.susp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}
+.susp button{display:flex;flex-direction:column;align-items:center;font:800 15px Nunito,sans-serif;padding:8px 4px;min-height:96px}
+.susp button i{font-style:normal;font-size:34px}
+.fin{text-align:center;font:800 26px "Baloo 2",sans-serif;color:var(--vert);margin:16px 0 0}
+.indice{font-weight:800;color:var(--sun)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="col">
+ <span class="maq">Maquette</span>
+ <h1>🕵️ L'affaire des notes piratées</h1>
+ <p class="sous">Épisode 1 · Chaque indice se gagne avec du Python.</p>
+ <div class="carnet" id="carnet" role="list" aria-label="Carnet d'indices"></div>
+</header>
+<main class="col">
+ <div class="fil" id="fil" aria-live="polite"></div>
+</main>
+<script src="/engine/python.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pause = ms => new Promise(r => setTimeout(r, ms));
+const calme = () => window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : false;
+const CAP = ["🕵️", "Capitaine Octet"];
+const INDICES = [["🚪", "Badges"], ["🌙", "Connexions"], ["⌚", "Montre"]];
+let trouves = [];
+function carnet() { $("carnet").innerHTML = INDICES.map(([e, t], i) => `<div role="listitem" class="${trouves.includes(i) ? "ok" : ""}"><i aria-hidden="true">${trouves.includes(i) ? e : "❔"}</i>${trouves.includes(i) ? t : "Indice " + (i + 1)}<span class="sr">${trouves.includes(i) ? " : trouvé" : " : pas encore trouvé"}</span></div>`).join(""); }
+async function dit(html, qui = CAP) {
+  const d = document.createElement("div"); d.className = "bul" + (qui === "moi" ? " moi" : "");
+  d.innerHTML = qui === "moi" ? `<div class="tx">${html}</div>` : `<div class="av" aria-hidden="true">${qui[0]}</div><div class="tx"><span class="qui">${esc(qui[1])}</span>${html}</div>`;
+  $("fil").append(d); d.scrollIntoView({ block: "end", behavior: calme() ? "auto" : "smooth" });
+  await pause(calme() ? 150 : 900);
+}
+function epreuve(html) { const d = document.createElement("div"); d.className = "epreuve"; d.innerHTML = html; $("fil").append(d); d.scrollIntoView({ block: "center", behavior: calme() ? "auto" : "smooth" }); return d; }
+async function indice(i, txt) { trouves.push(i); carnet(); await dit(`<span class="indice">${INDICES[i][0]} Indice trouvé : ${INDICES[i][1]}.</span> ${txt}`); }
+
+// ---------- indice 1 : lire du code (prédire) ----------
+function e1() {
+  return new Promise(ok => {
+    const code = `badges = ["Zoé", "Sam", "Zoé", "Robot", "Sam", "Sam"]\nn = 0\nfor b in badges:\n    if b == "Sam":\n        n = n + 1\nprint(n)`;
+    const d = epreuve(`<h2>🚪 Indice 1 · Le journal des badges</h2><p>Ce programme compte les passages devant la salle serveur. Qu'affiche-t-il ?</p><div class="doc">${esc(code)}</div><div class="opts">${[1, 2, 3, 6].map(n => `<button type="button" data-n="${n}">${n}</button>`).join("")}</div><p class="res" role="status"></p>`);
+    d.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
+      const res = d.querySelector(".res");
+      if (b.dataset.n === "3") { d.querySelectorAll("button").forEach(x => x.disabled = true); res.className = "res ok"; res.textContent = "✅ 3 : la boucle passe sur les 6 badges, et n augmente seulement quand c'est Sam."; ok(); }
+      else { b.classList.add("ko"); b.disabled = true; res.className = "res ko"; res.textContent = b.dataset.n === "6" ? "❌ 6, c'est le nombre total de badges. Regarde le if." : "❌ Suis la boucle badge par badge : n augmente à chaque « Sam »."; }
+    });
+  });
+}
+// ---------- indices 2 et 3 : écrire du code, vérifié par le vrai Python ----------
+function ecrire(titre, consigne, depart, verifie) {
+  return new Promise(ok => {
+    const d = epreuve(`<h2>${titre}</h2>${consigne}<label class="sr" for="ta${titre.length}">Ton code</label><textarea id="ta${titre.length}" spellcheck="false" autocapitalize="off">${esc(depart)}</textarea><button type="button" class="go">▶ Lancer l'analyse</button><p class="res" role="status"></p>`);
+    const ta = d.querySelector("textarea"), go = d.querySelector(".go"), res = d.querySelector(".res");
+    ta.addEventListener("keydown", e => { if (e.key === "Tab") { e.preventDefault(); const a = ta.selectionStart; ta.value = ta.value.slice(0, a) + "    " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = a + 4; } });
+    go.onclick = async () => {
+      go.disabled = true; res.className = "res"; res.textContent = "⚙️ Analyse en cours…";
+      const v = await verifie(ta.value.replace(/\t/g, "    "));
+      res.className = "res " + (v.ok ? "ok" : "ko"); res.textContent = v.msg;
+      if (v.ok) { ta.readOnly = true; ok(); } else go.disabled = false;
+    };
+  });
+}
+const CONNEX = `connexions = [("Sam", 17), ("Zoé", 3), ("Robot", 12), ("Zoé", 4), ("Sam", 9)]`;
+async function v2(src) {
+  if (/print\s*\(\s*["']/.test(src)) return { ok: false, msg: "🚫 Pas de raccourci : le programme doit trouver les noms lui-même." };
+  const r = await GOAT_PY.run(CONNEX + "\n" + src);
+  if (!r.ok) return { ok: false, msg: `🐛 ${r.err} : ${r.msg}` };
+  const out = r.out.trim().split("\n").map(s => s.trim()).filter(Boolean);
+  if (out.join(",") === "Zoé,Zoé") return { ok: true, msg: "✅ Analyse terminée : Zoé, deux fois, en pleine nuit." };
+  return { ok: false, msg: `❌ Ton programme affiche : ${out.length ? out.join(", ") : "(rien)"}. Il faut le nom de chaque connexion avant 6 h, et seulement eux.` };
+}
+async function v3(src) {
+  const t = await GOAT_PY.test(src, [["moyenne([2, 4])", "3.0"], ["moyenne([10, 0, 5])", "5.0"], ["moyenne([0, 0, 812, 1500, 1320, 0])", "605.3333333333334"]]);
+  if (t.crashed) return { ok: false, msg: `🐛 ${t.err} : ${t.msg}` };
+  const ko = t.res.find(x => !x.ok);
+  if (ko) return { ok: false, msg: `❌ ${ko.expr} devrait donner ${ko.want}, ton code donne ${ko.got == null ? "rien" : ko.got}.` };
+  return { ok: true, msg: "✅ moyenne(pas) = 605 pas par heure… pour quelqu'un qui dormait ?" };
+}
+// ---------- l'histoire ----------
+async function histoire() {
+  carnet();
+  await dit("Agent, réveille-toi. Cette nuit, <b>quelqu'un a changé toutes les notes de NSI</b> sur le serveur du lycée. Tout le monde a 20.");
+  await dit("Trois personnes avaient accès à la salle serveur : <b>Sam</b>, <b>Zoé</b>… et le <b>robot de la cantine</b>. À toi de trouver qui. Tes armes : ton cerveau et Python.");
+  await e1();
+  await indice(0, "Sam est passé 3 fois devant la salle serveur. Suspect… mais c'était en journée, pour la photocopieuse.");
+  await dit("J'ai récupéré la liste des connexions au serveur : le nom, puis l'heure. Le piratage a eu lieu la nuit, <b>avant 6 h</b>.");
+  await ecrire("🌙 Indice 2 · Les connexions de la nuit", `<p>Écris un programme qui affiche le <b>nom</b> de chaque connexion faite avant 6 h.</p><div class="doc">${esc(CONNEX)}</div>`, "for nom, heure in connexions:\n    ", v2);
+  await indice(1, "Zoé s'est connectée à 3 h et à 4 h du matin !");
+  await dit("Zoé jure qu'elle dormait. Mais sa montre compte ses pas, heure par heure, de 1 h à 6 h :<div class=\"doc\">pas = [0, 0, 812, 1500, 1320, 0]</div>", ["⌚", "Labo technique"]);
+  await ecrire("⌚ Indice 3 · La montre de Zoé", `<p>Écris la fonction <code>moyenne(liste)</code> qui renvoie la moyenne des nombres d'une liste. On l'appliquera à <code>pas</code>.</p>`, "def moyenne(liste):\n    ", v3);
+  await indice(2, "Zoé marchait en pleine nuit. Elle a menti.");
+  await dit("Agent, c'est l'heure. <b>Qui a piraté le serveur ?</b>");
+  const d = epreuve(`<h2>⚖️ L'accusation</h2><div class="susp">${[["🧑‍🎓", "Sam"], ["👩‍💻", "Zoé"], ["🤖", "Le robot"]].map(([e, n]) => `<button type="button" data-n="${n}"><i aria-hidden="true">${e}</i>${n}</button>`).join("")}</div><p class="res" role="status"></p>`);
+  await new Promise(ok => d.querySelectorAll(".susp button").forEach(b => b.onclick = () => {
+    const res = d.querySelector(".res");
+    if (b.dataset.n === "Zoé") { d.querySelectorAll("button").forEach(x => x.disabled = true); ok(); }
+    else { res.className = "res ko"; res.textContent = b.dataset.n === "Sam" ? "❌ Sam passait en journée (indice 1). Relis ton carnet." : "❌ Le robot ne s'est pas connecté la nuit (indice 2). Relis ton carnet."; }
+  }));
+  await dit("Bravo, je savais que c'était moi… euh, que c'était elle. Je voulais dire elle. 😅", ["👩‍💻", "Zoé"]);
+  await dit("Affaire classée ! Zoé voulait juste « aider toute la classe ». Les notes sont rétablies. <b>Épisode 2 bientôt</b> : quelqu'un a effacé le dictionnaire du CDI… 📚");
+  const f = document.createElement("p"); f.className = "fin"; f.textContent = "🏆 Affaire résolue · +30 XP"; $("fil").append(f);
+}
+histoire();
+</script>
+</body>
+</html>
