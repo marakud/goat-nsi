@@ -272,7 +272,7 @@ h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display
 .nodes.mini .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fini{text-align:center;color:var(--mute);font-weight:700;font-size:14px;margin:8px 0 0}
 .home{min-height:44px;min-width:44px}
-/* ---------- jeu : rang, quêtes, boss, paysages (engine/jeu.js) ---------- */
+/* ---------- jeu : rang, quêtes, boss (engine/jeu.js) ---------- */
 .rb{display:block;height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 2px}
 .rb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),#ff8fc7)}
 .jeuc{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:20px;padding:10px 14px;text-align:left;box-shadow:0 4px 0 var(--line);min-height:64px}
@@ -310,12 +310,7 @@ h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display
 .qfin span{background:light-dark(#d9f7e6,#163d2a);color:light-dark(#0f5132,#b8f0cf);border-radius:999px;padding:5px 14px;font-weight:800}
 .rangbar{width:100%;max-width:420px;font-weight:800;text-align:left}
 .rangbar small{display:block;color:var(--mute);font-weight:700;font-size:13px}
-.paysn{font-style:italic}
-.paysage{display:flex;justify-content:space-around;align-items:flex-end;height:74px;margin:12px 0 0;border-radius:18px;padding:0 8px 8px;background:linear-gradient(to bottom,var(--ciel) 0 62%,var(--sol) 62%);font-size:30px;overflow:hidden}
-.paysage span:nth-child(2n){transform:translateY(-10px)}
 .stop{position:relative}
-.deco{position:absolute;top:14px;left:50%;font-size:30px;transform:translateX(calc(-50% + var(--s) * 118px));pointer-events:none;opacity:.85}
-.nodes.mini .deco{display:none}
 .node.boss{width:92px;height:86px;font-size:44px;background:#3b1d6e;box-shadow:0 8px 0 #1c0b3d;border:4px solid #ff8fc7}
 .node.boss.locked{background:var(--soft);border-color:var(--line);box-shadow:0 8px 0 var(--line);filter:grayscale(.6)}
 .node.boss.locked span{opacity:.55}
@@ -662,10 +657,9 @@ function renderPath() {
     const key = sg.th.id + "-" + si, hasCur = sg.ids.includes(curUi);
     let n = 0, d = 0; sg.ids.forEach(ui => UNITS[ui].lessons.forEach((l, li) => { n++; if (S.done[`${UNITS[ui].id}-${li}`]) d++; }));
     const open = THG_OPEN.has(key) || (hasCur && !THG_SHUT.has(key)) || (curUi < 0 && si === 0 && !THG_SHUT.has(key));
-    return `<details class="thg${hasCur ? " cur" : ""}" data-k="${key}"${open ? " open" : ""}><summary><h2 class="theme-h"><span aria-hidden="true">${sg.th.e}</span><span style="font-size:inherit">${esc(sg.th.t)}${sg.suite ? " (suite)" : ""}<small class="paysn">${JEU.pays(sg.th.id)[1][0]} ${esc(JEU.pays(sg.th.id)[0])}</small><small>${d === n ? "✅ Terminé" : hasCur ? "▶ Tu es ici" : (sg.ids.length > 1 ? `Étapes ${sg.ids[0] + 1} à ${sg.ids[sg.ids.length - 1] + 1}` : `Étape ${sg.ids[0] + 1}`)} · ${d} / ${n} leçons</small><span class="thbar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span></span></h2></summary>${paysage(sg.th.id)}${sg.ids.map(ui => unitHtml(UNITS[ui], ui, JEU.pays(sg.th.id)[1])).join("")}</details>`;
+    return `<details class="thg${hasCur ? " cur" : ""}" data-k="${key}"${open ? " open" : ""}><summary><h2 class="theme-h"><span aria-hidden="true">${sg.th.e}</span><span style="font-size:inherit">${esc(sg.th.t)}${sg.suite ? " (suite)" : ""}<small>${d === n ? "✅ Terminé" : hasCur ? "▶ Tu es ici" : (sg.ids.length > 1 ? `Étapes ${sg.ids[0] + 1} à ${sg.ids[sg.ids.length - 1] + 1}` : `Étape ${sg.ids[0] + 1}`)} · ${d} / ${n} leçons</small><span class="thbar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span></span></h2></summary>${sg.ids.map(ui => unitHtml(UNITS[ui], ui)).join("")}</details>`;
   }).join("");
-  function paysage(id) { const [, d, c] = JEU.pays(id); return `<div class="paysage" aria-hidden="true" style="--ciel:${c[0]};--sol:${c[1]}">${d.map((e, i) => `<span style="--i:${i}">${e}</span>`).join("")}</div>`; }
-  function unitHtml(u, ui, deco) {
+  function unitHtml(u, ui) {
     const links = `<details class="plus"><summary>⋯ Plus <span class="sr">sur l'étape ${esc(u.title)}</span></summary><div class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">🎬 Animation</a></div></details>`;
     if (u.soon) return `<section class="unit soon" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div></div>${links}<p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`;
     const uCur = ui === curUi ? curLi : -1, allDone = u.lessons.every((l, li) => S.done[`${u.id}-${li}`]);
@@ -673,8 +667,7 @@ function renderPath() {
       const done = !!S.done[`${u.id}-${li}`], open = unlocked(u, li), cur = li === uCur;
       const cls = done ? "done" : open ? (cur ? "cur" : "") : "locked";
       const icon = done ? "★" : open ? "▶" : "🔒";
-      const x = OFFS[li % 4], cote = x > 0 ? -1 : x < 0 ? 1 : (li % 8 === 0 ? 1 : -1);   // le décor, du côté libre du chemin
-      return `<div class="stop" style="--x:${x}px"><span class="deco" aria-hidden="true" style="--s:${cote}">${deco[(ui + li) % deco.length]}</span><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${cur ? "Commencer : " : ""}${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur ? '<span class="go-tag">Commencer</span><span class="mgoat">' + chevre("joie") + "</span>" : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
+      return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${cur ? "Commencer : " : ""}${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur ? '<span class="go-tag">Commencer</span><span class="mgoat">' + chevre("joie") + "</span>" : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
     }).join("");
     // le boss de l'étape : il attend au bout du chemin
     const B = JEU.boss(u), battu = (S.boss || {})[u.id];

@@ -1,8 +1,7 @@
 /* GOAT NSI : le côté jeu du parcours, partagé par le parcours, Aujourd'hui et Moi.
    - les rangs : les XP font monter de rang, de Chevreau à GOAT ;
    - les quêtes du jour : 3 petites missions par jour, tirées selon la date, +10 XP chacune, un coffre pour les 3 ;
-   - les boss : un monstre par thème, à battre à la fin de chaque étape ;
-   - les paysages : un décor par thème sur le chemin.
+   - les boss : un monstre par thème, à battre à la fin de chaque étape.
    L'état est dans la progression du parcours (localStorage « parcours ») : S.q (quêtes du jour), S.boss, S.rangVu. */
 (() => {
 "use strict";
@@ -68,12 +67,5 @@ function boss(u) {
   const th = window.GOAT_THEME_OF ? GOAT_THEME_OF(u.id) : null, b = BOSS[th && th.id] || ["👹", "le Monstre"];
   return { e: b[0], nom: b[1].charAt(0).toUpperCase() + b[1].slice(1), titre: `${b[1].charAt(0).toUpperCase() + b[1].slice(1)} de l'étape « ${u.title} »` };
 }
-// ---------- paysages : un décor par thème, sur le chemin ----------
-// [nom, décors, couleurs du ciel et du sol pour le bandeau]
-const PAYS = { prog: ["La forêt des programmes", ["🌲", "🌳", "🍄", "🦔", "🌲", "🪵"], ["#bfe9ff", "#4caf50"]], construits: ["Les montagnes des données", ["⛰️", "🏔️", "❄️", "🦅", "🏔️", "🌨️"], ["#cfe3ff", "#8fa3bf"]],
-  base: ["Le désert binaire", ["🌵", "🏜️", "🦎", "☀️", "🌵", "🐪"], ["#ffe7a8", "#e3b85a"]], algo: ["L'archipel des algorithmes", ["🏝️", "🌊", "🐚", "🐠", "⛵", "🦀"], ["#b5ecff", "#1e88c7"]],
-  tables: ["Les champs de données", ["🌾", "🌻", "🚜", "🐄", "🌾", "🌷"], ["#d8f3ff", "#9ccc3c"]], web: ["La ville du Web", ["🏙️", "🏢", "🚦", "🛰️", "🏬", "🚇"], ["#ffd6e8", "#6b6f86"]],
-  archi: ["La station des machines", ["⚙️", "🛰️", "🔩", "🪐", "🔋", "🚀"], ["#2b1a6b", "#5a4a9a"]], histoire: ["La vallée de l'histoire", ["🏛️", "📜", "🗿", "🏺", "🏰", "⏳"], ["#ffe2c4", "#b0855a"]] };
-const pays = thId => PAYS[thId] || ["Le grand chemin", ["🌼", "🌿", "🪨", "🌼"], ["#e7f7d4", "#7cb342"]];
-window.GOAT_JEU = { RANGS, rang, quetes, etatQuetes, evenement, boss, pays, jour };
+window.GOAT_JEU = { RANGS, rang, quetes, etatQuetes, evenement, boss, jour };
 })();
