@@ -193,6 +193,8 @@ dialog.anim iframe{flex:1;border:0;width:100%;background:var(--page)}
 .pred{display:block;width:100%;font:700 16px/1.5 "JetBrains Mono",monospace;background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 12px;border:3px solid var(--line);resize:vertical;white-space:pre;overflow:auto}
 .pred:focus{border-color:var(--violet);outline:none}
 .consigne .obj{margin:8px 0 0;font-weight:800}.consigne pre.cible{color:inherit;background:var(--soft);border-radius:10px;padding:6px 10px}
+.idee{background:light-dark(#fff6d6,#3d3210);color:var(--ink);border:3px solid light-dark(#e0b000,#c9a227);border-radius:16px;padding:10px 12px;margin:0 0 10px}
+.idee b{display:block;font-size:16px}.idee p{margin:6px 0}.idee pre{margin:6px 0 0;font:600 14px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;background:light-dark(#fffbe9,#2a2209);border-radius:10px;padding:6px 10px}
 .forbid{margin:8px 0 0;font-weight:700;font-size:14px;color:var(--mute)}
 ul.tres{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}
 ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,255,.55);color:var(--deep);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
@@ -372,6 +374,8 @@ details.thg.cur>summary{border-color:var(--violet)}
 <script src="/engine/ralenti.js"></script>
 <script src="/engine/badges.js"></script>
 <script src="lecons.js"></script>
+<script src="/engine/idees.js"></script>
+<script src="idees-auto.js"></script>
 <script src="/engine/themes.js"></script>
 <script src="/engine/chevre.js"></script>
 <script src="/engine/qrcode.js"></script>
@@ -611,6 +615,40 @@ function startLesson(u, li) {
   L = { unit: u, li, review: false, queue: u.lessons[li].ex.map(e => EX[e.id]), total: u.lessons[li].ex.length, good: 0, hearts: HEARTS, mistakes: 0 };
   show("lesson"); renderHearts(); nextEx();
 }
+// ---------- idées fausses (engine/idees.js) : la mauvaise réponse est reliée à une idée fausse, et on peut s'entraîner dessus ----------
+const IDEES = window.GOAT_IDEES || {};
+const cleOut = t => lignesOut(t).join("\n");
+function ideesDe(e) {   // toutes les idées fausses liées à cet exercice
+  return [...new Set([...Object.values(e.mis || {}), ...Object.values((window.IDEES_AUTO || {})[e.id] || {})])].filter(id => IDEES[id]);
+}
+function ideeDe(e) {    // l'idée fausse derrière la réponse que l'élève vient de donner
+  let r = null;
+  if (e.t === "qcm" && cur.opts && cur.sel != null) r = e.o[cur.opts[cur.sel].i];
+  else if (e.t === "saisie" && $("inp")) r = $("inp").value;
+  else if (e.t === "predis" && cur.res) r = cur.res.pred;
+  if (r == null) return null;
+  const k = cleOut(r);
+  for (const src of [e.mis || {}, (window.IDEES_AUTO || {})[e.id] || {}]) for (const [a, id] of Object.entries(src)) if (IDEES[id] && cleOut(a) === k) return id;
+  return null;
+}
+// S.idees[id] = [fois, dernier jour, réussites depuis la dernière erreur] ; corrigée à partir de 2 réussites
+function noteIdees(e, ok, id) {
+  S.idees = S.idees || {};
+  if (!ok && id) { const x = S.idees[id] || [0, "", 0]; S.idees[id] = [x[0] + 1, dayStr(), 0]; }
+  if (ok) ideesDe(e).forEach(k => { const x = S.idees[k]; if (x) x[2] = (x[2] || 0) + 1; });
+}
+function ideeCarte(id) {
+  const x = IDEES[id];
+  return `<div class="idee"><b>🔍 C'est peut-être cette idée fausse : « ${esc(x.t)} »</b><p>✅ ${esc(x.v)}</p>${x.ex ? `<pre>${esc(x.ex)}</pre>` : ""}</div>`;
+}
+function startIdee(id) {
+  const tous = Object.values(EX).filter(e => ideesDe(e).includes(id) && e.t !== "fonction" && e.t !== "paires" && e.t !== "modifie");
+  if (!tous.length) return false;
+  const vus = tous.filter(e => S.done[e.id.split("-").slice(0, 2).join("-")]);
+  const q = shuffle(vus.length >= 4 ? vus : tous).slice(0, 6);
+  L = { review: true, idee: id, queue: q, total: q.length, good: 0, hearts: HEARTS, mistakes: 0 };
+  show("lesson"); renderHearts(); nextEx(); return true;
+}
 function startReview() {
   const ids = shuffle(S.err.filter(id => EX[id])).slice(0, 8);
   if (!ids.length) return;
@@ -649,7 +687,7 @@ function nextEx() {
   $("check").disabled = true; $("check").hidden = false;
   $("sheet").className = "sheet";
   const box = $("ex"); box.style.pointerEvents = "";
-  box.innerHTML = `<div class="kind">${L.exam ? `📝 Question ${L.results.length + 1} / ${L.total}${e.t === "fonction" ? " (2 points)" : ""} · ` : L.run === "sprint" ? "⚡ Sprint · " : L.run === "duel" ? `⚔️ Duel · ${(L.vu || 0) + 1} / ${L.total} · ` : L.veille ? "🎯 Veille de DS · " : L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
+  box.innerHTML = `<div class="kind">${L.exam ? `📝 Question ${L.results.length + 1} / ${L.total}${e.t === "fonction" ? " (2 points)" : ""} · ` : L.run === "sprint" ? "⚡ Sprint · " : L.run === "duel" ? `⚔️ Duel · ${(L.vu || 0) + 1} / ${L.total} · ` : L.veille ? "🎯 Veille de DS · " : L.idee ? "🔍 Idée fausse · " : L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
   ({ qcm: viewQcm, trous: viewTrous, ordre: viewOrdre, bug: viewBug, saisie: viewSaisie, paires: viewPaires, fonction: viewFonction, tableau: viewTableau, predis: viewPredis, modifie: viewModifie })[e.t](e, box);
   $("check").hidden = e.t === "paires";
 }
@@ -915,7 +953,8 @@ function answer(ok) {
   const praise = ["Bien joué !", "Excellent !", "Parfait !", "Bravo !", "Exactement !"];
   $("shtitle").innerHTML = ok ? `✅ ${cur.wrongOnce ? "Toutes les paires sont trouvées" : praise[Math.floor(Math.random() * praise.length)]}${combo ? ` <span class="combo">Combo ×${L.combo} 🔥</span>` : ""}` : out ? "💔 Plus de vies" : "❌ Pas tout à fait";
   $("shgoat").innerHTML = chevre(ok ? "joie" : "oups");
-  $("shbody").innerHTML = (cur.extra ? cur.extra() : "") + (ok ? "" : (e.t === "paires" ? "<p>Les bonnes paires :</p>" : e.t === "bug" || e.t === "fonction" || e.t === "predis" || e.t === "modifie" ? "" : "<p>Bonne réponse :</p>") + cur.solution()) + (e.why ? `<p>${esc(e.why)}</p>` : "");
+  const idee = ok ? null : ideeDe(e); noteIdees(e, ok, idee); save();
+  $("shbody").innerHTML = (idee ? ideeCarte(idee) : "") + (cur.extra ? cur.extra() : "") + (ok ? "" : (e.t === "paires" ? "<p>Les bonnes paires :</p>" : e.t === "bug" || e.t === "fonction" || e.t === "predis" || e.t === "modifie" ? "" : "<p>Bonne réponse :</p>") + cur.solution()) + (e.why ? `<p>${esc(e.why)}</p>` : "");
   const ac = animCode(e);
   if (ac) { $("shbody").insertAdjacentHTML("beforeend", `<button type="button" class="animb" id="animb">▶ Voir l'animation</button>`); $("animb").onclick = () => openAnim(ac); }
   else { const rc = ralentiCode(e); if (rc) { $("shbody").insertAdjacentHTML("beforeend", `<button type="button" class="animb" id="ralb">🐢 Voir au ralenti</button>`); $("ralb").onclick = () => GOAT_RALENTI.open(rc.code, { titre: rc.titre }); } }
@@ -1280,6 +1319,7 @@ renderPath();
     $("duelgo").onclick = () => { $("dueld").close(); startDuel(seed, us, adv); };
     $("dueld").showModal(); return;
   }
+  if (q.has("idee")) { history.replaceState(null, "", location.pathname + location.hash); startIdee(q.get("idee") || ""); return; }
   if (q.has("reprendre")) { history.replaceState(null, "", location.pathname + location.hash); if (!$("resume").hidden) $("resume").click(); return; }
   if (!q.has("lecon") && !q.has("defi") && !q.has("eval") && !q.has("veille")) return;
   history.replaceState(null, "", location.pathname + location.hash);
@@ -1291,7 +1331,7 @@ renderPath();
   else if (q.has("eval")) { const ids = (q.get("etapes") || "").split(",").filter(id => UNITS.some(u => u.id === id)); openExam({ seed: q.get("eval") || "classe", ids: ids.length ? ids : UNITS.map(u => u.id) }); }
 })();
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
-window.PARC = { get S() { return S; }, get L() { return L; }, get cur() { return cur; }, EX, startLesson, startSprint, startDuel, duelPick, duelUnits, runFinish, nextEx, startReview, startVeille, openVeille, startDefi, defiIds, animCode, UNITS, examPick, startExam, examFinish }; // pour les tests
+window.PARC = { ideesDe, ideeDe, startIdee, get S() { return S; }, get L() { return L; }, get cur() { return cur; }, EX, startLesson, startSprint, startDuel, duelPick, duelUnits, runFinish, nextEx, startReview, startVeille, openVeille, startDefi, defiIds, animCode, UNITS, examPick, startExam, examFinish }; // pour les tests
 </script>
 </body>
 </html>

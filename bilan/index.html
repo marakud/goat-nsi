@@ -75,6 +75,12 @@ dialog button{min-height:48px;padding:8px 20px;border-radius:14px;background:#c8
 .note{color:var(--mute);font-weight:700;font-size:14px;text-align:center;margin:8px 0 0}
 #preview{display:block;width:100%;max-width:420px;margin:10px auto 0;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),28px)}
+.idl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.idl li{border:3px solid light-dark(#e0b000,#c9a227);background:light-dark(#fff6d6,#3d3210);border-radius:16px;padding:10px 12px}
+.idl li.fini{border-color:var(--line);background:none}
+.idl b{display:block}.idl p{margin:4px 0;font-weight:700}
+.idl .st{font-size:14px;font-weight:800;color:var(--mute)}
+.idl a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 14px;border-radius:12px;background:var(--violet,#5a2ee0);color:#fff;font-weight:800;text-decoration:none}
 </style>
 </head>
 <body>
@@ -99,6 +105,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
  <section class="card"><h2>Le parcours, étape par étape</h2><div id="units"></div></section>
  <section class="card"><h2>📝 Évaluations blanches</h2><div id="evals"></div></section>
  <section class="card"><h2>À retravailler</h2><div id="errs"></div></section>
+ <section class="card" id="ideesc"><h2>🔍 Mes idées fausses</h2><div id="idees"></div></section>
  <section class="card"><h2>Les missions animées</h2><div id="miss"></div></section>
  <section class="card avis" id="avis" aria-labelledby="avh"><h2 id="avh">💬 Ton avis sur GOAT NSI</h2>
   <p style="margin:0 0 10px;font-weight:700">1 minute pour aider ton professeur à améliorer l'appli. Ton avis part avec ton code de suivi (ou quand tu publies).</p>
@@ -128,6 +135,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 </main>
 
 <script src="/parcours/lecons.js"></script>
+<script src="/engine/idees.js"></script>
 <script src="/engine/badges.js"></script>
 <script src="/engine/suivi.js"></script>
 <script src="/engine/config.js"></script>
@@ -182,6 +190,11 @@ try { $("nom").value = localStorage.getItem("bilan-nom") || ""; } catch (e) {}
 $("nom").oninput = () => { try { localStorage.setItem("bilan-nom", $("nom").value.trim()); } catch (e) {} };
 const dateFr = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
+// ---------- idées fausses : repérées dans le parcours (P.idees[id] = [fois, dernier jour, réussites depuis]) ----------
+const IDS = Object.entries(P.idees || {}).filter(([k, x]) => GOAT_IDEES[k] && x[0] > 0).sort((a, b) => ((a[1][2] || 0) >= 2) - ((b[1][2] || 0) >= 2) || b[1][0] - a[1][0]);
+$("idees").innerHTML = !IDS.length ? `<p class="ok-msg">Aucune idée fausse repérée pour l'instant. Quand une erreur cache une idée fausse connue (« range(n) va jusqu'à n », « print et return, c'est pareil »…), elle apparaît ici, avec ce qui est vrai.</p>`
+  : `<p style="margin:0 0 10px;font-weight:700">Ces erreurs reviennent souvent chez les élèves de NSI. Lis ce qui est vrai, puis entraîne-toi : après 2 bonnes réponses, l'idée est corrigée.</p><ul class="idl">${IDS.map(([k, x]) => { const fini = (x[2] || 0) >= 2;
+    return `<li class="${fini ? "fini" : ""}"><b>${fini ? "✅" : "🔍"} « ${esc(GOAT_IDEES[k].t)} »</b><p>${esc(GOAT_IDEES[k].v)}</p><span class="st">${fini ? "Corrigée : bravo !" : `Repérée ${x[0]} fois${x[2] ? ` · ${x[2]} bonne réponse depuis` : ""}`}</span>${fini ? "" : `<br><a href="/parcours/?idee=${encodeURIComponent(k)}">🎯 M'entraîner dessus</a>`}</li>`; }).join("")}</ul>`;
 // ---------- code de suivi pour le professeur ----------
 try { $("classe").value = localStorage.getItem("bilan-classe") || ""; } catch (e) {}
 const readLS = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
@@ -193,6 +206,7 @@ function suivi() {
   return { v: 1, n: $("nom").value.trim().slice(0, 30), c: $("classe").value.trim().toUpperCase().slice(0, 12), t: dayStr(), l: P.act || P.last || "",
     x: P.xp || 0, s: streak, b: Math.max(P.best || 0, P.streak || 0), f: P.defis || 0, g: B.filter(b => b.ok).length,
     d, e, ev: (P.evals || []).slice(-6).map(x => [x.d, x.note, x.ids.length === UNITS.length ? 0 : x.ids.length]), m,
+    i: Object.fromEntries(IDS.filter(([, x]) => (x[2] || 0) < 2).slice(0, 12).map(([k, x]) => [k, x[0]])),
     k: (readLS("cartes-ok") || []).length, a: (readLS("algos-vus") || []).length,
     av: (() => { const v = readLS("avis"); return v && (v.n || (v.r || []).length || v.a || v.p) ? { n: v.n || 0, r: v.r || [], a: v.a || "", p: v.p || "" } : undefined; })() };
 }

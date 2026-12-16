@@ -119,6 +119,12 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
 .avl .et.re{color:light-dark(#b3261e,#ff8a80)}.avl .et.ok{color:light-dark(#1f7a3a,#7ee29a)}
 .avl li.fait .ck span{text-decoration:line-through;text-decoration-thickness:2px;opacity:.85}
 .avth{font:800 17px "Baloo 2",sans-serif;margin:12px 0 0}
+.idt{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.idt li{border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.idt .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.idt .h b{flex:1 1 200px}
+.idt .nb{font-weight:800;white-space:nowrap;padding:2px 10px;border-radius:999px;background:light-dark(#fff1b8,#4a3c0c)}
+.idt p{margin:4px 0;font-weight:700}.idt pre{margin:4px 0;font:600 14px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:6px 10px}
+.idt details{margin:4px 0}.idt summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
 @media print{body.pa main>*:not(#avance):not(h1){display:none!important}body.pa .avd button,body.pa #avp{display:none}body.pp main>*:not(#prog):not(h1){display:none!important}body.pp .sbar{display:none}body.pp .pchip{background:none;border:1px solid #999}}
 </style>
 </head>
@@ -146,6 +152,10 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
   <div class="sbar"><button type="button" class="sbtn go" id="sadd">Ajouter au tableau</button><span id="sres" role="status" style="font-weight:800"></span></div>
   <div id="sview"></div>
   <p style="margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mute)">Ce tableau reste sur cet appareil (rien n'est envoyé). Un code montre la progression le jour où l'élève l'a créé : redemande-le pour le mettre à jour. La somme de contrôle repère un code mal copié, pas un code trafiqué : vérifie les notes importantes en classe.</p>
+ </section>
+ <section class="card" id="idc"><h2>🔍 Idées fausses de la classe</h2>
+  <p style="margin:0 0 8px;font-weight:700">Quand un élève se trompe, l'appli cherche l'idée fausse qui explique sa réponse (par exemple « range(n) va jusqu'à n ») et la lui explique. Ici : celles que tes élèves n'ont pas encore corrigées, d'après les codes de suivi du tableau ci-dessus. De quoi choisir quoi reprendre en classe.</p>
+  <div id="idv"></div>
  </section>
  <section class="card" id="ev"><h2>📝 Évaluation blanche pour la classe</h2>
   <p style="margin:0 0 8px;font-weight:700">Coche les étapes : tous les élèves qui ouvrent le lien reçoivent <b>le même sujet</b> (16 questions + 2 fonctions à écrire, 25 min, note sur 20). Ils te montrent leur note dans <b>Mon bilan</b>.</p>
@@ -191,6 +201,7 @@ document.getElementById("gform").onsubmit = async ev => {
 <script src="/engine/nuage.js"></script>
 <script src="/engine/badges.js"></script>
 <script src="/engine/programme.js"></script>
+<script src="/engine/idees.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -249,6 +260,7 @@ function clean(o) {   // tout ce qui vient d'un élève est remis au bon type av
     x: int(o.x), s: int(o.s, 9999), b: int(o.b, 9999), f: int(o.f, 99999), g: int(o.g, 999), k: int(o.k, 99), a: int(o.a, 99),
     d: obj(o.d, ([k, v]) => UIDS.has(k) && [k, int(v, 2 ** 30)]), e: obj(o.e, ([k, v]) => UIDS.has(k) && int(v, 9999) > 0 && [k, int(v, 9999)]),
     ev: (Array.isArray(o.ev) ? o.ev : []).slice(-20).filter(e => Array.isArray(e) && DATE.test(e[0])).map(e => [e[0], Math.min(20, Math.max(0, Number(e[1]) || 0)), int(e[2], 99)]),
+    i: obj(o.i, ([k, v]) => (window.GOAT_IDEES || {})[k] && int(v, 999) > 0 && [k, int(v, 999)]),
     m: obj(o.m, ([k, v]) => MTIT[k] && Array.isArray(v) && [k, [int(v[0], 999), int(v[1], 999)]]),
     av: o.av && typeof o.av === "object" ? { n: int(o.av.n, 5), r: (Array.isArray(o.av.r) ? o.av.r : []).filter(k => AV_R[k]).slice(0, 6), a: str(o.av.a, 100), p: str(o.av.p, 100) } : null };
 }
@@ -504,7 +516,17 @@ function renderProg() {
   render();
 }
 $("progp").onclick = () => { document.body.classList.add("pp"); print(); document.body.classList.remove("pp"); };
-{ const rs0 = renderSuivi; renderSuivi = function () { rs0(); renderProg(); }; }
+// idées fausses de la classe : regroupe le champ i des codes de suivi
+function renderIdees() {
+  const ID = window.GOAT_IDEES || {}, T = {};
+  Object.values(loadS()).forEach(x => Object.entries(x.o.i || {}).forEach(([k, n]) => { const t = T[k] = T[k] || { el: [], n: 0 }; t.el.push(x.o.n); t.n += n; }));
+  const L = Object.entries(T).sort((a, b) => b[1].el.length - a[1].el.length || b[1].n - a[1].n);
+  $("idv").innerHTML = !L.length ? `<p style="margin:0;font-weight:700;color:var(--mute)">Rien pour l'instant : ajoute des codes de suivi récents dans le tableau ci-dessus (les codes créés avant cette version ne contiennent pas les idées fausses).</p>`
+    : `<ul class="idt">${L.map(([k, t]) => `<li><div class="h"><b>« ${esc(ID[k].t)} »</b><span class="nb">${t.el.length} élève${t.el.length > 1 ? "s" : ""} · ${t.n} erreur${t.n > 1 ? "s" : ""}</span></div><p>✅ ${esc(ID[k].v)}</p>`
+      + `<details><summary>Exemple à montrer et élèves concernés</summary>${ID[k].ex ? `<pre>${esc(ID[k].ex)}</pre>` : ""}<p>${t.el.map(esc).join(", ")}</p></details>`
+      + `<div class="sbar"><button type="button" class="sbtn" data-copy="/parcours/?idee=${esc(k)}">Copier le lien d'entraînement</button><button type="button" class="sbtn go" data-qr="/parcours/?idee=${esc(k)}" data-t="${esc("Entraîne-toi : " + ID[k].t)}">QR</button></div></li>`).join("")}</ul>`;
+}
+{ const rs0 = renderSuivi; renderSuivi = function () { rs0(); renderProg(); renderIdees(); }; }
 renderSuivi(); fromHash(); if (!document.documentElement.classList.contains("locked")) actualiser();
 </script>
 </body>

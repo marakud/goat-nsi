@@ -14,6 +14,7 @@
 //   predis : q, code, out (ce que Python affiche) : l'élève écrit sa prédiction, puis le vrai Python exécute le code
 //   modifie : q, enonce, start (programme de départ), out (affichage voulu), max? (lignes à changer au plus), sol,
 //             libre? (1 : autorise un print d'une valeur écrite directement ; sinon c'est refusé, pour éviter de recopier la réponse)
+// mis : { "mauvaise réponse": "idée fausse" } (identifiants dans engine/idees.js) ; les autres sont trouvées par outils/idees_auto.py
 // why : l'explication montrée après la réponse.
 // run : "sortie" → l'outil de test exécute le code avec Python et vérifie l'affichage attendu.
 // noanim : 1 → pas de bouton « Voir l'animation » (code que le moteur des boîtes ne sait pas jouer, par exemple **).
@@ -24,7 +25,7 @@ units: [
   id: "var", title: "Les variables", color: "#5a2ee0", mission: "/variables/",
   lessons: [
   { title: "Ranger dans une boîte", ex: [
-    { t: "qcm", q: "Que fait cette ligne ?", code: "pv = 50", o: ["Elle range 50 dans la boîte pv","Elle vérifie si pv vaut 50","Elle affiche 50","Elle affiche pv"], why: "Le signe = range la valeur de droite dans la boîte (la variable) de gauche." },
+    { t: "qcm", q: "Que fait cette ligne ?", code: "pv = 50", o: ["Elle range 50 dans la boîte pv","Elle vérifie si pv vaut 50","Elle affiche 50","Elle affiche pv"], mis: {"Elle vérifie si pv vaut 50": "egal-test"}, why: "Le signe = range la valeur de droite dans la boîte (la variable) de gauche." },
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "pv = 50\nprint(pv)", run: 1, o: ["50","pv","\"pv\"","pv = 50"], why: "print affiche le contenu de la boîte pv, pas son nom." },
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "pv = 50\npv = 20\nprint(pv)", run: 1, o: ["20","50","70","50 20"], why: "Une boîte ne garde qu'une valeur : 20 remplace 50." },
     { t: "trous", q: "Range 12 dans la boîte piece, puis affiche-la.", code: "___ = 12\nprint(___)", bank: ["piece","piece","12","print"], a: [["piece","piece"]], expect: "12", why: "On range avec piece = 12, puis on affiche le contenu avec print(piece)." },
@@ -65,7 +66,7 @@ units: [
   lessons: [
   { title: "Le tapis roulant", ex: [
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "for p in [5, 8, 2]:\n    print(p)", run: 1, o: ["5\n8\n2","15","[5, 8, 2]","2"], why: "p prend chaque valeur de la liste, une par une, et le bloc s'exécute à chaque fois." },
-    { t: "qcm", q: "Quelles valeurs donne range(4) ?", o: ["0, 1, 2, 3","1, 2, 3, 4","0, 1, 2, 3, 4","4"], why: "range(4) commence à 0 et s'arrête juste avant 4 : 4 valeurs." },
+    { t: "qcm", q: "Quelles valeurs donne range(4) ?", o: ["0, 1, 2, 3","1, 2, 3, 4","0, 1, 2, 3, 4","4"], mis: {"1, 2, 3, 4": "range-1", "0, 1, 2, 3, 4": "range-fin"}, why: "range(4) commence à 0 et s'arrête juste avant 4 : 4 valeurs." },
     { t: "saisie", q: "Combien de fois « Hop » est-il affiché ?", code: "for i in range(3):\n    print(\"Hop\")", a: ["3","trois"], why: "range(3) donne 0, 1, 2 : trois tours de boucle." },
     { t: "trous", q: "Complète pour afficher les nombres de 0 à 4.", code: "for i in ___(___):\n    print(i)", bank: ["range","5","4","len","i"], a: [["range","5"]], expect: "0\n1\n2\n3\n4", why: "range(5) donne 0, 1, 2, 3, 4 : on s'arrête juste avant 5." },
     { t: "bug", q: "Touche la ligne qui provoque une erreur.", lines: ["for i in range(3)","    print(i)"], a: 0, why: "Il manque les deux-points : à la fin de la ligne for." },
@@ -114,7 +115,7 @@ units: [
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "print(5 > 3)", run: 1, o: ["True","False","5","Erreur"], why: "Une comparaison donne un booléen : True (vrai) ou False (faux)." },
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "pv = 20\nif pv < 30:\n    print(\"Soigne-toi\")\nprint(\"Fin\")", run: 1, o: ["Soigne-toi\nFin","Fin","Soigne-toi","Rien"], why: "20 < 30 est vrai : on entre dans le bloc. « Fin » n'est pas décalé, il s'affiche toujours." },
     { t: "qcm", q: "Et maintenant ?", code: "pv = 50\nif pv < 30:\n    print(\"Soigne-toi\")\nprint(\"Fin\")", run: 1, o: ["Fin","Soigne-toi\nFin","Soigne-toi","Rien"], why: "50 < 30 est faux : Python saute le bloc décalé." },
-    { t: "qcm", q: "Quel signe teste si deux valeurs sont égales ?", o: ["==","=","===","!="], why: "= range une valeur, == compare. != veut dire « différent de »." },
+    { t: "qcm", q: "Quel signe teste si deux valeurs sont égales ?", o: ["==","=","===","!="], mis: {"=": "egal-test"}, why: "= range une valeur, == compare. != veut dire « différent de »." },
     { t: "bug", q: "Touche la ligne qui provoque une erreur.", lines: ["x = 4","if x = 4:","    print(\"quatre\")"], a: 1, why: "Dans un if, on compare avec ==. Un seul = provoque une SyntaxError." },
     { t: "paires", q: "Associe chaque opérateur à son sens.", pairs: [["==","égal à"],["!=","différent de"],["<=","inférieur ou égal"],[">","strictement supérieur"]], why: "Ces opérateurs donnent tous True ou False." },
     { t: "trous", q: "Complète pour afficher « Pair » si n est pair.", code: "n = 6\nif n ___ 2 == ___:\n    print(\"Pair\")", bank: ["%","//","0","1","="], a: [["%","0"]], expect: "Pair", why: "Un nombre est pair si le reste de sa division par 2 vaut 0 : n % 2 == 0." }
@@ -122,7 +123,7 @@ units: [
   { title: "if, elif, else", ex: [
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "note = 14\nif note >= 16:\n    print(\"TB\")\nelif note >= 12:\n    print(\"B\")\nelse:\n    print(\"Courage\")", run: 1, o: ["B","TB","Courage","B\nCourage"], why: "14 >= 16 est faux, 14 >= 12 est vrai : on fait ce bloc et on saute le reste." },
     { t: "qcm", q: "Et avec note = 8 ?", code: "note = 8\nif note >= 16:\n    print(\"TB\")\nelif note >= 12:\n    print(\"B\")\nelse:\n    print(\"Courage\")", run: 1, o: ["Courage","B","TB","Rien"], why: "Aucune condition n'est vraie : c'est le bloc else qui s'exécute." },
-    { t: "qcm", q: "Avec if / elif / else, combien de blocs s'exécutent au maximum ?", o: ["Un seul","Tous ceux dont la condition est vraie","Deux","Aucun"], why: "Dès qu'une condition est vraie, Python fait son bloc et saute tous les suivants." },
+    { t: "qcm", q: "Avec if / elif / else, combien de blocs s'exécutent au maximum ?", o: ["Un seul","Tous ceux dont la condition est vraie","Deux","Aucun"], mis: {"Tous ceux dont la condition est vraie": "elif-tous"}, why: "Dès qu'une condition est vraie, Python fait son bloc et saute tous les suivants." },
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "x = 20\nif x > 5:\n    print(\"A\")\nif x > 10:\n    print(\"B\")", run: 1, o: ["A\nB","A","B","Rien"], why: "Ce sont deux if séparés (pas de elif) : chacun est testé, et les deux sont vrais." },
     { t: "ordre", q: "Remets dans l'ordre pour afficher le signe de n.", pre: ["n = -3"], lines: ["if n < 0:","    print(\"Négatif\")","elif n == 0:","    print(\"Nul\")","else:","    print(\"Positif\")"], expect: "Négatif", why: "On commence par if, puis elif, et else en dernier. Chaque print est sous sa condition." },
     { t: "saisie", q: "Qu'affiche ce programme ?", code: "t = 25\nif t > 30:\n    print(\"chaud\")\nelif t > 20:\n    print(\"doux\")\nelse:\n    print(\"froid\")", a: ["doux"], run: 1, why: "25 > 30 est faux, 25 > 20 est vrai : « doux »." },
@@ -197,7 +198,7 @@ units: [
   { title: "La boîte à cases", ex: [
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "sac = [\"épée\", \"potion\", \"clé\"]\nprint(sac[0])", run: 1, o: ["épée","potion","clé","Erreur"], why: "Les cases sont numérotées à partir de 0 : sac[0] est la première case." },
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "sac = [\"épée\", \"potion\", \"clé\"]\nprint(sac[2])", run: 1, o: ["clé","potion","épée","Erreur"], why: "Indices 0, 1, 2 : sac[2] est la troisième case." },
-    { t: "qcm", q: "Quel est l'indice de la première case d'une liste ?", o: ["0","1","-1","Ça dépend de la liste"], why: "En Python, on compte toujours les cases à partir de 0." },
+    { t: "qcm", q: "Quel est l'indice de la première case d'une liste ?", o: ["0","1","-1","Ça dépend de la liste"], mis: {"1": "indice-1"}, why: "En Python, on compte toujours les cases à partir de 0." },
     { t: "saisie", q: "Qu'affiche ce programme ?", code: "pieces = [5, 8, 2, 9]\nprint(len(pieces))", a: ["4","quatre"], run: 1, why: "len compte les cases : il y en a 4 (indices 0 à 3)." },
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "pieces = [5, 8, 2, 9]\nprint(pieces[-1])", run: 1, o: ["9","5","2","Erreur"], why: "L'indice -1 désigne la dernière case." },
     { t: "bug", q: "Touche la ligne qui provoque une erreur.", lines: ["pieces = [5, 8, 2]","print(pieces[3])"], a: 1, why: "3 cases : indices 0, 1, 2. La case n°3 n'existe pas : erreur IndexError." },
@@ -344,7 +345,7 @@ units: [
   lessons: [
   { title: "La recette", ex: [
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "def double(x):\n    return x * 2\nprint(double(4))", run: 1, o: ["8","4","x * 2","Erreur"], why: "double(4) range 4 dans x et renvoie 4 × 2 = 8." },
-    { t: "qcm", q: "Que fait la ligne def ... : ?", o: ["Elle écrit la recette, sans l'exécuter","Elle exécute la fonction","Elle affiche le résultat","Elle crée une liste"], why: "def définit la fonction. Son code ne tourne que quand on l'appelle." },
+    { t: "qcm", q: "Que fait la ligne def ... : ?", o: ["Elle écrit la recette, sans l'exécuter","Elle exécute la fonction","Elle affiche le résultat","Elle crée une liste"], mis: {"Elle exécute la fonction": "def-execute"}, why: "def définit la fonction. Son code ne tourne que quand on l'appelle." },
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "def salut():\n    print(\"Bonjour\")\nprint(\"Fin\")", run: 1, o: ["Fin","Bonjour\nFin","Bonjour","Rien"], why: "La fonction salut n'est jamais appelée : seul « Fin » s'affiche." },
     { t: "trous", q: "Complète pour que la fonction renvoie le carré de x.", code: "def carre(x):\n    ___ x * x\nprint(carre(5))", bank: ["return","print","def","x"], a: [["return"]], expect: "25", why: "return renvoie le résultat à celui qui a appelé la fonction." },
     { t: "bug", q: "Touche la ligne qui provoque une erreur.", lines: ["def double(x)","    return x * 2","print(double(3))"], a: 0, why: "Il manque les deux-points : à la fin de la ligne def." },
@@ -358,7 +359,7 @@ units: [
     { t: "saisie", q: "Qu'affiche ce programme ?", code: "def aire(l, h):\n    return l * h\nprint(aire(3, 4) + aire(1, 2))", a: ["14"], run: 1, why: "aire(3, 4) vaut 12, aire(1, 2) vaut 2 : 12 + 2 = 14." },
     { t: "trous", q: "Complète pour renvoyer le plus grand des deux nombres.", code: "def maxi(a, b):\n    if a > b:\n        return ___\n    return ___\nprint(maxi(4, 9))", bank: ["a","b","4","9"], a: [["a","b"]], expect: "9", why: "Si a est plus grand, on renvoie a ; sinon on renvoie b. Avec 4 et 9 : 9." },
     { t: "ordre", q: "Remets dans l'ordre pour afficher 12.", lines: ["def triple(x):","    return x * 3","print(triple(4))"], expect: "12", why: "On définit d'abord la fonction, puis on l'appelle." },
-    { t: "qcm", q: "Quelle est la différence entre return et print ?", o: ["return renvoie la valeur au programme, print l'affiche seulement","Il n'y en a aucune","print renvoie la valeur, return l'affiche","return affiche en rouge"], why: "Une valeur renvoyée peut être rangée ou réutilisée. Une valeur affichée est juste montrée à l'écran." }
+    { t: "qcm", q: "Quelle est la différence entre return et print ?", o: ["return renvoie la valeur au programme, print l'affiche seulement","Il n'y en a aucune","print renvoie la valeur, return l'affiche","return affiche en rouge"], mis: {"Il n'y en a aucune": "print-return", "print renvoie la valeur, return l'affiche": "print-return"}, why: "Une valeur renvoyée peut être rangée ou réutilisée. Une valeur affichée est juste montrée à l'écran." }
   ]},
   { title: "L'atelier de la fonction", ex: [
     { t: "qcm", q: "Qu'affiche ce programme ?", code: "def est_pair(n):\n    return n % 2 == 0\nprint(est_pair(7))", run: 1, o: ["False","True","1","None"], why: "7 % 2 vaut 1, donc 7 % 2 == 0 est faux." },
@@ -405,8 +406,8 @@ units: [
   id: "classiques", title: "Les classiques du DS", color: "#8a3b12", mission: "/python/",
   lessons: [
   { title: "Nombres : les réflexes", ex: [
-    { t: "qcm", q: "Que vaut 17 % 5 ?", o: ["2","3","3.4","12"], why: "% donne le RESTE de la division entière : 17 = 3 × 5 + 2." },
-    { t: "qcm", q: "Quel test dit que n est pair ?", o: ["n % 2 == 0","n / 2 == 0","n // 2 == 0","n % 2 == 1"], why: "Un nombre pair a un reste nul quand on le divise par 2." },
+    { t: "qcm", q: "Que vaut 17 % 5 ?", o: ["2","3","3.4","12"], mis: {"3": "modulo"}, why: "% donne le RESTE de la division entière : 17 = 3 × 5 + 2." },
+    { t: "qcm", q: "Quel test dit que n est pair ?", o: ["n % 2 == 0","n / 2 == 0","n // 2 == 0","n % 2 == 1"], mis: {"n / 2 == 0": "modulo", "n // 2 == 0": "modulo"}, why: "Un nombre pair a un reste nul quand on le divise par 2." },
     { t: "saisie", q: "Qu'affiche ce programme ?", code: "n = 1234\nprint(n % 10, n // 10)", run: 1, a: ["4 123"], why: "n % 10 donne le dernier chiffre (4), n // 10 enlève ce dernier chiffre (123). C'est LE réflexe pour travailler chiffre par chiffre." },
     { t: "fonction", q: "Écris la fonction est_pair.", enonce: "est_pair(n) renvoie True si l'entier n est pair, False sinon.", start: "def est_pair(n):\n    ", tests: [["est_pair(4)","True"],["est_pair(7)","False"],["est_pair(0)","True"],["est_pair(-3)","False"]], sol: "def est_pair(n):\n    return n % 2 == 0", why: "n % 2 == 0 vaut déjà True ou False : on peut le renvoyer directement, sans if." },
     { t: "fonction", q: "Écris la fonction est_bissextile.", enonce: "est_bissextile(annee) renvoie True si l'année est bissextile : divisible par 4 mais pas par 100, ou bien divisible par 400.", start: "def est_bissextile(annee):\n    ", tests: [["est_bissextile(2024)","True"],["est_bissextile(2023)","False"],["est_bissextile(1900)","False"],["est_bissextile(2000)","True"]], sol: "def est_bissextile(annee):\n    return (annee % 4 == 0 and annee % 100 != 0) or annee % 400 == 0", why: "La phrase se traduit mot à mot avec and et or. Les parenthèses rendent la lecture sûre." },

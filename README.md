@@ -159,6 +159,20 @@ les variables de chaque appel de fonction (celles qui changent sont surlignées)
 (`GOAT_PY.trace`, qui utilise `sys.settrace` dans le worker ; 800 étapes au plus). Il est proposé après les exercices `predis`, `modifie`,
 `fonction` (avec l'appel testé) et les `qcm`/`saisie` exécutables que l'animation en boîtes ne sait pas jouer, et dans le bac à sable `/python/`.
 
+## Le détecteur d'idées fausses
+
+`engine/idees.js` liste 24 idées fausses fréquentes en Python (ce que l'élève croit, ce qui est vrai, un exemple).
+Quand un élève se trompe, la mauvaise réponse est reliée à une idée fausse et l'appli l'explique tout de suite :
+- **automatiquement** : `outils/idees_auto.py` rejoue le programme de chaque exercice (qcm et saisie exécutables, predis) avec des
+  « mutants » qui suivent une idée fausse (range qui va jusqu'à n, listes qui commencent à 1, `b = a` qui copie la liste, elif qui
+  exécute tous les cas vrais…). Si un mutant affiche exactement une mauvaise réponse, elle est reliée à cette idée. Le résultat est
+  dans `parcours/idees-auto.js`. **À relancer après chaque modification de `parcours/lecons.js`** : `python3 outils/idees_auto.py`.
+- **à la main** : champ `mis` d'un exercice, `{ "mauvaise option": "id" }`, pour les questions de cours.
+
+Suivi : `S.idees[id] = [fois, dernier jour, bonnes réponses depuis]` (corrigée après 2 bonnes réponses sur un exercice lié).
+`/parcours/?idee=range-fin` lance un entraînement sur cette idée. Le Bilan les montre (« 🔍 Mes idées fausses ») ; le code de suivi
+les transmet (champ `i`) et l'Espace prof les regroupe dans « 🔍 Idées fausses de la classe », avec un lien et un QR code d'entraînement.
+
 ## Les classiques du DS
 
 L'étape `classiques` (6 leçons courtes, 27 fonctions à écrire) regroupe les fonctions qui tombent souvent en évaluation :
