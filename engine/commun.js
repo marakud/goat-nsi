@@ -120,8 +120,10 @@ if (document.readyState === "loading") addEventListener("DOMContentLoaded", chap
 
 /* ---------- barre de navigation du bas, la même sur toutes les pages élèves ----------
    Cachée dans l'Espace prof, l'intro, les animations intégrées, pendant une leçon (body.en-lecon) et quand le clavier est ouvert. */
-const NAV = [["/", "🏠", "Accueil", p => p === "/" || p === "/index.html"], ["/parcours/", "▶️", "Parcours", p => p.startsWith("/parcours")],
-  ["/cartes/", "🧠", "Cartes", p => p.startsWith("/cartes")], ["/bilan/", "📊", "Bilan", p => p.startsWith("/bilan")], ["/?nointro=1&chercher=1", "🔎", "Chercher", () => false]];
+// 4 onglets, un rôle chacun : Aujourd'hui (ce qui est utile maintenant), Parcours (le chemin des leçons),
+// Réviser (tous les outils : DS, cartes, animations, Python, jeux), Moi (bilan, idées fausses, badges, chèvre, réglages).
+const NAV = [["/", "🏠", "Aujourd'hui", p => p === "/" || p === "/index.html"], ["/parcours/", "🗺️", "Parcours", p => p.startsWith("/parcours")],
+  ["/reviser/", "🎯", "Réviser", p => !/^\/(index\.html)?$/.test(p) && !p.startsWith("/parcours") && !p.startsWith("/bilan")], ["/bilan/", "👤", "Moi", p => p.startsWith("/bilan")]];
 function barre() {
   const p = location.pathname;
   if (window.top !== window || /^\/(prof|intro|anim)\//.test(p) || document.querySelector(".goat-nav")) return;
@@ -129,7 +131,7 @@ function barre() {
   st.textContent = `
 .goat-nav,.goat-nav *{box-sizing:border-box}
 .goat-nav{display:block!important;margin:0!important;width:auto;flex-wrap:nowrap;position:fixed;left:0;right:0;bottom:0;z-index:40;background:light-dark(#fff,#1d0f47);border-top:3px solid light-dark(#ddd2ff,#45358a);padding:4px max(6px,env(safe-area-inset-left)) max(env(safe-area-inset-bottom),4px) max(6px,env(safe-area-inset-right));box-shadow:0 -6px 20px rgba(20,10,51,.12)}
-.goat-nav ul{list-style:none;margin:0 auto;padding:0;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.goat-nav ul{list-style:none;margin:0 auto;padding:0;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 .goat-nav li{margin:0;padding:0}
 .goat-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:54px;border-radius:14px;color:light-dark(#5e5287,#c4b8ef);text-decoration:none;font:800 12.5px/1.15 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .goat-nav a span{font-size:22px;line-height:1.2}
@@ -148,9 +150,6 @@ html.clavier .goat-nav{display:none!important}
   n.innerHTML = `<ul>${NAV.map(([h, e, t, m]) => `<li><a href="${h}"${m(p) ? ' aria-current="page"' : ""}><span aria-hidden="true">${e}</span>${t}</a></li>`).join("")}</ul>`;
   const sp = document.createElement("div"); sp.className = "goat-nav-sp"; sp.setAttribute("aria-hidden", "true");
   document.body.append(sp, n);
-  // « Chercher » : sur l'accueil, on va directement dans la barre de recherche
-  const chercher = () => { const q = document.getElementById("rq"); if (!q) return false; q.scrollIntoView({ block: "center", behavior: R.calme ? "auto" : "smooth" }); q.focus({ preventScroll: true }); return true; };
-  n.querySelector('a[href*="chercher"]').addEventListener("click", e => { if (chercher()) e.preventDefault(); });
   // la barre ne se cache que si le clavier du téléphone est vraiment ouvert (l'écran visible rétrécit),
   // pas simplement parce qu'un champ a le focus : sur ordinateur, ou avant que le clavier sorte, elle reste là.
   const vv = window.visualViewport;
@@ -160,7 +159,6 @@ html.clavier .goat-nav{display:none!important}
     vv.addEventListener("resize", maj);
     addEventListener("orientationchange", () => { haut = 0; setTimeout(maj, 400); });
   }
-  if (/chercher/.test(location.search)) { history.replaceState(null, "", location.pathname + location.hash); setTimeout(chercher, 150); }
 }
 if (document.readyState === "loading") addEventListener("DOMContentLoaded", barre); else barre();
 

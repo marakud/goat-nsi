@@ -81,17 +81,25 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 .idl b{display:block}.idl p{margin:4px 0;font-weight:700}
 .idl .st{font-size:14px;font-weight:800;color:var(--mute)}
 .idl a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 14px;border-radius:12px;background:var(--violet,#5a2ee0);color:#fff;font-weight:800;text-decoration:none}
+.moi{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.moi a,.moi button{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--panel);color:inherit;border:3px solid var(--line);font:800 15px Nunito,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:44px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2{margin:0;flex:1}
+details.fold>summary::after{content:"▾";font:800 22px Nunito,sans-serif;color:var(--mute);transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold[open]>summary{margin-bottom:10px}
+.cnt{font-size:.75em;color:var(--mute)}
 </style>
 </head>
 <body>
 <div class="top"><div class="col">
  <a class="home" href="/" aria-label="Accueil GOAT NSI"><img src="/icons/goat.svg" alt=""><span>GOAT NSI</span></a>
- <a class="b" href="/parcours/">Parcours →</a>
 </div></div>
 <main class="col">
- <h1>📊 Mon bilan</h1>
- <p class="lead">Tout ce que tu as fait dans GOAT NSI. Montre-le à ton professeur, ou enregistre-le en image.</p>
- <label class="name">Ton prénom (sur l'image et dans le code de suivi) <input id="nom" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom"></label>
+ <h1>👤 Moi</h1>
+ <p class="lead">Ce que tu as fait, ce qu'il te reste à travailler, et tes réglages.</p>
+ <nav class="moi" aria-label="Raccourcis"><a href="/parcours/?chevre">🐐 Ma chèvre</a><button type="button" onclick="GOAT_REGLAGES.open()">⚙️ Réglages</button><a href="#suivi">📤 Envoyer au prof</a></nav>
 
  <section class="card suivi" id="pub" aria-labelledby="ph" hidden><h2 id="ph">☁️ Publier mon avancement</h2>
   <p style="margin:0 0 10px;font-weight:700">Un toucher, et ton professeur voit ta progression. Publie à nouveau quand tu as avancé : ta ligne se met à jour.</p>
@@ -102,27 +110,30 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
  </section>
 
  <section class="card"><h2>En bref</h2><div class="tiles" id="tiles"></div></section>
- <section class="card"><h2>Le parcours, étape par étape</h2><div id="units"></div></section>
- <section class="card"><h2>📝 Évaluations blanches</h2><div id="evals"></div></section>
- <section class="card"><h2>À retravailler</h2><div id="errs"></div></section>
- <section class="card" id="ideesc"><h2>🔍 Mes idées fausses</h2><div id="idees"></div></section>
- <section class="card"><h2>Les missions animées</h2><div id="miss"></div></section>
- <section class="card avis" id="avis" aria-labelledby="avh"><h2 id="avh">💬 Ton avis sur GOAT NSI</h2>
+ <details class="card fold" id="ideesc"><summary><h2>🔍 Mes idées fausses <span class="cnt" id="idn"></span></h2></summary><div id="idees"></div></details>
+ <details class="card fold"><summary><h2>🔁 À retravailler <span class="cnt" id="ern"></span></h2></summary><div id="errs"></div></details>
+ <details class="card fold"><summary><h2>🗺️ Le parcours, étape par étape</h2></summary><div id="units"></div></details>
+ <details class="card fold"><summary><h2>📝 Évaluations blanches</h2></summary><div id="evals"></div></details>
+ <details class="card fold"><summary><h2>🎬 Les animations</h2></summary><div id="miss"></div></details>
+ <details class="card fold"><summary><h2>🏅 Mes badges <span id="bn" class="cnt"></span></h2></summary><div class="bgrid" id="badges"></div></details>
+ <details class="card fold avis" id="avis"><summary><h2 id="avh">💬 Ton avis sur GOAT NSI</h2></summary>
   <p style="margin:0 0 10px;font-weight:700">1 minute pour aider ton professeur à améliorer l'appli. Ton avis part avec ton code de suivi (ou quand tu publies).</p>
   <fieldset><legend>Tu donnes quelle note à l'appli ?</legend><div class="stars" id="avn"></div></fieldset>
   <fieldset><legend>Qu'est-ce qui te ferait revenir plus souvent ? <small>(plusieurs choix possibles)</small></legend><div class="chk" id="avr"></div></fieldset>
   <label>Qu'est-ce qui t'agace ? <textarea id="ava" maxlength="100" rows="2"></textarea></label>
   <label>Que voudrais-tu en plus ? <textarea id="avp" maxlength="100" rows="2"></textarea></label>
   <p id="avm" role="status" style="font-weight:800;margin:6px 0 0"></p>
- </section>
- <section class="card"><h2>Mes badges <span id="bn" style="color:var(--mute)"></span></h2><div class="bgrid" id="badges"></div></section>
+ </details>
 
+ <details class="card fold"><summary><h2>📸 Partager mon bilan</h2></summary>
  <div class="acts">
   <button type="button" class="big" id="img">📸 Enregistrer mon bilan en image</button>
   <button type="button" class="big alt" id="copy">📋 Copier le résumé (texte)</button>
  </div>
+ </details>
  <section class="card suivi" id="suivi" aria-labelledby="sh"><h2 id="sh">📤 Envoyer mon suivi au professeur</h2>
   <p style="margin:0 0 10px;font-weight:700">Ton professeur scanne le QR code, ou tu lui envoies le code (message de l'ENT, mail). Il voit alors ta progression dans son tableau de classe.</p>
+  <label class="name">Ton prénom <input id="nom" type="text" maxlength="30" autocomplete="given-name" placeholder="Prénom"></label>
   <label>Ta classe <input id="classe" type="text" maxlength="12" autocomplete="off" placeholder="ex. 1G3"></label>
   <p id="scode" tabindex="0" aria-label="Ton code de suivi"></p>
   <div class="two"><button type="button" class="big" id="sqrb">🔳 Montrer le QR code</button><button type="button" class="big alt" id="scopy">📋 Envoyer le code</button></div>
@@ -195,6 +206,11 @@ const IDS = Object.entries(P.idees || {}).filter(([k, x]) => GOAT_IDEES[k] && x[
 $("idees").innerHTML = !IDS.length ? `<p class="ok-msg">Aucune idée fausse repérée pour l'instant. Quand une erreur cache une idée fausse connue (« range(n) va jusqu'à n », « print et return, c'est pareil »…), elle apparaît ici, avec ce qui est vrai.</p>`
   : `<p style="margin:0 0 10px;font-weight:700">Ces erreurs reviennent souvent chez les élèves de NSI. Lis ce qui est vrai, puis entraîne-toi : après 2 bonnes réponses, l'idée est corrigée.</p><ul class="idl">${IDS.map(([k, x]) => { const fini = (x[2] || 0) >= 2;
     return `<li class="${fini ? "fini" : ""}"><b>${fini ? "✅" : "🔍"} « ${esc(GOAT_IDEES[k].t)} »</b><p>${esc(GOAT_IDEES[k].v)}</p><span class="st">${fini ? "Corrigée : bravo !" : `Repérée ${x[0]} fois${x[2] ? ` · ${x[2]} bonne réponse depuis` : ""}`}</span>${fini ? "" : `<br><a href="/parcours/?idee=${encodeURIComponent(k)}">🎯 M'entraîner dessus</a>`}</li>`; }).join("")}</ul>`;
+// sections pliables : un nombre dans le titre ; les idées fausses à corriger s'ouvrent seules ; #avis, #suivi… ouvrent la bonne section
+{ const nI = IDS.filter(([, x]) => (x[2] || 0) < 2).length; $("idn").textContent = nI ? `· ${nI} à corriger` : ""; if (nI) $("ideesc").open = true;
+  $("ern").textContent = errs.length ? `· ${errs.length}` : "";
+  const ouvre = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); const d = t && (t.tagName === "DETAILS" ? t : t.closest("details")); if (d) { d.open = true; t.scrollIntoView(); } };
+  addEventListener("hashchange", ouvre); ouvre(); }
 // ---------- code de suivi pour le professeur ----------
 try { $("classe").value = localStorage.getItem("bilan-classe") || ""; } catch (e) {}
 const readLS = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };

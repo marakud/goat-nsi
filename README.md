@@ -126,7 +126,7 @@ Après une correction, vérifier les réponses : chaque exercice marqué `run: 1
 - les **réglages** (bouton ⚙️) : taille du texte, clair/sombre, animations réduites, intro au démarrage ;
 - le **service worker** et le bandeau **« Nouvelle version de GOAT NSI »**, qui s'affiche quand un téléphone
   reçoit une mise à jour pendant que l'appli est ouverte. Il faut toujours augmenter `VERSION` dans `sw.js`.
-- la **barre de navigation du bas** (Accueil, Parcours, Cartes, Bilan, Chercher), la même sur toutes les pages
+- la **barre de navigation du bas** (Aujourd'hui, Parcours, Réviser, Moi), la même sur toutes les pages
   élèves. Elle est cachée dans l'Espace prof, l'intro, les animations intégrées, pendant une leçon
   (`body.en-lecon`) et quand le clavier est ouvert. Sa hauteur est dans la variable CSS `--goat-nav`.
 
@@ -216,7 +216,7 @@ Les étapes du parcours correspondantes sont `tri`, `dicho`, `glouton` et `kppv`
 
 ## Recherche (accueil)
 
-`engine/recherche.js` ajoute sur l'accueil une barre « 🔍 Chercher dans GOAT NSI » : les résultats s'affichent pendant la
+`engine/recherche.js` ajoute sur l'accueil (loupe 🔎 en haut, ou `/?chercher=1`) une barre « 🔍 Chercher dans GOAT NSI » : les résultats s'affichent pendant la
 frappe (sans accents ni majuscules à respecter), regroupés en Missions, Algorithmes, Parcours, Cartes mentales et Pages,
 avec les mots trouvés surlignés. L'index est construit au premier usage en lisant les fichiers de l'appli (`mission.js`,
 les pages variables / boucle-for / conversion, `parcours/lecons.js`, `cartes/cartes.js`) : un nouveau chapitre ou une
@@ -302,6 +302,17 @@ L'Espace prof l'affiche dans « 📋 Couverture du programme officiel », avec l
 La section « 📅 Mon avancement dans le programme » donne à chaque étape du parcours une date prévue (répartie par défaut de septembre
 à mi-juin selon le nombre de leçons, modifiable) ; la prof coche les chapitres faits. La part faite est comparée à la courbe prévue :
 l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage : `localStorage["prof-avancement"]` = `{deb, fin, plan:{id:date}, fait:{id:date}}`.
+
+## Navigation : 4 onglets, un rôle chacun
+
+- **🏠 Aujourd'hui** (`/`) : un seul gros bouton « Continuer ma leçon », puis seulement ce qui est utile aujourd'hui (Défi du jour s'il
+  n'est pas fait, Révision s'il y a des erreurs, une idée fausse à corriger). La semaine, la chèvre, la loupe pour chercher.
+- **🗺️ Parcours** (`/parcours/`) : le chemin des leçons et rien d'autre. Chaque étape a un bouton « ⋯ Plus » (Pourquoi, Carte, Animation).
+  Les anciens boutons (sprint, duel, badges…) restent dans la page, cachés, et s'ouvrent par lien : `?go=sprint`, `?go=duel`,
+  `?go=badges`, `?revision`, `?defi`, `?veille`, `?eval`, `?idee=…`, `?chevre`.
+- **🎯 Réviser** (`/reviser/`) : tous les outils rangés en 3 groupes (Avant un DS, Comprendre, Jouer), puis les animations par thème.
+  Les pages des outils (cartes, fiches, Python, missions…) allument cet onglet.
+- **👤 Moi** (`/bilan/`) : bilan, idées fausses, erreurs, badges, chèvre, réglages, avis et envoi du suivi ; les sections se plient.
 
 ## Ergonomie sur téléphone
 

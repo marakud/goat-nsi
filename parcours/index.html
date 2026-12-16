@@ -257,6 +257,14 @@ details.thg[open]>summary::after{transform:rotate(180deg)}
 .thbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 details.thg.cur>summary{border-color:var(--violet)}
 .unit .links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.unit .plus{margin:6px 0 0;text-align:right}
+.unit .plus summary{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font:800 14px Nunito,sans-serif;cursor:pointer;list-style:none}
+.unit .plus summary::-webkit-details-marker{display:none}
+.unit .plus[open] summary{background:var(--soft)}
+.unit .plus .links{text-align:left}
+.saytoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--goat-nav,0px) + 14px);z-index:45;max-width:min(92vw,460px);background:#22124f;color:#fff;border-radius:16px;padding:10px 16px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1.sec{font:800 22px "Baloo 2",sans-serif;margin:18px 0 8px}h1.sec small{display:block;font:700 14px Nunito,sans-serif;color:var(--mute)}
 .unit .links a,.unit .links button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border-radius:14px;background:var(--panel);border:3px solid var(--line);color:var(--ink);font:800 14px Nunito,sans-serif;text-decoration:none;white-space:nowrap}
 .nodes.mini{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:12px;padding:14px 0 0}
 .nodes.mini .stop{transform:none}
@@ -324,9 +332,12 @@ details.thg.cur>summary{border-color:var(--violet)}
   <button type="button" class="mute" id="mute" aria-label="Couper le son">🔊</button>
  </div></div>
  <main class="col">
+  <div id="outils" hidden>
   <div class="intro"><button type="button" class="chevb" id="chevb" aria-label="Ma chèvre : choisir ses accessoires"></button><div class="bubble" id="say"></div></div>
   <div class="semaine" id="semaine" role="group" aria-label="Ta semaine"></div>
+  </div>
   <button type="button" class="resume" id="resume" hidden><span class="rico" aria-hidden="true">▶</span><span><small id="resk">Reprendre</small><b id="rest"></b><span id="resu"></span></span></button>
+  <div hidden>
   <h2 class="sec">S'entraîner</h2>
   <div class="train">
   <button type="button" class="review defi" id="defi"><span class="ri" aria-hidden="true">⭐</span><span><b>Défi du jour</b><span id="defitxt"></span></span></button>
@@ -337,7 +348,8 @@ details.thg.cur>summary{border-color:var(--violet)}
   <button type="button" class="review duel" id="duelb"><span class="ri" aria-hidden="true">⚔️</span><span><b>Défie un copain</b><span>8 questions, puis envoie ton score</span></span></button>
   </div>
   <div class="chips"><button type="button" class="chip" id="chevc">🐐 Ma chèvre <span id="chevn"></span></button><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/#avis" id="avisc" hidden>💬 Donne ton avis (1 min)</a><a class="chip" href="/python/">🐍 Python</a><a class="chip" href="/fiches/">📄 Fiches</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
-  <h2 class="sec">Ton chemin <small>Touche un thème pour l'ouvrir ou le fermer.</small></h2>
+  </div>
+  <h1 class="sec">🗺️ Ton chemin <small>Toutes les leçons, dans l'ordre. Touche un thème pour l'ouvrir ou le fermer.</small></h1>
   <div id="units"></div>
   <footer>Objectif du jour : 20 XP · Progression gardée sur ton appareil, rien n'est envoyé.</footer>
  </main>
@@ -540,7 +552,7 @@ function renderPath() {
     return `<details class="thg${hasCur ? " cur" : ""}" data-k="${key}"${open ? " open" : ""}><summary><h2 class="theme-h"><span aria-hidden="true">${sg.th.e}</span><span style="font-size:inherit">${esc(sg.th.t)}${sg.suite ? " (suite)" : ""}<small>${d === n ? "✅ Terminé" : hasCur ? "▶ Tu es ici" : (sg.ids.length > 1 ? `Étapes ${sg.ids[0] + 1} à ${sg.ids[sg.ids.length - 1] + 1}` : `Étape ${sg.ids[0] + 1}`)} · ${d} / ${n} leçons</small><span class="thbar" aria-hidden="true"><i style="width:${Math.round(d / n * 100)}%"></i></span></span></h2></summary>${sg.ids.map(ui => unitHtml(UNITS[ui], ui)).join("")}</details>`;
   }).join("");
   function unitHtml(u, ui) {
-    const links = `<div class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">Mission →</a></div>`;
+    const links = `<details class="plus"><summary>⋯ Plus <span class="sr">sur l'étape ${esc(u.title)}</span></summary><div class="links"><button type="button" class="whyb" data-n="${u.id}">🎯 Pourquoi ?</button><a href="/cartes/#${u.id}">🧠 Carte</a><a href="${u.mission}">🎬 Animation</a></div></details>`;
     if (u.soon) return `<section class="unit soon" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}</small><h2>${esc(u.title)}</h2></div></div>${links}<p class="soonmsg">🔒 Bientôt dans le parcours</p></section>`;
     const uCur = ui === curUi ? curLi : -1, allDone = u.lessons.every((l, li) => S.done[`${u.id}-${li}`]);
     const nodes = u.lessons.map((l, li) => {
@@ -572,7 +584,12 @@ $("whyok").onclick = () => { $("why").close(); };
 $("whyx").onclick = () => { whyThen = null; $("why").close(); };
 $("why").addEventListener("cancel", () => { whyThen = null; });
 $("why").addEventListener("close", () => { const f = whyThen; whyThen = null; if (f) f(); });
-function say(html) { $("say").innerHTML = html; }
+// un petit message (leçon verrouillée, défi déjà fait…) : la bulle de la chèvre est sur Aujourd'hui, ici c'est un bandeau
+function say(html) {
+  $("say").innerHTML = html;
+  let t = $("saytoast"); if (!t) { t = document.createElement("div"); t.id = "saytoast"; t.className = "saytoast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.innerHTML = html; t.hidden = false; clearTimeout(say.h); say.h = setTimeout(() => t.hidden = true, 3200);
+}
 $("mute").onclick = () => { S.mute = !S.mute; save(); renderPath(); };
 $("review").onclick = () => startReview();
 $("defi").onclick = () => { if (S.defiDay === dayStr()) { say("Défi du jour déjà relevé 🎉 Un nouveau défi t'attend demain !"); return; } startDefi(); };
@@ -1319,6 +1336,8 @@ renderPath();
     $("duelgo").onclick = () => { $("dueld").close(); startDuel(seed, us, adv); };
     $("dueld").showModal(); return;
   }
+  if (q.has("revision")) { history.replaceState(null, "", location.pathname + location.hash); startReview(); return; }
+  if (q.has("go")) { const b = { sprint: "sprintb", duel: "duelb", badges: "bdgb" }[q.get("go")]; history.replaceState(null, "", location.pathname + location.hash); if (b) $(b).click(); return; }
   if (q.has("idee")) { history.replaceState(null, "", location.pathname + location.hash); startIdee(q.get("idee") || ""); return; }
   if (q.has("reprendre")) { history.replaceState(null, "", location.pathname + location.hash); if (!$("resume").hidden) $("resume").click(); return; }
   if (!q.has("lecon") && !q.has("defi") && !q.has("eval") && !q.has("veille")) return;

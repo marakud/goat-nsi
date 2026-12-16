@@ -1,11 +1,11 @@
 // GOAT NSI : fonctionne hors connexion.
 // Quand tu modifies une page, augmente le numéro de version pour que les téléphones la rechargent.
-const VERSION = "goat-nsi-v27";
+const VERSION = "goat-nsi-v28";
 const PAGES = [
   "/",
   "/variables/",
   "/boucle-for/","/conditions/","/boucle-while/","/listes/","/tuples/","/dictionnaires/","/fonctions/","/conversion/","/parcours/","/parcours/lecons.js","/intro/","/anim/","/bilan/","/prof/","/cartes/","/algos/","/python/","/fiches/","/tables/","/archi/","/web/","/histoire/","/engine/programme.js","/cartes/cartes.js",
-  "/engine/boites.css","/engine/boites.js","/engine/pourquoi.js","/engine/commun.js","/engine/badges.js","/engine/chevre.js", "/engine/ralenti.js", "/engine/idees.js", "/parcours/idees-auto.js","/engine/qrcode.js","/engine/recherche.js","/engine/themes.js", "/engine/suivi.js","/engine/config.js","/engine/nuage.js","/conditions/mission.js","/boucle-while/mission.js","/listes/mission.js","/tuples/mission.js","/dictionnaires/mission.js","/fonctions/mission.js","/engine/python.js","/engine/python-worker.js","/engine/brython.min.js",
+  "/engine/boites.css","/engine/boites.js","/engine/pourquoi.js","/engine/commun.js","/engine/badges.js","/engine/chevre.js", "/engine/ralenti.js", "/engine/idees.js", "/parcours/idees-auto.js", "/reviser/","/engine/qrcode.js","/engine/recherche.js","/engine/themes.js", "/engine/suivi.js","/engine/config.js","/engine/nuage.js","/conditions/mission.js","/boucle-while/mission.js","/listes/mission.js","/tuples/mission.js","/dictionnaires/mission.js","/fonctions/mission.js","/engine/python.js","/engine/python-worker.js","/engine/brython.min.js",
   "/manifest.webmanifest",
   "/icons/goat.svg",
   "/icons/icon-192.png",
