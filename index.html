@@ -28,6 +28,9 @@ body{margin:0;font:400 17px/1.5 Nunito,system-ui,sans-serif;background:var(--pag
 header{background:var(--bg);color:#fff;padding-top:max(env(safe-area-inset-top),28px);padding-bottom:56px;position:relative;overflow:hidden}
 header::after{content:"";position:absolute;inset:auto -10% -60px;height:120px;background:var(--page);border-radius:50% 50% 0 0}
 .hero{display:flex;align-items:center;gap:clamp(14px,3vw,28px);position:relative;z-index:1}
+.hgoat{display:block;flex:none;line-height:0;border-radius:26%}
+.hgoat .goat-chevre{width:clamp(84px,16vw,132px);height:auto;border-radius:26%;box-shadow:0 10px 0 rgba(0,0,0,.18);animation:bob 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.hgoat .goat-chevre{animation:none}}
 .hero img{width:clamp(84px,16vw,132px);height:auto;border-radius:26%;box-shadow:0 10px 0 rgba(0,0,0,.18);animation:bob 3.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
 h1{font:800 clamp(40px,8vw,76px)/.95 "Baloo 2",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
@@ -299,6 +302,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
  </div>
 </main>
 <script src="/engine/recherche.js"></script>
+<script src="/engine/chevre.js"></script>
 
 <script>
 // étoiles gagnées dans chaque mission (enregistrées par les pages elles-mêmes)
@@ -308,6 +312,9 @@ document.querySelectorAll("[data-key]").forEach(e=>{try{const d=JSON.parse(local
 // parcours : XP et série
 try{const p=JSON.parse(localStorage.getItem("parcours")||"null");if(p&&p.xp){const d=new Date(),f=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`,y=new Date(d);y.setDate(d.getDate()-1);
  const st=(p.last===f(d)||p.last===f(y))?p.streak:0;document.getElementById("parc-streak").textContent=`🔥 ${st} jour${st>1?"s":""}`;document.getElementById("parc-xp").textContent=`⚡ ${p.xp} XP`;document.getElementById("parc").hidden=false}}catch(x){}
+
+// la chèvre de l'élève, avec ses accessoires (touche-la pour l'habiller)
+if(window.GOAT_CHEVRE){const im=document.querySelector(".hero img");const a=document.createElement("a");a.href="/parcours/?chevre";a.className="hgoat";a.setAttribute("aria-label","Ma chèvre : choisir ses accessoires");a.innerHTML=GOAT_CHEVRE.svg("normal");im.replaceWith(a)}
 
 // bouton « Reprendre » : la prochaine leçon du parcours, en un toucher
 try{const n=JSON.parse(localStorage.getItem("parcours-next")||"null");if(n&&n.d&&n.t){const a=document.getElementById("daily");a.href="/parcours/?reprendre";

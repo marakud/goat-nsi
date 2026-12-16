@@ -258,6 +258,50 @@ details.thg.cur>summary{border-color:var(--violet)}
 .nodes.mini .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fini{text-align:center;color:var(--mute);font-weight:700;font-size:14px;margin:8px 0 0}
 .home{min-height:44px;min-width:44px}
+/* ---------- fun : chèvre, semaine, sprint, duel, combo, coffre ---------- */
+.chevb{width:64px;height:64px;padding:0;border-radius:20px;overflow:visible;background:none}
+.chevb .goat-chevre,.intro .goat-chevre{width:64px;height:64px;display:block}
+.chevb:active{transform:scale(.94)}
+.semaine{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 0;background:var(--panel);border-radius:18px;padding:8px 6px;box-shadow:0 4px 0 var(--line)}
+.semaine div{display:flex;flex-direction:column;align-items:center;gap:2px;font:800 12px Nunito,sans-serif;color:var(--mute)}
+.semaine i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--soft)}
+.semaine .on i{background:light-dark(#fff1c2,#4a3a10)}
+.semaine .auj{color:var(--ink)}
+.semaine .auj i{box-shadow:0 0 0 3px var(--violet)}
+.review.sprint{background:#c9a20f;color:var(--deep);box-shadow:0 5px 0 #7a5a00}
+.review.duel{background:#b3261e;color:#fff;box-shadow:0 5px 0 #6e140f}
+.shtop{display:flex;align-items:center;gap:10px}
+.shgoat .goat-chevre{width:54px;height:54px;display:block;flex:none}
+.sheet.good .shgoat .goat-chevre{animation:joie .6s ease-out}
+.sheet.bad .shgoat .goat-chevre{animation:shake .45s}
+@keyframes joie{30%{transform:translateY(-14px) rotate(-8deg)}60%{transform:translateY(0) rotate(6deg)}}
+.combo{display:inline-block;margin-left:6px;background:var(--sun);color:var(--deep);border-radius:999px;padding:0 10px;font:800 16px Nunito,sans-serif;animation:pop .4s ease-out}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}}
+.sheet.show{cursor:pointer}
+.sheet .tap{margin:6px 0 0;font-size:13px;font-weight:700;opacity:.8;text-align:center}
+.end .goat-chevre{width:120px;height:120px;border-radius:32px}
+.end .goat-chevre.danse{animation:danse 1.1s ease-in-out infinite}
+.end .goat-chevre.triste{filter:grayscale(.5)}
+@keyframes danse{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-10deg) translateY(-10px)}50%{transform:rotate(0) translateY(0)}75%{transform:rotate(10deg) translateY(-10px)}}
+.coffre{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:420px;border-radius:20px;padding:14px;background:linear-gradient(135deg,#ffd23f,#ff8fc7);color:var(--deep);font:800 18px Nunito,sans-serif;box-shadow:0 6px 0 #c9a20f}
+.coffre i{font-style:normal;font-size:56px;line-height:1;display:block}
+.coffre small{font-size:14px}
+.coffre.secoue i{animation:secoue .7s}
+@keyframes secoue{0%,100%{transform:rotate(0)}15%,45%,75%{transform:rotate(-14deg) scale(1.1)}30%,60%,90%{transform:rotate(14deg) scale(1.1)}}
+.gain{background:var(--panel);border:3px solid var(--sun);border-radius:18px;padding:10px 14px;font-weight:800;max-width:420px;width:100%}
+.gain .bt{display:inline-flex;margin-top:8px;min-height:44px;align-items:center;padding:4px 16px;border-radius:12px;background:var(--violet);color:#fff;font:800 15px Nunito,sans-serif}
+.score{font:800 clamp(48px,14vw,68px)/1 "Baloo 2",sans-serif;color:var(--violet)}
+@media(prefers-color-scheme:dark){.score{color:var(--lime)}}
+.duelres{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:10px 14px;font-weight:800;width:100%;max-width:420px}
+.envoi{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px;text-align:left}
+.envoi label{font-weight:800}
+.envoi input{width:100%;min-height:48px;font:700 18px Nunito,sans-serif;padding:8px 12px;border-radius:14px;border:3px solid var(--line);background:var(--panel);color:var(--ink)}
+.envoi .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.envoi .big{font-size:15px;min-height:50px;text-transform:none;letter-spacing:0}
+.node .mgoat{position:absolute;left:-60px;top:6px;width:46px;height:46px;pointer-events:none}
+.node .mgoat .goat-chevre{width:46px;height:46px;display:block}
+.arrive .mgoat{animation:arrive .9s ease-out}
+@keyframes arrive{0%{transform:translate(-40px,-80px) scale(.6);opacity:0}60%{transform:translate(0,-12px) scale(1.05);opacity:1}100%{transform:none}}
 .mute{width:44px;height:44px}
 .evth{margin:10px 0 2px;font-weight:800;font-size:15px}
 </style>
@@ -274,7 +318,8 @@ details.thg.cur>summary{border-color:var(--violet)}
   <button type="button" class="mute" id="mute" aria-label="Couper le son">🔊</button>
  </div></div>
  <main class="col">
-  <div class="intro"><img src="/icons/goat.svg" alt=""><div class="bubble" id="say"></div></div>
+  <div class="intro"><button type="button" class="chevb" id="chevb" aria-label="Ma chèvre : choisir ses accessoires"></button><div class="bubble" id="say"></div></div>
+  <div class="semaine" id="semaine" role="group" aria-label="Ta semaine"></div>
   <button type="button" class="resume" id="resume" hidden><span class="rico" aria-hidden="true">▶</span><span><small id="resk">Reprendre</small><b id="rest"></b><span id="resu"></span></span></button>
   <h2 class="sec">S'entraîner</h2>
   <div class="train">
@@ -282,8 +327,10 @@ details.thg.cur>summary{border-color:var(--violet)}
   <button type="button" class="review" id="review" hidden><span class="ri" aria-hidden="true">🔁</span><span><b>Révision</b><span id="revtxt"></span></span></button>
   <button type="button" class="review dark" id="evalb"><span class="ri" aria-hidden="true">📝</span><span><b>Évaluation blanche</b><span id="evaltxt">20 points · 25 min</span></span></button>
   <button type="button" class="review teal" id="veilleb"><span class="ri" aria-hidden="true">🎯</span><span><b>Veille de DS</b><span>15 questions, tes erreurs d'abord</span></span></button>
+  <button type="button" class="review sprint" id="sprintb"><span class="ri" aria-hidden="true">⚡</span><span><b>Sprint 60 s</b><span id="sprinttxt">Un max de bonnes réponses en 1 minute</span></span></button>
+  <button type="button" class="review duel" id="duelb"><span class="ri" aria-hidden="true">⚔️</span><span><b>Défie un copain</b><span>8 questions, puis envoie ton score</span></span></button>
   </div>
-  <div class="chips"><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/#avis" id="avisc" hidden>💬 Donne ton avis (1 min)</a><a class="chip" href="/python/">🐍 Python</a><a class="chip" href="/fiches/">📄 Fiches</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
+  <div class="chips"><button type="button" class="chip" id="chevc">🐐 Ma chèvre <span id="chevn"></span></button><button type="button" class="chip" id="bdgb">🏅 Mes badges <span id="bdgn"></span></button><a class="chip" href="/bilan/#avis" id="avisc" hidden>💬 Donne ton avis (1 min)</a><a class="chip" href="/python/">🐍 Python</a><a class="chip" href="/fiches/">📄 Fiches</a><button type="button" class="chip" id="regb">⚙️ Réglages</button></div>
   <h2 class="sec">Ton chemin <small>Touche un thème pour l'ouvrir ou le fermer.</small></h2>
   <div id="units"></div>
   <footer>Objectif du jour : 20 XP · Progression gardée sur ton appareil, rien n'est envoyé.</footer>
@@ -300,7 +347,7 @@ details.thg.cur>summary{border-color:var(--violet)}
  <div class="col ex" id="ex"></div>
  <div class="foot"><div class="col"><button type="button" class="big" id="check" disabled>Vérifier</button></div></div>
  <div class="sheet" id="sheet" role="status"><div class="col">
-  <h3 id="shtitle"></h3><div id="shbody"></div>
+  <div class="shtop"><span class="shgoat" id="shgoat" aria-hidden="true"></span><h3 id="shtitle"></h3></div><div id="shbody"></div>
   <button type="button" class="big" id="next">Continuer</button>
  </div></div>
 </div>
@@ -313,12 +360,16 @@ details.thg.cur>summary{border-color:var(--violet)}
 <dialog class="why" id="evd" aria-labelledby="evt"><div class="whyin"><div class="whytop"><h2 id="evt">📝 Évaluation blanche</h2><button type="button" class="x" id="evx" aria-label="Fermer">✕</button></div>
  <ul class="evrules" id="evrules"><li>20 points : des questions (1 point) et 2 fonctions à écrire (2 points chacune).</li><li>25 minutes. Pas de vies, pas d'aide, pas de correction pendant l'épreuve.</li><li>À la fin : ta note sur 20 et la correction détaillée.</li></ul>
  <div id="evsub"></div><button type="button" class="big" id="evgo">Commencer l'évaluation</button></div></dialog>
+<dialog class="why" id="dueld" aria-labelledby="duelt"><div class="whyin"><div class="whytop"><h2 id="duelt">⚔️ Un défi pour toi !</h2><button type="button" class="x" id="duelx" aria-label="Fermer">✕</button></div><div id="duelb2"></div><button type="button" class="big" id="duelgo">Relever le défi</button></div></dialog>
+<dialog class="why" id="qrd" aria-labelledby="qrt"><div class="whyin" style="align-items:center;text-align:center"><div class="whytop" style="width:100%"><h2 id="qrt">🔳 Fais scanner ce QR code</h2><button type="button" class="x" id="qrx" aria-label="Fermer">✕</button></div><canvas id="qrc" width="520" height="520" style="width:min(100%,300px);height:auto;border-radius:16px" aria-label="QR code du défi"></canvas><p style="font-weight:700;margin:8px 0">Ton copain le scanne avec l'appareil photo de son téléphone.</p><button type="button" class="big" id="qrok">Fermer</button></div></dialog>
 <dialog class="anim" id="anim" aria-label="Animation du code"><div class="animbar">▶ Animation<button type="button" class="back" id="animback">↩ Retour à la leçon</button></div><iframe id="animf" title="Animation du code, ligne par ligne"></iframe></dialog>
 <script src="/engine/pourquoi.js"></script>
 <script src="/engine/python.js"></script>
 <script src="/engine/badges.js"></script>
 <script src="lecons.js"></script>
 <script src="/engine/themes.js"></script>
+<script src="/engine/chevre.js"></script>
+<script src="/engine/qrcode.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -339,6 +390,7 @@ function jourActif() {
   const t = dayStr(); let gel = 0;
   if (S.day !== t) { S.day = t; S.dayXp = 0; }
   S.act = t;   // vrai dernier jour d'activité (S.last peut être avancé par un joker)
+  S.jours = (S.jours || []).filter(x => x !== t).concat(t).slice(-60);
   if (S.last !== t) {
     S.streak = S.last === yesterday() ? S.streak + 1 : 1; S.last = t;
     if (S.streak % 7 === 0 && (S.gel || 0) < 2) { S.gel = (S.gel || 0) + 1; gel = 1; }
@@ -349,8 +401,15 @@ function jourActif() {
 (() => {
   if (!S.last || !S.streak || S.last >= yesterday()) return;
   const manque = Math.round((new Date(yesterday() + "T12:00") - new Date(S.last + "T12:00")) / 864e5);
-  if (manque >= 1 && manque <= (S.gel || 0)) { S.gel -= manque; S.last = yesterday(); S.gelMsg = manque; save(); }
+  if (manque >= 1 && manque <= (S.gel || 0)) {
+    const d = new Date(S.last + "T12:00"); S.gelJours = S.gelJours || [];
+    for (let i = 0; i < manque; i++) { d.setDate(d.getDate() + 1); S.gelJours.push(dayStr(d)); }
+    S.gelJours = S.gelJours.slice(-30);
+    S.gel -= manque; S.last = yesterday(); S.gelMsg = manque; save();
+  }
 })();
+// anciens élèves : on reconstitue les jours de la série en cours
+if (!S.jours && S.last && S.streak) { const d = new Date(S.last + "T12:00"); S.jours = []; for (let i = 0; i < Math.min(S.streak, 60); i++) { S.jours.unshift(dayStr(d)); d.setDate(d.getDate() - 1); } save(); }
 
 // tous les exercices, par identifiant
 const EX = {};
@@ -365,8 +424,11 @@ function tone(notes, type = "sine") {
     notes.forEach(([f, t, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; o.connect(g); g.connect(AC.destination); const s = AC.currentTime + t; g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.18, s + .01); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.start(s); o.stop(s + d + .02); });
   } catch (e) {}
 }
-const sndOk = () => tone([[660, 0, .12], [990, .1, .2]]);
-const sndKo = () => tone([[220, 0, .25]], "triangle");
+// petite vibration (Android) en même temps que le son ; coupée avec le son ou les animations réduites
+const buzz = pat => { if (S.mute || !navigator.vibrate || (window.GOAT_REGLAGES && GOAT_REGLAGES.calme())) return; try { navigator.vibrate(pat); } catch (e) {} };
+const sndOk = () => { tone([[660, 0, .12], [990, .1, .2]]); buzz(15); };
+const sndKo = () => { tone([[220, 0, .25]], "triangle"); buzz([35, 45, 35]); };
+const sndCombo = n => { tone([[523 + n * 40, 0, .1], [784 + n * 50, .08, .1], [1047 + n * 60, .16, .22]]); buzz([15, 30, 25]); };
 const sndTap = () => tone([[520, 0, .06]], "triangle");
 const sndWin = () => tone([[523, 0, .15], [659, .13, .15], [784, .26, .15], [1047, .4, .35]]);
 
@@ -390,6 +452,34 @@ function hl(src) {
 const OFFS = [0, 64, 0, -64];
 function unlocked(u, li) { return li === 0 || !!S.done[`${u.id}-${li - 1}`]; }
 const THG_OPEN = new Set(), THG_SHUT = new Set();
+// ---------- la chèvre (engine/chevre.js) ----------
+const chevre = (expr = "normal", cls = "") => window.GOAT_CHEVRE ? GOAT_CHEVRE.svg(expr, undefined, cls) : `<img src="/icons/goat.svg" alt="" class="goat-chevre ${cls}">`;
+function drawChevre() {
+  $("chevb").innerHTML = chevre(dayXp() >= GOAL ? "joie" : "normal");
+  if (window.GOAT_CHEVRE) { const c = GOAT_CHEVRE.compte(); $("chevn").textContent = `${c.ok} / ${c.n}`; }
+}
+const ouvrirChevre = () => window.GOAT_CHEVRE && GOAT_CHEVRE.ouvrir();
+document.addEventListener("goat-chevre", () => { drawChevre(); document.querySelectorAll(".mgoat").forEach(m => m.innerHTML = chevre("joie")); });
+// ---------- ta semaine : 🔥 jour avec une leçon, ❄️ jour sauvé par un joker ----------
+function drawSemaine() {
+  const j = new Set(S.jours || []), g = new Set(S.gelJours || []), now = new Date(), lun = new Date(now);
+  lun.setDate(now.getDate() - (now.getDay() + 6) % 7);
+  const auj = dayStr();
+  $("semaine").innerHTML = "LMMJVSD".split("").map((l, i) => {
+    const d = new Date(lun); d.setDate(lun.getDate() + i); const k = dayStr(d), futur = k > auj;
+    const ic = j.has(k) ? "🔥" : g.has(k) ? "❄️" : k === auj ? "" : futur ? "" : "·";
+    const nom = d.toLocaleDateString("fr-FR", { weekday: "long" });
+    return `<div class="${j.has(k) || g.has(k) ? "on" : ""}${k === auj ? " auj" : ""}" role="img" aria-label="${nom}${k === auj ? " (aujourd'hui)" : ""} : ${j.has(k) ? "leçon faite" : g.has(k) ? "sauvé par un joker" : futur ? "à venir" : k === auj ? "pas encore de leçon" : "pas de leçon"}"><span aria-hidden="true">${l}</span><i aria-hidden="true">${ic}</i></div>`;
+  }).join("");
+}
+// retour au chemin après une leçon : la chèvre arrive sur la prochaine leçon
+function retourChemin() {
+  L = null; show("path"); renderPath();
+  const n = document.querySelector(".node.cur"); if (!n) return;
+  n.closest(".stop").classList.add("arrive");
+  const calme = window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : false;
+  setTimeout(() => n.scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" }), 60);
+}
 function openLesson(ui, li) { const u = UNITS[ui]; if (li === 0 && !S.why[u.id]) return showWhy(u, () => startLesson(u, li)); startLesson(u, li); }
 function renderPath() {
   const st = streakNow();
@@ -397,6 +487,8 @@ function renderPath() {
   $("xp").textContent = `⚡ ${S.xp}`;
   $("ring").style.setProperty("--p", Math.min(100, dayXp() / GOAL * 100));
   $("ring").title = `Objectif du jour : ${dayXp()} / ${GOAL} XP`;
+  drawChevre(); drawSemaine();
+  $("sprinttxt").textContent = S.sprintBest ? `Ton record : ${S.sprintBest} bonnes réponses` : "Un max de bonnes réponses en 1 minute";
   $("mute").textContent = S.mute ? "🔇" : "🔊"; $("mute").setAttribute("aria-label", S.mute ? "Remettre le son" : "Couper le son");
   const nDone = Object.keys(S.done).length;
   try { $("avisc").hidden = nDone < 3 || !!localStorage.getItem("avis"); } catch (e) {}
@@ -446,7 +538,7 @@ function renderPath() {
       const done = !!S.done[`${u.id}-${li}`], open = unlocked(u, li), cur = li === uCur;
       const cls = done ? "done" : open ? (cur ? "cur" : "") : "locked";
       const icon = done ? "★" : open ? "▶" : "🔒";
-      return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${cur ? "Commencer : " : ""}${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur ? '<span class="go-tag">Commencer</span>' : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
+      return `<div class="stop" style="--x:${OFFS[li % 4]}px"><button type="button" class="node ${cls}" data-u="${ui}" data-l="${li}" aria-label="${cur ? "Commencer : " : ""}${esc(l.title)}${done ? " (terminée)" : open ? "" : " (verrouillée)"}">${cur ? '<span class="go-tag">Commencer</span><span class="mgoat">' + chevre("joie") + "</span>" : ""}${icon}</button><span class="lbl">${esc(l.title)}</span></div>`;
     }).join("");
     return `<section class="unit" id="u-${u.id}" style="--c:${u.color}"><div class="banner"><div><small>Étape ${ui + 1}${allDone ? " · ✅ terminée" : ""}</small><h2>${esc(u.title)}</h2></div></div>${links}<div class="nodes${allDone ? " mini" : ""}">${nodes}</div>${allDone ? `<p class="fini">Touche une ★ pour revoir une leçon.</p>` : ""}</section>`;
   }
@@ -476,6 +568,14 @@ $("mute").onclick = () => { S.mute = !S.mute; save(); renderPath(); };
 $("review").onclick = () => startReview();
 $("defi").onclick = () => { if (S.defiDay === dayStr()) { say("Défi du jour déjà relevé 🎉 Un nouveau défi t'attend demain !"); return; } startDefi(); };
 $("regb").onclick = () => window.GOAT_REGLAGES && GOAT_REGLAGES.open();
+$("chevb").onclick = $("chevc").onclick = ouvrirChevre;
+$("sprintb").onclick = () => startSprint();
+$("duelb").onclick = () => {
+  if (!Object.keys(S.done).length) { say("Termine d'abord une leçon : le défi pioche dans les leçons que tu as faites ⚔️"); $("say").scrollIntoView({ block: "center" }); return; }
+  startDuel(Math.random().toString(36).slice(2, 8), duelUnits(), null);
+};
+$("duelx").onclick = () => $("dueld").close();
+$("qrx").onclick = $("qrok").onclick = () => $("qrd").close();
 $("bdgb").onclick = () => {
   $("bdgbody").innerHTML = `<div class="bgrid">${GOAT_BADGES.list().map(b => `<div class="bdg ${b.ok ? "" : "off"}"><i>${b.e}</i><b>${esc(b.t)}</b><small>${b.ok ? "Gagné !" : esc(b.d)}</small></div>`).join("")}</div>`;
   $("bdgd").showModal();
@@ -528,6 +628,7 @@ function startVeille(ids) {
 }
 function renderHearts(hit) { $("hearts").textContent = "❤️ " + L.hearts; $("hearts").setAttribute("aria-label", L.hearts + " vies"); if (hit) { $("hearts").classList.remove("hit"); void $("hearts").offsetWidth; $("hearts").classList.add("hit"); } }
 $("quit").onclick = () => {
+  if (L.run) { clearInterval(L.tick); clearTimeout(L.auto); $("hearts").className = "hearts"; L = null; show("path"); renderPath(); return; }
   if (L.exam) { if (!confirm("Abandonner l'évaluation blanche ? Elle ne sera pas notée.")) return; clearInterval(L.tick); $("hearts").className = "hearts"; }
   else if (L.good && !confirm("Quitter la leçon ? Tu perds ta progression dans cette leçon.")) return;
   L = null; show("path"); renderPath();
@@ -535,14 +636,15 @@ $("quit").onclick = () => {
 
 const KIND = { qcm: "Choisis la bonne réponse", trous: "Complète le code", ordre: "Remets dans l'ordre", bug: "Trouve le bug", saisie: "Écris la réponse", paires: "Associe les paires", fonction: "Écris la fonction", tableau: "Remplis le tableau" };
 function nextEx() {
-  $("bar").style.width = (L.good / L.total * 100) + "%";
-  if (!L.queue.length) return L.exam ? examFinish(false) : finish();
+  if (!L.run) $("bar").style.width = (L.good / L.total * 100) + "%";
+  else if (L.run === "duel") $("bar").style.width = ((L.vu || 0) / L.total * 100) + "%";
+  if (!L.queue.length) return L.exam ? examFinish(false) : L.run ? runFinish() : finish();
   const e = L.queue[0];
   cur = { e, ready: false, wrongOnce: false };
   $("check").disabled = true; $("check").hidden = false;
   $("sheet").className = "sheet";
   const box = $("ex"); box.style.pointerEvents = "";
-  box.innerHTML = `<div class="kind">${L.exam ? `📝 Question ${L.results.length + 1} / ${L.total}${e.t === "fonction" ? " (2 points)" : ""} · ` : L.veille ? "🎯 Veille de DS · " : L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
+  box.innerHTML = `<div class="kind">${L.exam ? `📝 Question ${L.results.length + 1} / ${L.total}${e.t === "fonction" ? " (2 points)" : ""} · ` : L.run === "sprint" ? "⚡ Sprint · " : L.run === "duel" ? `⚔️ Duel · ${(L.vu || 0) + 1} / ${L.total} · ` : L.veille ? "🎯 Veille de DS · " : L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
   ({ qcm: viewQcm, trous: viewTrous, ordre: viewOrdre, bug: viewBug, saisie: viewSaisie, paires: viewPaires, fonction: viewFonction, tableau: viewTableau })[e.t](e, box);
   $("check").hidden = e.t === "paires";
 }
@@ -718,18 +820,32 @@ function answer(ok) {
   if (L.exam) return examAnswer(ok);
   $("check").disabled = true; $("ex").style.pointerEvents = "none";
   if (e.t === "qcm") $("ex").querySelectorAll(".opt").forEach((b, k) => { b.classList.remove("sel"); if (cur.opts[k].i === 0) b.classList.add("right"); else if (k === cur.sel) b.classList.add("wrong"); });
-  if (e.t !== "paires") { if (ok) sndOk(); else { loseHeart(); L.queue.push(e); } }
+  // combo : bonnes réponses du premier coup à la suite ; dès 3, +1 XP par réponse (10 au plus par leçon)
+  L.combo = ok && !cur.wrongOnce ? (L.combo || 0) + 1 : 0;
+  const combo = L.combo >= 3;
+  if (combo) { L.bonus = Math.min(10, (L.bonus || 0) + 1); S.bestCombo = Math.max(S.bestCombo || 0, L.combo); }
+  if (L.run) {
+    L.vu = (L.vu || 0) + 1;
+    if (ok) { L.score++; combo ? sndCombo(L.combo) : sndOk(); }
+    else { sndKo(); if (!S.err.includes(e.id)) S.err.push(e.id); }
+    save();
+  } else if (e.t !== "paires") { if (ok) combo ? sndCombo(L.combo) : sndOk(); else { loseHeart(); L.queue.push(e); } }
+  else if (ok && combo) sndCombo(L.combo);
   if (!ok && L.veille) L.rate[e.unit.id] = (L.rate[e.unit.id] || 0) + 1;
-  if (ok) { L.good++; if (L.review && !cur.wrongOnce) S.err = S.err.filter(x => x !== e.id); save(); }
-  $("bar").style.width = (L.good / L.total * 100) + "%";
-  const out = L.hearts <= 0;
+  if (ok && !L.run) { L.good++; if (L.review && !cur.wrongOnce) S.err = S.err.filter(x => x !== e.id); save(); }
+  if (!L.run) $("bar").style.width = (L.good / L.total * 100) + "%";
+  else if (L.run === "duel") $("bar").style.width = (L.vu / L.total * 100) + "%";
+  const out = !L.run && L.hearts <= 0;
   const praise = ["Bien joué !", "Excellent !", "Parfait !", "Bravo !", "Exactement !"];
-  $("shtitle").innerHTML = ok ? `✅ ${cur.wrongOnce ? "Toutes les paires sont trouvées" : praise[Math.floor(Math.random() * praise.length)]}` : out ? "💔 Plus de vies" : "❌ Pas tout à fait";
+  $("shtitle").innerHTML = ok ? `✅ ${cur.wrongOnce ? "Toutes les paires sont trouvées" : praise[Math.floor(Math.random() * praise.length)]}${combo ? ` <span class="combo">Combo ×${L.combo} 🔥</span>` : ""}` : out ? "💔 Plus de vies" : "❌ Pas tout à fait";
+  $("shgoat").innerHTML = chevre(ok ? "joie" : "oups");
   $("shbody").innerHTML = (cur.extra ? cur.extra() : "") + (ok ? "" : (e.t === "paires" ? "<p>Les bonnes paires :</p>" : e.t === "bug" || e.t === "fonction" ? "" : "<p>Bonne réponse :</p>") + cur.solution()) + (e.why ? `<p>${esc(e.why)}</p>` : "");
   const ac = animCode(e);
   if (ac) { $("shbody").insertAdjacentHTML("beforeend", `<button type="button" class="animb" id="animb">▶ Voir l'animation</button>`); $("animb").onclick = () => openAnim(ac); }
-  $("next").textContent = out ? "Voir le résultat" : "Continuer";
+  $("next").textContent = out || (L.run === "duel" && L.queue.length <= 1) ? "Voir le résultat" : "Continuer";
+  $("shbody").insertAdjacentHTML("beforeend", `<p class="tap">Touche n'importe où pour continuer</p>`);
   $("sheet").className = "sheet show " + (ok ? "good" : "bad");
+  if (L.run === "sprint" && ok) L.auto = setTimeout(() => { if (L && L.run && $("sheet").classList.contains("show")) $("next").click(); }, 700);
   setTimeout(() => $("next").focus({ preventScroll: true }), 50);
 }
 // ---------- « Voir l'animation » : le code de l'exercice rejoué par le moteur des boîtes ----------
@@ -750,11 +866,22 @@ $("anim").addEventListener("close", () => { $("animf").src = "about:blank"; setT
 
 $("next").onclick = () => {
   if (!L) return;
+  clearTimeout(L.auto);
   $("sheet").className = "sheet";
+  if (L.run) {
+    L.queue.shift();
+    if (L.run === "sprint" && L.queue.length < 2) L.queue.push(...sprintPool());
+    return L.timeUp || !L.queue.length ? runFinish() : nextEx();
+  }
   if (L.hearts <= 0) return fail();
   L.queue.shift(); nextEx();
 };
 
+$("sheet").addEventListener("click", ev => {
+  if (!$("sheet").classList.contains("show") || ev.target.closest("button,a,input,textarea,pre,table,code")) return;
+  if (String(window.getSelection ? getSelection() : "").trim()) return;
+  $("next").click();
+});
 addEventListener("keydown", ev => {
   if ($("lesson").hidden || !L || document.querySelector("dialog[open]")) return;
   if (ev.key === "Enter" && document.activeElement && document.activeElement.id === "ed" && !$("sheet").classList.contains("show")) return;
@@ -856,14 +983,15 @@ function examFinish(timeUp) {
      ${r.e.enonce ? `<p>${esc(r.e.enonce)}</p>` : ""}${num(r.e.code || (r.e.lines ? r.e.lines.join("\n") : ""))}${r.skip ? "<p>Pas eu le temps d'y répondre.</p>" : ""}${r.extra}${r.ok ? "" : `<p>Bonne réponse :</p>${r.sol || (r.e.o ? `<pre>${esc(r.e.o[0])}</pre>` : r.e.a && r.e.t === "saisie" ? `<pre>${esc(r.e.a[0])}</pre>` : r.e.sol ? `<pre>${esc(r.e.sol)}</pre>` : "")}`}${r.e.why ? `<p>${esc(r.e.why)}</p>` : ""}</details>`).join("")}</div>
    <button type="button" class="big" id="endgo">Retour au parcours</button>`;
   show("end"); if (note >= 10) { sndWin(); }
-  $("endgo").onclick = () => { L = null; show("path"); renderPath(); };
+  $("endgo").onclick = retourChemin;
 }
 
 // ================= FIN =================
 function finish() {
   const special = L.review || L.daily;
   const first = !special && !S.done[`${L.unit.id}-${L.li}`];
-  const gain = L.veille ? 15 : L.daily ? 10 : L.review ? 5 : first ? 10 + (L.mistakes ? 0 : 5) : 5;
+  const bonus = L.bonus || 0;
+  const gain = (L.veille ? 15 : L.daily ? 10 : L.review ? 5 : first ? 10 + (L.mistakes ? 0 : 5) : 5) + bonus;
   const t = dayStr();
   const gelGagne = jourActif();
   S.xp += gain; S.dayXp += gain;
@@ -872,6 +1000,9 @@ function finish() {
   if (L.veille) S.veilles = (S.veilles || 0) + 1;
   if (L.daily) { S.defis = (S.defis || 0) + 1; S.defiDay = t; }
   S.best = Math.max(S.best || 0, S.streak);
+  // coffre surprise : la première fois qu'une étape est entièrement terminée
+  const u0 = L.unit, coffre = !special && u0 && u0.lessons.every((l, i) => S.done[`${u0.id}-${i}`]) && !(S.coffres || []).includes(u0.id);
+  if (coffre) S.coffres = (S.coffres || []).concat(u0.id);
   save();
   // nouveaux badges
   S.badges = S.badges || [];
@@ -879,7 +1010,7 @@ function finish() {
   fresh.forEach(b => S.badges.push(b.id)); save();
   const prec = Math.round(L.total / (L.total + L.mistakes) * 100);
   const goalHit = S.dayXp >= GOAL && S.dayXp - gain < GOAL;
-  $("endbox").innerHTML = `<div class="confetti" id="conf"></div><img src="/icons/goat.svg" alt="">
+  $("endbox").innerHTML = `<div class="confetti" id="conf"></div><span id="endgoat">${chevre("joie", "danse")}</span>
    <h2>${L.veille ? "Veille de DS terminée !" : L.daily ? "Défi relevé !" : L.review ? "Révision terminée !" : L.mistakes ? "Leçon terminée !" : "Sans faute !"}</h2>
    <p>${L.veille ? veilleBilan() : goalHit ? "Objectif du jour atteint 🎯" : L.daily ? "Reviens demain pour un nouveau défi ⭐" : L.review ? "Les exercices réussis quittent ta liste de révision." : `« ${esc(L.unit.lessons[L.li].title)} » est validée.`}</p>
    ${fresh.length ? `<div class="newb">${fresh.map(b => `<span>Nouveau badge : ${b.e} ${esc(b.t)}</span>`).join("")}</div>` : ""}
@@ -889,9 +1020,12 @@ function finish() {
     <div class="st" style="--c:#1f9d55"><small>Précision</small><b>${prec} %</b></div>
     <div class="st" style="--c:#e5484d"><small>Série</small><b>🔥 ${S.streak}</b></div>
    </div>
-   <button type="button" class="big" id="endgo">Continuer</button>`;
+   ${bonus ? `<p>dont <b>+${bonus} XP</b> de combo 🔥 (meilleur combo : ×${S.bestCombo})</p>` : ""}
+   ${coffre ? `<button type="button" class="coffre" id="coffre"><i aria-hidden="true">🎁</i>Étape terminée : coffre surprise !<small>Touche pour l'ouvrir</small></button><div id="coffreres" role="status"></div>` : ""}
+   <button type="button" class="big" id="endgo"${coffre ? " hidden" : ""}>Continuer</button>`;
   show("end"); sndWin(); confetti();
-  $("endgo").onclick = () => { L = null; show("path"); renderPath(); };
+  $("endgo").onclick = retourChemin;
+  if (coffre) $("coffre").onclick = ouvrirCoffre;
   $("endgo").focus({ preventScroll: true });
 }
 function veilleBilan() {
@@ -901,13 +1035,142 @@ function veilleBilan() {
 }
 function fail() {
   const u = L.unit, li = L.li, rev = L.review, daily = L.daily, veille = L.veille;
-  $("endbox").innerHTML = `<img src="/icons/goat.svg" alt="" style="animation:none;filter:grayscale(.6)">
+  $("endbox").innerHTML = `${chevre("oups", "triste")}
    <h2>Plus de vies 💔</h2><p>Pas grave : chaque erreur est notée, tu la retrouveras en révision. Relis l'explication et réessaie.</p>
    <button type="button" class="big" id="retry">Réessayer</button><button type="button" class="big alt" id="back">Retour au parcours</button>`;
   show("end");
   $("retry").onclick = () => veille ? startVeille(veille) : rev ? startReview() : daily ? startDefi() : startLesson(u, li);
-  $("back").onclick = () => { L = null; show("path"); renderPath(); };
+  $("back").onclick = retourChemin;
 }
+// ---------- coffre surprise ----------
+function ouvrirCoffre() {
+  const b = $("coffre"); if (!b || b.disabled) return;
+  b.disabled = true; b.classList.add("secoue"); tone([[392, 0, .08], [440, .12, .08], [494, .24, .08]], "triangle"); buzz([20, 60, 20, 60, 20]);
+  setTimeout(() => {
+    let r = window.GOAT_CHEVRE ? GOAT_CHEVRE.coffre() : { type: "xp", n: 15 };
+    if (r.type === "gel" && (S.gel || 0) >= 2) r = { type: "xp", n: 20 };
+    let html = "";
+    if (r.type === "acc") html = `<div class="gain">Nouvel accessoire pour ta chèvre : <span style="font-size:28px">${r.e}</span> ${esc(r.t)} !<br><button type="button" class="bt" id="porter">Le mettre tout de suite</button></div>`;
+    else if (r.type === "gel") { S.gel = (S.gel || 0) + 1; html = `<div class="gain">❄️ Un joker de série ! Si tu rates un jour, ta série est sauvée.</div>`; }
+    else { S.xp += r.n; S.dayXp += r.n; html = `<div class="gain">⚡ +${r.n} XP bonus !</div>`; }
+    save();
+    b.querySelector("i").textContent = "✨"; b.classList.remove("secoue"); b.querySelector("small").textContent = "Ouvert !";
+    $("coffreres").innerHTML = html; sndWin(); confetti();
+    if ($("porter")) $("porter").onclick = () => { GOAT_CHEVRE.porter(r.slot, r.id); $("endgoat").innerHTML = chevre("joie", "danse"); $("porter").textContent = "Elle le porte ✅"; $("porter").disabled = true; };
+    $("endgo").hidden = false; $("endgo").focus({ preventScroll: true });
+  }, 750);
+}
+
+// ---------- sprint 60 secondes : questions rapides des leçons déjà faites ----------
+const RAPIDE = ["qcm", "saisie", "trous", "bug"];
+function sprintPool() {
+  let pool = [];
+  UNITS.forEach(u => u.lessons.forEach((l, li) => { if (S.done[`${u.id}-${li}`]) l.ex.forEach(e => { if (RAPIDE.includes(e.t)) pool.push(EX[e.id]); }); }));
+  if (pool.length < 5) pool = UNITS[0].lessons.flatMap(l => l.ex).filter(e => RAPIDE.includes(e.t)).map(e => EX[e.id]);
+  return shuffle(pool);
+}
+function startRun(run, queue, extra) {
+  L = Object.assign({ run, queue, total: queue.length, good: 0, score: 0, vu: 0, hearts: 1, mistakes: 0, t0: Date.now() }, extra);
+  show("lesson");
+  const tick = () => {
+    if (!L || !L.run) return;
+    const el = Date.now() - L.t0;
+    if (L.run === "sprint") {
+      const r = Math.max(0, 60000 - el), sec = Math.ceil(r / 1000);
+      $("hearts").textContent = `⏱ ${sec} s · ✅ ${L.score}`; $("hearts").className = "timer" + (r < 10000 ? " low" : "");
+      $("hearts").setAttribute("aria-label", `${sec} secondes, ${L.score} bonnes réponses`);
+      $("bar").style.width = (r / 600) + "%";
+      if (r <= 0) { L.timeUp = true; runFinish(); }
+    } else {
+      const sec = Math.floor(el / 1000);
+      $("hearts").textContent = `⏱ ${sec} s`; $("hearts").className = "timer"; $("hearts").setAttribute("aria-label", `${sec} secondes`);
+    }
+  };
+  L.tick = setInterval(tick, 250); tick();
+  nextEx();
+}
+function startSprint() { startRun("sprint", sprintPool()); }
+
+// ---------- défi entre copains : 8 questions tirées d'un code, les mêmes pour les deux ----------
+const DUEL_N = 8;
+function duelUnits() {   // « var-3.for-1 » : pour chaque étape commencée, le nombre de leçons faites
+  return UNITS.map(u => { let n = 0; u.lessons.forEach((l, i) => { if (S.done[`${u.id}-${i}`]) n = i + 1; }); return n ? `${u.id}-${n}` : ""; }).filter(Boolean).join(".");
+}
+function duelPick(seed, us) {
+  const want = {}; String(us || "").split(".").forEach(x => { const m = x.match(/^([a-z0-9]+)-(\d+)$/); if (m) want[m[1]] = +m[2]; });
+  let pool = [];
+  UNITS.forEach(u => { if (want[u.id]) u.lessons.slice(0, want[u.id]).forEach(l => l.ex.forEach(e => { if (e.t !== "fonction" && e.t !== "paires") pool.push(EX[e.id]); })); });
+  if (!pool.length) pool = UNITS[0].lessons[0].ex.filter(e => e.t !== "paires").map(e => EX[e.id]);
+  const rnd = seeded("duel" + seed);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, DUEL_N);
+}
+function startDuel(seed, us, adv) { startRun("duel", duelPick(seed, us), { seed, us, adv }); }
+const duree = s => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}`;
+function duelLien(run, nom, secs) {
+  const q = new URLSearchParams({ duel: run.seed, u: run.us, sc: run.score, t: secs, de: nom.slice(0, 20) });
+  return `${location.origin}/parcours/?${q}`;
+}
+function runFinish() {
+  if (!L || !L.run || L.fin) return;
+  L.fin = true; clearInterval(L.tick); clearTimeout(L.auto);
+  $("hearts").className = "hearts"; $("sheet").className = "sheet";
+  const run = L, secs = Math.max(1, Math.round((Date.now() - L.t0) / 1000)), bonus = L.bonus || 0;
+  const gelGagne = jourActif();
+  let gain, titre, corps;
+  if (L.run === "sprint") {
+    const record = L.score > (S.sprintBest || 0) && L.score > 0;
+    S.sprintBest = Math.max(S.sprintBest || 0, L.score); S.sprints = (S.sprints || 0) + 1;
+    gain = Math.min(15, L.score) + bonus;
+    titre = L.timeUp ? "⏱ Temps écoulé !" : "Sprint terminé !";
+    corps = `<div class="score">${L.score}</div><p>bonne${L.score > 1 ? "s" : ""} réponse${L.score > 1 ? "s" : ""} en 60 secondes</p>
+      ${record ? `<div class="newb"><span>🏆 Nouveau record !</span></div>` : `<p>Ton record : <b>${S.sprintBest}</b>. Retente ta chance !</p>`}`;
+  } else {
+    S.duels = (S.duels || 0) + 1;
+    const a = L.adv; let res = "";
+    gain = 5 + bonus;
+    if (a) {
+      const gagne = L.score > a.sc || (L.score === a.sc && secs < a.t), egal = L.score === a.sc && secs === a.t;
+      if (gagne) { gain += 5; S.duelsGagnes = (S.duelsGagnes || 0) + 1; }
+      res = `<div class="duelres">${esc(a.de || "Ton copain")} : ${a.sc} / ${DUEL_N} en ${duree(a.t)}<br>${egal ? "🤝 Égalité parfaite !" : gagne ? "🏆 Tu gagnes le défi ! +5 XP" : `${esc(a.de || "Ton copain")} gagne cette fois. Renvoie-lui le défi !`}</div>`;
+    }
+    titre = "Défi terminé !";
+    let nom = ""; try { nom = localStorage.getItem("bilan-nom") || ""; } catch (e) {}
+    corps = `<div class="score">${L.score} / ${L.total}</div><p>en ${duree(secs)}</p>${res}
+      <div class="envoi"><label for="dnom">Ton prénom (pour ton copain)</label><input id="dnom" maxlength="20" autocomplete="given-name" value="${esc(nom)}" placeholder="Prénom">
+       <div class="two"><button type="button" class="big" id="dsend">📤 Envoyer le défi</button><button type="button" class="big alt" id="dqr">🔳 QR code</button></div>
+       <p id="dmsg" role="status" style="margin:0;font-weight:700"></p></div>`;
+  }
+  S.xp += gain; S.dayXp += gain; S.best = Math.max(S.best || 0, S.streak); save();
+  S.badges = S.badges || [];
+  const fresh = GOAT_BADGES.list().filter(b => b.ok && !S.badges.includes(b.id)); fresh.forEach(b => S.badges.push(b.id)); save();
+  $("endbox").innerHTML = `<div class="confetti" id="conf"></div><span id="endgoat">${chevre("joie", "danse")}</span><h2>${titre}</h2>${corps}
+   ${fresh.length ? `<div class="newb">${fresh.map(b => `<span>Nouveau badge : ${b.e} ${esc(b.t)}</span>`).join("")}</div>` : ""}
+   ${gelGagne ? `<div class="newb"><span>❄️ Joker de série gagné : si tu rates un jour, ta série est sauvée.</span></div>` : ""}
+   <p>+${gain} XP${bonus ? ` (dont +${bonus} de combo 🔥)` : ""} · Série 🔥 ${S.streak}</p>
+   ${run.run === "sprint" ? `<button type="button" class="big" id="again">⚡ Rejouer</button><button type="button" class="big alt" id="endgo">Retour au parcours</button>` : `<button type="button" class="big alt" id="endgo">Retour au parcours</button>`}`;
+  show("end"); sndWin(); confetti();
+  $("endgo").onclick = retourChemin;
+  if ($("again")) $("again").onclick = startSprint;
+  if (run.run === "duel") {
+    const lien = () => { const n = $("dnom").value.trim(); try { localStorage.setItem("bilan-nom", n); } catch (e) {} return duelLien(run, n, secs); };
+    $("dsend").onclick = async () => {
+      const u = lien(), t = `⚔️ ${$("dnom").value.trim() || "Quelqu'un"} te défie sur GOAT NSI : ${run.score}/${run.total} en ${duree(secs)}. Fais mieux !`;
+      if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({ title: "Défi GOAT NSI", text: t, url: u }); return; } catch (e) { if (e.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(t + " " + u); $("dmsg").textContent = "Lien copié ✅ Colle-le dans un message à ton copain."; }
+      catch (e) { $("dmsg").textContent = "Copie impossible ici : montre plutôt le QR code."; }
+    };
+    $("dqr").onclick = () => {
+      if (!window.qrcode) return;
+      const qr = qrcode(0, "L"); qr.addData(lien()); qr.make();
+      const n = qr.getModuleCount(), cv = $("qrc"), g = cv.getContext("2d"), cell = Math.floor(cv.width / (n + 8)), off = Math.floor((cv.width - cell * n) / 2);
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#22124f";
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(off + k * cell, off + r * cell, cell, cell);
+      $("qrd").showModal();
+    };
+  }
+}
+
 function confetti() {
   if (window.GOAT_REGLAGES ? GOAT_REGLAGES.calme() : matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   const c = $("conf"), cols = ["#c8f53a", "#ffd23f", "#ff8fc7", "#5a2ee0", "#7fd8ff"];
@@ -919,6 +1182,16 @@ renderPath();
 // ---------- liens de séance : /parcours/?lecon=listes-2 ouvre directement la leçon 2 de l'étape « listes » ; ?defi ouvre le défi du jour ----------
 (() => {
   const q = new URLSearchParams(location.search);
+  if (q.has("chevre")) { history.replaceState(null, "", location.pathname + location.hash); ouvrirChevre(); return; }
+  if (q.has("duel")) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    const seed = (q.get("duel") || "").replace(/[^a-z0-9]/gi, "").slice(0, 12), us = (q.get("u") || "").replace(/[^a-z0-9.\-]/gi, "");
+    const adv = { sc: Math.max(0, Math.min(DUEL_N, parseInt(q.get("sc"), 10) || 0)), t: Math.max(1, parseInt(q.get("t"), 10) || 999), de: (q.get("de") || "").slice(0, 20) };
+    if (!seed) return;
+    $("duelb2").innerHTML = `<p style="font-weight:800;font-size:19px;margin:0 0 8px">${esc(adv.de || "Un copain")} a fait <b>${adv.sc} / ${DUEL_N}</b> en ${duree(adv.t)}.</p><p style="margin:0 0 12px;font-weight:700">Tu as les mêmes ${DUEL_N} questions. Plus de bonnes réponses, ou autant mais plus vite : tu gagnes !</p>`;
+    $("duelgo").onclick = () => { $("dueld").close(); startDuel(seed, us, adv); };
+    $("dueld").showModal(); return;
+  }
   if (q.has("reprendre")) { history.replaceState(null, "", location.pathname + location.hash); if (!$("resume").hidden) $("resume").click(); return; }
   if (!q.has("lecon") && !q.has("defi") && !q.has("eval") && !q.has("veille")) return;
   history.replaceState(null, "", location.pathname + location.hash);
@@ -930,7 +1203,7 @@ renderPath();
   else if (q.has("eval")) { const ids = (q.get("etapes") || "").split(",").filter(id => UNITS.some(u => u.id === id)); openExam({ seed: q.get("eval") || "classe", ids: ids.length ? ids : UNITS.map(u => u.id) }); }
 })();
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("/sw.js");
-window.PARC = { get S() { return S; }, get L() { return L; }, get cur() { return cur; }, EX, startLesson, nextEx, startReview, startVeille, openVeille, startDefi, defiIds, animCode, UNITS, examPick, startExam, examFinish }; // pour les tests
+window.PARC = { get S() { return S; }, get L() { return L; }, get cur() { return cur; }, EX, startLesson, startSprint, startDuel, duelPick, duelUnits, runFinish, nextEx, startReview, startVeille, openVeille, startDefi, defiIds, animCode, UNITS, examPick, startExam, examFinish }; // pour les tests
 </script>
 </body>
 </html>

@@ -268,6 +268,25 @@ L'Espace prof l'affiche dans « 📋 Couverture du programme officiel », avec l
 - **Zones de toucher** : tous les boutons et liens font au moins 44 px de haut (taille conseillée pour un doigt).
 - Sur téléphone, les cartes des missions de l'accueil sont compactes (image à gauche, sans description).
 
+## Le côté fun
+
+- **Ma chèvre** (`engine/chevre.js`) : la mascotte est dessinée en SVG, avec 3 expressions (normale, joie, oups) et
+  des accessoires sur 5 emplacements (tête, yeux, cou, oreilles, fond). Ils se débloquent avec les XP, les badges
+  ou les coffres surprises. Choix gardés dans `localStorage["chevre"]`. `/parcours/?chevre` ouvre la garde-robe.
+- **Réactions** : la chèvre saute de joie ou fait « oups » dans le bandeau de correction, et danse en fin de leçon.
+- **Combo** : dès 3 bonnes réponses du premier coup à la suite, « Combo ×3 🔥 », un son qui monte et +1 XP par
+  réponse (10 au plus par leçon).
+- **Coffre surprise** : la première fois qu'une étape est entièrement terminée. Il donne un accessoire rare,
+  un joker de série ou des XP.
+- **Sprint 60 s** : questions rapides (QCM, saisie, trous, bug) des leçons déjà faites ; record dans `S.sprintBest`.
+- **Défie un copain** : 8 questions tirées d'un code. Le lien
+  `/parcours/?duel=CODE&u=var-3.for-1&sc=6&t=72&de=Prénom` redonne exactement les mêmes questions à l'autre
+  élève, qui voit le score à battre. Partage par lien ou QR code, sans serveur.
+- **Ta semaine** : 7 ronds sous la chèvre, 🔥 jour avec une leçon, ❄️ jour sauvé par un joker (`S.jours`, `S.gelJours`).
+- **Vibrations** (Android) avec les sons ; coupées avec le son ou les animations réduites.
+- **Continuer** : on peut toucher n'importe où sur le bandeau de correction.
+- Après une leçon, la chèvre « arrive » sur la prochaine leçon du chemin.
+
 ## Pour donner envie de revenir
 
 - **Joker de série ❄️** (parcours) : un joker gagné tous les 7 jours d'affilée (2 au plus). Un jour raté est couvert par un joker et la série continue (`S.gel`). `S.act` garde le vrai dernier jour d'activité (utilisé par le suivi).
