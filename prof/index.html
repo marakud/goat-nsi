@@ -59,7 +59,7 @@ html.locked main{display:none}html:not(.locked) #gate{display:none}
 .suivi textarea{width:100%;min-height:80px;font:500 14px "JetBrains Mono",monospace;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--page);color:var(--ink);resize:vertical}
 .suivi select{font:800 15px Nunito,sans-serif;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--page);color:var(--ink)}
 .sbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.sbar button,.sbtn{min-height:42px;padding:6px 12px;border-radius:12px;background:var(--soft)}
+.sbar button,.sbtn{min-height:44px;padding:6px 12px;border-radius:12px;background:var(--soft)}
 .sbtn.go{background:var(--violet);color:#fff}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
 .st{border-radius:14px;border:3px solid var(--c);overflow:hidden;text-align:center}
@@ -95,7 +95,31 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
 .ptab td.pc{white-space:nowrap;font-weight:800;text-align:right}
 .pchip{display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:999px;background:var(--soft);color:inherit;text-decoration:none;font-weight:800;font-size:13.5px}
 .pchip.m{border:2px solid var(--line);background:none}
-@media print{body.pp main>*:not(#prog):not(h1){display:none!important}body.pp .sbar{display:none}body.pp .pchip{background:none;border:1px solid #999}}
+.avd{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;align-items:end}
+.avd label{font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.avd input,.avl input[type=date]{font:700 15px Nunito,sans-serif;min-height:44px;padding:4px 8px;border-radius:10px;border:2px solid var(--line);background:var(--page);color:var(--ink)}
+.avst{border-radius:16px;padding:10px 14px;margin:0 0 10px;font-weight:700;background:var(--soft)}
+.avst b.big{display:block;font:800 22px "Baloo 2",sans-serif}
+.avst.ok{border:3px solid light-dark(#1f7a3a,#7ee29a)}.avst.av{border:3px solid light-dark(#2457c5,#8fb4ff)}.avst.re{border:3px solid light-dark(#b3261e,#ff8a80)}
+.avf{position:relative;margin:6px 0 26px;padding:0 0 0 54px}
+.avf .bar{position:relative;height:18px;border-radius:9px;background:var(--soft);margin:6px 0;overflow:hidden}
+.avf .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px}
+.avf .bar.p i{background:light-dark(#b9a6ff,#6a55c9)}.avf .bar.f i{background:light-dark(#1f7a3a,#7ee29a)}
+.avf .lb{position:absolute;left:0;font-weight:800;font-size:13px;line-height:18px}
+.avf .now{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.avf .now span{position:absolute;bottom:-20px;transform:translateX(-50%);font-size:12px;font-weight:800;white-space:nowrap}
+.avf .mo{position:relative;height:16px;font-size:11.5px;font-weight:800;color:var(--mute)}
+.avf .mo span{position:absolute;transform:translateX(-50%)}
+.avl{list-style:none;margin:0;padding:0}
+.avl li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0;border-top:2px solid var(--soft)}
+.avl .ck{display:flex;align-items:center;gap:8px;font-weight:800;flex:1 1 220px;min-height:44px;cursor:pointer}
+.avl .ck input{width:24px;height:24px;flex:none;accent-color:var(--violet)}
+.avl .dt{display:flex;flex-direction:column;font-size:12.5px;font-weight:800;color:var(--mute)}
+.avl .et{font-size:13.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.avl .et.re{color:light-dark(#b3261e,#ff8a80)}.avl .et.ok{color:light-dark(#1f7a3a,#7ee29a)}
+.avl li.fait .ck span{text-decoration:line-through;text-decoration-thickness:2px;opacity:.85}
+.avth{font:800 17px "Baloo 2",sans-serif;margin:12px 0 0}
+@media print{body.pa main>*:not(#avance):not(h1){display:none!important}body.pa .avd button,body.pa #avp{display:none}body.pp main>*:not(#prog):not(h1){display:none!important}body.pp .sbar{display:none}body.pp .pchip{background:none;border:1px solid #999}}
 </style>
 </head>
 <body>
@@ -128,6 +152,16 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
   <div id="evu" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px"></div>
   <label style="font-weight:800">Code du sujet <input id="evcode" maxlength="20" style="font:700 16px 'JetBrains Mono',monospace;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--page);color:var(--ink);width:10ch"></label>
   <div id="evlink"></div>
+ </section>
+ <section class="card" id="avance"><h2>📅 Mon avancement dans le programme</h2>
+  <p style="margin:0 0 8px;font-weight:700">Indique quand tu comptes finir chaque chapitre, puis coche-le quand tu l'as fait en classe : l'appli compare avec la date du jour et te dit si tu es <b>en avance</b>, <b>dans les temps</b> ou <b>en retard</b>. Les dates proposées répartissent le programme sur l'année selon la longueur des chapitres : change-les comme tu veux.</p>
+  <div class="avd"><label>Début de l'année<input type="date" id="avdeb"></label><label>Programme fini pour le<input type="date" id="avfin"></label><button type="button" class="sbtn" id="avre">↺ Recalculer les dates prévues</button></div>
+  <div id="avst" class="avst" role="status"></div>
+  <div id="avf" class="avf"></div>
+  <div id="avnext"></div>
+  <ul id="avl" class="avl"></ul>
+  <div class="sbar"><button type="button" class="sbtn" id="avp">🖨️ Imprimer mon avancement</button></div>
+  <p style="margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mute)">Ce suivi reste sur cet appareil (rien n'est envoyé). Un chapitre sans date prévue n'est pas compté. Quand tu coches un chapitre, « fait le » prend la date du jour : corrige-la si tu l'avais fini avant.</p>
  </section>
  <section class="card" id="prog"><h2>📋 Couverture du programme officiel</h2>
   <p style="margin:0 0 8px;font-weight:700">Les contenus du programme de NSI en 1ère (BO spécial n° 1 du 22 janvier 2019) et où les trouver dans l'appli. Si ton tableau de suivi contient des élèves, la dernière colonne donne la part des leçons faites par la classe.</p>
@@ -375,6 +409,99 @@ function renderProg() {
       + L.map(x => `<tr><td>${esc(x.c)}</td><td>${x.u.map(id => { const i = U.findIndex(u => u.id === id); return i < 0 ? "" : `<a class="pchip" href="/parcours/#u-${id}">Étape ${i + 1} · ${esc(U[i].title)}</a>`; }).join("")}${x.p.map(([ti, h]) => `<a class="pchip m" href="${esc(h)}">▶ ${esc(ti)}</a>`).join("")}</td><td class="pc">${part(x.u) || "–"}</td></tr>`).join("")
       + `</tbody></table></div>`;
   }).join("") + `<p style="font-weight:700;margin:10px 0 0">✅ ${(window.GOAT_PROGRAMME || []).length} contenus du programme, tous traités dans l'appli : ${U.length} étapes, ${U.reduce((a, u) => a + u.lessons.reduce((b, l) => b + l.ex.length, 0), 0)} exercices.</p>`;
+}
+// mon avancement : dates prévues par chapitre (étape du parcours), chapitres faits, comparaison avec la date du jour
+{
+  const KEY = "prof-avancement", JOUR = 864e5;
+  const iso = d => { const z = new Date(d); z.setMinutes(z.getMinutes() - z.getTimezoneOffset()); return z.toISOString().slice(0, 10); };
+  const dt = s => new Date(s + "T12:00:00");
+  const jolie = s => dt(s).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const auj = () => iso(new Date());
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = A => { try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {} };
+  const annee = () => { const n = new Date(), y = n.getMonth() >= 7 ? n.getFullYear() : n.getFullYear() - 1; return [y + "-09-01", (y + 1) + "-06-12"]; };
+  const poids = u => u.lessons.length;
+  // dates par défaut : le programme réparti dans l'ordre du parcours, au prorata du nombre de leçons
+  const defauts = (deb, fin) => {
+    const tot = U.reduce((a, u) => a + poids(u), 0), t0 = dt(deb).getTime(), d = dt(fin).getTime() - t0, o = {};
+    let c = 0; U.forEach(u => { c += poids(u); o[u.id] = iso(t0 + d * c / tot); }); return o;
+  };
+  function etat() {
+    const A = load(), [d0, f0] = annee();
+    A.deb = A.deb || d0; A.fin = A.fin || f0; A.fait = A.fait || {};
+    if (!A.plan) A.plan = defauts(A.deb, A.fin);
+    return A;
+  }
+  // courbe prévue : part du programme qui devrait être faite à la date t (chaque chapitre avance entre la date prévue du précédent et la sienne)
+  function courbe(A) {
+    const L = U.filter(u => A.plan[u.id]).map(u => ({ w: poids(u), e: dt(A.plan[u.id]).getTime() })).sort((a, b) => a.e - b.e);
+    const tot = L.reduce((a, x) => a + x.w, 0) || 1, t0 = dt(A.deb).getTime();
+    let prev = t0; L.forEach(x => { x.s = Math.min(prev, x.e); prev = x.e; });
+    return t => L.reduce((a, x) => a + x.w * (t >= x.e ? 1 : t <= x.s ? 0 : (t - x.s) / (x.e - x.s)), 0) / tot;
+  }
+  function render() {
+    const A = etat(), plan = courbe(A), now = dt(auj()).getTime();
+    $("avdeb").value = A.deb; $("avfin").value = A.fin;
+    const comptes = U.filter(u => A.plan[u.id]), tot = comptes.reduce((a, u) => a + poids(u), 0) || 1;
+    const fait = comptes.filter(u => A.fait[u.id]).reduce((a, u) => a + poids(u), 0) / tot, prevu = plan(now);
+    // date à laquelle le plan prévoyait d'en être là où j'en suis → écart en jours
+    const t0 = dt(A.deb).getTime(), t1 = Math.max(dt(A.fin).getTime(), ...comptes.map(u => dt(A.plan[u.id]).getTime()));
+    let lo = t0 - 400 * JOUR, hi = t1;
+    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (plan(m) < fait) lo = m; else hi = m; }
+    const ecart = fait >= 1 ? Math.max(0, (t1 - now) / JOUR) : fait <= 0 ? Math.min(0, (t0 - now) / JOUR) : (hi - now) / JOUR, sem = Math.round(Math.abs(ecart) / 7);
+    const nF = comptes.filter(u => A.fait[u.id]).length, pc = x => Math.round(100 * x) + " %";
+    const retard = comptes.filter(u => !A.fait[u.id] && dt(A.plan[u.id]).getTime() < now);
+    let cls, txt;
+    if (now < t0 && !nF) { cls = "ok"; txt = "🗓️ L'année n'a pas encore commencé"; }
+    else if (fait >= 1) { cls = "av"; txt = "🏁 Programme terminé !"; }
+    else if (sem < 1) { cls = "ok"; txt = "🟢 Dans les temps"; }
+    else if (ecart > 0) { cls = "av"; txt = `🚀 En avance d'environ ${sem} semaine${sem > 1 ? "s" : ""}`; }
+    else { cls = "re"; txt = `🐢 En retard d'environ ${sem} semaine${sem > 1 ? "s" : ""}`; }
+    $("avst").className = "avst " + cls;
+    $("avst").innerHTML = `<b class="big">${txt}</b>${nF} chapitre${nF > 1 ? "s" : ""} fait${nF > 1 ? "s" : ""} sur ${comptes.length} : ${pc(fait)} du programme. Prévu à cette date : ${pc(prevu)}.`
+      + (retard.length ? ` <span class="ko">${retard.length} chapitre${retard.length > 1 ? "s" : ""} aurai${retard.length > 1 ? "ent" : "t"} dû être fini${retard.length > 1 ? "s" : ""}.</span>` : "");
+    // frise : prévu / fait, mois de l'année, repère d'aujourd'hui
+    const span = t1 - t0 || 1, x = t => Math.max(0, Math.min(100, 100 * (t - t0) / span)), mois = [];
+    for (let m = new Date(t0); m.getTime() <= t1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) if (m.getTime() >= t0) mois.push(m);
+    const ici = now >= t0 && now <= t1 ? `<div class="now" style="left:calc(54px + (100% - 54px) * ${x(now) / 100})" aria-hidden="true"><span>aujourd'hui</span></div>` : "";
+    $("avf").innerHTML = `<div class="mo" aria-hidden="true">${mois.map(m => `<span style="left:${x(m.getTime())}%">${m.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}</span>`).join("")}</div>`
+      + `<span class="lb" style="top:22px">Prévu</span><div class="bar p" role="img" aria-label="Prévu à cette date : ${pc(prevu)}"><i style="width:${100 * prevu}%"></i></div>`
+      + `<span class="lb" style="top:46px">Fait</span><div class="bar f" role="img" aria-label="Fait : ${pc(fait)}"><i style="width:${100 * fait}%"></i></div>` + ici;
+    // la suite : les prochains chapitres à faire
+    const suite = comptes.filter(u => !A.fait[u.id]).sort((a, b) => A.plan[a.id] < A.plan[b.id] ? -1 : 1).slice(0, 3);
+    $("avnext").innerHTML = suite.length ? `<p style="margin:0 0 4px;font-weight:800">À faire ensuite : ${suite.map(u => `${esc(u.title)} <span style="color:var(--mute)">(pour le ${jolie(A.plan[u.id])})</span>`).join(" · ")}</p>` : "";
+    // la liste, groupée par thème du programme
+    $("avl").innerHTML = GOAT_THEMES.filter(t => !t.soon).map(t => `<li style="border:0;padding:0"><h3 class="avth">${t.e} ${esc(t.t)}</h3></li>` + t.units.map(id => {
+      const i = U.findIndex(u => u.id === id); if (i < 0) return ""; const u = U[i], p = A.plan[id], f = A.fait[id];
+      let et = "";
+      if (f && p) { const d = Math.round((dt(f) - dt(p)) / JOUR); et = d > 3 ? `<span class="et re">✅ fait ${Math.round(d / 7) >= 1 ? Math.round(d / 7) + " sem." : d + " j"} après la date prévue</span>` : `<span class="et ok">✅ fait à temps</span>`; }
+      else if (f) et = `<span class="et ok">✅ fait</span>`;
+      else if (p && dt(p).getTime() < now) et = `<span class="et re">⏳ en retard (prévu le ${jolie(p)})</span>`;
+      else if (p) et = `<span class="et">à venir · ${jolie(p)}</span>`;
+      else et = `<span class="et">non prévu</span>`;
+      return `<li class="${f ? "fait" : ""}"><label class="ck"><input type="checkbox" data-av="${id}"${f ? " checked" : ""}><span>Étape ${i + 1} · ${esc(u.title)}</span></label>`
+        + `<label class="dt">Prévu pour le<input type="date" data-avp="${id}" value="${p || ""}"></label>`
+        + (f ? `<label class="dt">Fait le<input type="date" data-avf="${id}" value="${f}"></label>` : "") + et + `</li>`;
+    }).join("")).join("");
+  }
+  const maj = fn => { const A = etat(); fn(A); save(A); render(); };
+  $("avl").addEventListener("change", e => {
+    const el = e.target, focus = el.dataset.av ? `[data-av="${el.dataset.av}"]` : null;
+    if (el.dataset.av) maj(A => { if (el.checked) A.fait[el.dataset.av] = auj(); else delete A.fait[el.dataset.av]; });
+    else if (el.dataset.avp) maj(A => { if (el.value) A.plan[el.dataset.avp] = el.value; else delete A.plan[el.dataset.avp]; });
+    else if (el.dataset.avf) maj(A => { A.fait[el.dataset.avf] = el.value || auj(); });
+    if (focus) { const n = $("avl").querySelector(focus); if (n) n.focus(); }
+  });
+  $("avdeb").onchange = $("avfin").onchange = () => maj(A => {
+    const deb = $("avdeb").value || A.deb, fin = $("avfin").value || A.fin;
+    // les dates prévues restées par défaut suivent le nouveau calendrier
+    const vieux = defauts(A.deb, A.fin), neuf = defauts(deb, fin);
+    U.forEach(u => { if (A.plan[u.id] === vieux[u.id]) A.plan[u.id] = neuf[u.id]; });
+    A.deb = deb; A.fin = fin;
+  });
+  $("avre").onclick = () => { if (confirm("Remplacer toutes les dates prévues par une répartition sur l'année ? Les chapitres cochés restent cochés.")) maj(A => { A.plan = defauts(A.deb, A.fin); }); };
+  $("avp").onclick = () => { document.body.classList.add("pa"); print(); document.body.classList.remove("pa"); };
+  render();
 }
 $("progp").onclick = () => { document.body.classList.add("pp"); print(); document.body.classList.remove("pp"); };
 { const rs0 = renderSuivi; renderSuivi = function () { rs0(); renderProg(); }; }

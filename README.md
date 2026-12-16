@@ -270,6 +270,12 @@ La page `/histoire/` a 4 chapitres : `#frise` (36 événements filtrables par p�
 `engine/programme.js` liste les contenus du programme de 1ère (BO spécial n° 1 du 22 janvier 2019) et, pour chacun, les étapes et les pages de l'appli.
 L'Espace prof l'affiche dans « 📋 Couverture du programme officiel », avec la part des leçons faites par les élèves du tableau de suivi. La section s'imprime seule.
 
+## Mon avancement (Espace prof)
+
+La section « 📅 Mon avancement dans le programme » donne à chaque étape du parcours une date prévue (répartie par défaut de septembre
+à mi-juin selon le nombre de leçons, modifiable) ; la prof coche les chapitres faits. La part faite est comparée à la courbe prévue :
+l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage : `localStorage["prof-avancement"]` = `{deb, fin, plan:{id:date}, fait:{id:date}}`.
+
 ## Ergonomie sur téléphone
 
 - **Reprendre** : le parcours et l'accueil ont un gros bouton qui ouvre directement la prochaine leçon
