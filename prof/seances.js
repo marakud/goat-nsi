@@ -1,0 +1,408 @@
+/* GOAT NSI · Espace prof : onglets, séances (préparer, projeter, imprimer, cahier de textes),
+   dossier d'inspection et sauvegarde des données.
+   Chargé après le script de prof/index.html : utilise U, $, esc, BASE, DATE, today, toast, loadS, fN, renderProg et window.AV. */
+"use strict";
+(() => {
+const P = window.GOAT_PROGRAMME || [], TH = (window.GOAT_THEMES || []).filter(t => !t.soon);
+const SKEY = "prof-seances", IKEY = "prof-ident";
+const BLOCS = { accroche: "🎬 Accroche", cours: "📖 Cours", exos: "✍️ Exercices", projet: "🛠️ Projet", eval: "📝 Évaluation", bilan: "🏁 Bilan" };
+const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const txt = (v, n) => String(v ?? "").slice(0, n);
+const nb = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v)) || 0));
+const chemin = p => typeof p === "string" && /^\/(?!\/)/.test(p) ? p.slice(0, 300) : null;   // seulement des liens internes à l'appli
+const uOf = id => U.find(u => u.id === id);
+const thOf = id => TH.find(t => t.units.includes(id));
+// tout ce qui est lu (y compris d'un fichier importé) est remis au bon type
+function propre(s) {
+  if (!s || typeof s !== "object" || !DATE.test(s.date)) return null;
+  return {
+    id: txt(s.id, 12).replace(/[^a-z0-9]/gi, "") || id6(), date: s.date, h: /^\d\d:\d\d$/.test(s.h) ? s.h : "",
+    duree: nb(s.duree, 600) || 60, titre: txt(s.titre, 120), u: (Array.isArray(s.u) ? s.u : []).filter(id => uOf(id)).slice(0, 3),
+    c: (Array.isArray(s.c) ? s.c : []).map(Number).filter(i => Number.isInteger(i) && P[i]),
+    blocs: (Array.isArray(s.blocs) ? s.blocs : []).slice(0, 20).map(b => ({ k: BLOCS[b && b.k] ? b.k : "cours", m: nb(b && b.m, 600), t: txt(b && b.t, 1500),
+      r: (Array.isArray(b && b.r) ? b.r : []).slice(0, 12).map(r => Array.isArray(r) && chemin(r[1]) ? [txt(r[0], 120), chemin(r[1])] : null).filter(Boolean) })),
+    afaire: txt(s.afaire, 1500), fin: !!s.fin, fait: !!s.fait
+  };
+}
+const loadSe = () => { const L = lire(SKEY, []); return (Array.isArray(L) ? L : []).map(propre).filter(Boolean); };
+const saveSe = L => ecrire(SKEY, L);
+const trie = L => L.sort((a, b) => (a.date + a.h).localeCompare(b.date + b.h));
+const jour = s => { const t = new Date(s + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); return t[0].toUpperCase() + t.slice(1); };
+const jourC = s => new Date(s + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+const hm = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? String(m % 60).padStart(2, "0") : ""}` : `${m} min`;
+const id6 = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+const minProjet = s => s.blocs.filter(b => b.k === "projet").reduce((a, b) => a + b.m, 0);
+const plusJours = (s, n) => { const d = new Date(s + "T12:00"); d.setDate(d.getDate() + n); return AV.iso(d); };
+
+// ================= ONGLETS =================
+const TABS = ["classe", "seances", "avance", "ressources"];
+window.onglet = (t, focus) => {
+  if (!TABS.includes(t)) t = "classe";
+  TABS.forEach(x => { const on = x === t, b = $("t-" + x); b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $("p-" + x).hidden = !on; });
+  ecrire("prof-onglet", t);
+  if (t === "avance") renderDossier();
+  if (t === "seances") renderSeances();
+  if (focus) $("t-" + t).focus();
+};
+const tabs = document.querySelector(".tabs");
+tabs.addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  onglet(b.dataset.tab);
+  const y = tabs.getBoundingClientRect().top + scrollY - document.querySelector(".top").offsetHeight - 6;
+  if (scrollY > y) scrollTo({ top: y });
+});
+tabs.addEventListener("keydown", e => {
+  const i = TABS.indexOf(document.activeElement.dataset.tab); if (i < 0) return;
+  const d = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: TABS.length - 1 - i }[e.key]; if (d === undefined) return;
+  e.preventDefault(); onglet(TABS[(i + d + TABS.length) % TABS.length], true);
+});
+const toph = () => document.documentElement.style.setProperty("--toph", document.querySelector(".top").offsetHeight + "px");
+toph(); addEventListener("resize", toph);
+
+// ================= RESSOURCES DE L'APPLI =================
+function ideesClasse() {
+  const ID = window.GOAT_IDEES || {}, T = {};
+  Object.values(loadS()).forEach(x => Object.keys(x.o.i || {}).forEach(k => T[k] = (T[k] || 0) + 1));
+  return Object.entries(T).filter(([k]) => ID[k]).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ k, n, t: ID[k].t, v: ID[k].v }));
+}
+function ressources(s) {
+  const R = [];
+  s.u.map(uOf).filter(Boolean).forEach(u => {
+    u.lessons.forEach((l, li) => R.push([`Leçon ${li + 1} : ${l.title}`, `/parcours/?lecon=${u.id}-${li + 1}`]));
+    if (u.mission) R.push([`Animation : ${u.title}`, u.mission]);
+    R.push([`Carte mentale : ${u.title}`, `/cartes/#${u.id}`], [`Fiche de révision : ${u.title}`, `/fiches/#${u.id}`],
+      [`Veille de DS : ${u.title}`, `/parcours/?veille=${u.id}`], [`Évaluation blanche : ${u.title}`, `/parcours/?eval=${s.id}&etapes=${u.id}`]);
+  });
+  ideesClasse().slice(0, 8).forEach(x => R.push([`Idée fausse : « ${x.t} »`, `/parcours/?idee=${x.k}`]));
+  R.push(["⭐ Défi du jour", "/parcours/?defi"], ["🐍 Python (bac à sable)", "/python/"], ["📊 Mon bilan (code de suivi)", "/bilan/"]);
+  return R;
+}
+const contenusDe = uid => P.map((x, i) => x.u.includes(uid) ? i : -1).filter(i => i >= 0);
+
+// ================= LA SÉANCE SUIVANTE, PROPOSÉE =================
+function suivante() {
+  const A = AV.etat(), L = trie(loadSe()), der = L[L.length - 1], t = today();
+  let uid = der && der.u[0] && !der.fin && !A.fait[der.u[0]] ? der.u[0] : null;
+  if (!uid) {
+    const reste = U.filter(u => !A.fait[u.id] && !L.some(s => s.fin && s.u.includes(u.id)));
+    reste.sort((a, b) => (A.plan[a.id] || "9999") < (A.plan[b.id] || "9999") ? -1 : (A.plan[a.id] || "9999") > (A.plan[b.id] || "9999") ? 1 : U.indexOf(a) - U.indexOf(b));
+    uid = (reste[0] || U[0]).id;
+  }
+  const u = uOf(uid), duree = der ? der.duree : 120, long = duree >= 90;
+  const avant = L.filter(s => s.u.includes(uid));
+  const vus = new Set(avant.flatMap(s => s.blocs.flatMap(b => b.r.map(r => r[1]))));
+  const lec = u.lessons.map((l, li) => [`Leçon ${li + 1} : ${l.title}`, `/parcours/?lecon=${u.id}-${li + 1}`]).filter(r => !vus.has(r[1]));
+  const prises = lec.slice(0, long ? 3 : 2), apres = lec.slice(prises.length);
+  const id = id6(), idee = ideesClasse()[0], dernier = der && der.date >= t ? plusJours(der.date, 1) : t;
+  const blocs = [];
+  blocs.push({ k: "accroche", m: long ? 10 : 5, t: idee ? `Question flash sur une erreur fréquente de la classe : « ${idee.t} ». Ce qui est vrai : ${idee.v}` : avant.length ? `Rappel de la séance précédente : ${avant[avant.length - 1].titre}.` : `Pourquoi apprendre « ${u.title} » ? Une situation concrète pour lancer le chapitre.`, r: idee ? [[`Idée fausse : « ${idee.t} »`, `/parcours/?idee=${idee.k}`]] : [] });
+  if (prises.length) {
+    blocs.push({ k: "cours", m: long ? 25 : 15, t: avant.length ? "Reprise des notions, puis nouvelle notion avec l'animation. Trace écrite à partir de la carte mentale." : "Découverte avec l'animation projetée, puis trace écrite à partir de la carte mentale.", r: [u.mission ? [`Animation : ${u.title}`, u.mission] : null, [`Carte mentale : ${u.title}`, `/cartes/#${u.id}`]].filter(Boolean) });
+    blocs.push({ k: "exos", m: long ? 45 : 35, t: "Leçons de l'appli en autonomie (QR codes au tableau). Aide individualisée pour ceux qui bloquent ; les plus rapides prennent la leçon suivante.", r: prises });
+  } else {
+    blocs.push({ k: "exos", m: long ? 30 : 25, t: "Révision de l'étape : veille de DS (les erreurs de chacun d'abord).", r: [[`Veille de DS : ${u.title}`, `/parcours/?veille=${u.id}`], [`Fiche de révision : ${u.title}`, `/fiches/#${u.id}`]] });
+    blocs.push({ k: "eval", m: long ? 40 : 25, t: "Évaluation blanche sur l'étape (même sujet pour toute la classe, note sur 20).", r: [[`Évaluation blanche : ${u.title}`, `/parcours/?eval=${id}&etapes=${u.id}`]] });
+  }
+  if (long) blocs.push({ k: "projet", m: 30, t: "Projet en binôme : avancement, point d'étape avec chaque groupe.", r: [] });
+  blocs.push({ k: "bilan", m: 5 + (long ? 5 : 0), t: "Ce qu'il faut retenir (3 phrases au tableau). Travail à faire annoncé.", r: [] });
+  const s = propre({ id, date: dernier, duree, titre: u.title + (avant.length ? " (suite)" : ""), u: [uid], c: contenusDe(uid), blocs,
+    afaire: apres.length ? `Faire dans GOAT NSI : ${apres.slice(0, 2).map(r => r[0]).join(" ; ")}.` : `Réviser avec la fiche de l'étape « ${u.title} ».`, fin: !apres.length && !prises.length });
+  return s;
+}
+
+// ================= LISTE DES SÉANCES =================
+function carte(s) {
+  const u = uOf(s.u[0]), passe = !s.fait && s.date < today(), tot = s.blocs.reduce((a, b) => a + b.m, 0);
+  return `<article class="sc${s.fait ? " fait" : ""}" style="--c:${u ? u.color : "var(--violet)"}" aria-label="Séance du ${jourC(s.date)} : ${esc(s.titre || "sans titre")}">
+    <div class="sh"><b>${esc(s.titre || "Séance sans titre")}</b><span class="sd">${jour(s.date)}${s.h ? " · " + s.h : ""} · ${hm(s.duree)}</span>${s.fait ? '<span class="pill ok">✅ Faite</span>' : passe ? '<span class="pill re">Date passée : faite ?</span>' : ""}${s.fin ? '<span class="pill">🏁 Fin du chapitre</span>' : ""}</div>
+    ${s.blocs.length ? `<ol>${s.blocs.map(b => `<li>${BLOCS[b.k]} · ${b.m} min${b.r.length ? ` · ${b.r.length} ressource${b.r.length > 1 ? "s" : ""}` : ""}</li>`).join("")}</ol>` : ""}
+    ${tot && tot !== s.duree ? `<p style="margin:0;font-size:14px;font-weight:700" class="ko">Le déroulé fait ${hm(tot)} pour une séance de ${hm(s.duree)}.</p>` : ""}
+    <div class="sbar"><button type="button" class="sbtn go" data-s="tab" data-id="${s.id}">▶ Projeter</button><button type="button" data-s="edit" data-id="${s.id}">✏️ Modifier</button><button type="button" data-s="fiche" data-id="${s.id}">🖨️ Fiche</button><button type="button" data-s="cdt" data-id="${s.id}">📋 Cahier de textes</button>${s.fait ? `<button type="button" data-s="defait" data-id="${s.id}">↩ Pas faite</button>` : `<button type="button" data-s="fait" data-id="${s.id}">✅ Faite</button>`}<button type="button" data-s="dup" data-id="${s.id}">⧉ Dupliquer</button></div></article>`;
+}
+function renderSeances() {
+  const L = trie(loadSe()), avenir = L.filter(s => !s.fait), faites = L.filter(s => s.fait).reverse();
+  const h = faites.reduce((a, s) => a + s.duree, 0), last = lire("prof-sauve", "");
+  $("slist").innerHTML = (avenir.length ? `<h3 class="sgrp">À venir (${avenir.length})</h3>${avenir.map(carte).join("")}`
+      : `<p style="font-weight:700;margin:8px 0">Aucune séance prévue. Touche <b>✨ Préparer la séance suivante</b> : l'appli te propose un déroulé à partir de ton avancement et des erreurs de ta classe. Tu modifies ce que tu veux.</p>`)
+    + (faites.length ? `<details class="sfaites"><summary class="sgrp" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Faites (${faites.length}) · ${hm(h)}</summary>${faites.map(carte).join("")}</details>` : "")
+    + (L.length && (!last || (Date.now() - new Date(last + "T12:00")) / 864e5 > 30) ? `<p style="font-weight:700;margin:10px 0 0">💾 ${last ? "Dernière sauvegarde il y a plus d'un mois." : "Tes séances ne sont pas encore sauvegardées."} <button type="button" class="sbtn" id="gosauve">Sauvegarder</button></p>` : "");
+  const g = $("gosauve"); if (g) g.onclick = () => { onglet("ressources"); $("bexp").focus(); };
+}
+$("slist").addEventListener("click", e => {
+  const b = e.target.closest("[data-s]"); if (!b) return;
+  const L = loadSe(), s = L.find(x => x.id === b.dataset.id); if (!s) return;
+  const a = b.dataset.s;
+  if (a === "edit") editer(s);
+  else if (a === "tab") tableau(s);
+  else if (a === "fiche") imprimer(ficheHtml(s));
+  else if (a === "cdt") montrerCdt(s);
+  else if (a === "dup") { const c = propre(Object.assign({}, s, { id: id6(), date: today() > s.date ? today() : plusJours(s.date, 7), fait: false })); editer(c, true); }
+  else if (a === "fait" || a === "defait") {
+    s.fait = a === "fait"; saveSe(L);
+    if (s.fait && s.fin && s.u[0]) { const A = AV.etat(); if (!A.fait[s.u[0]]) { A.fait[s.u[0]] = s.date; AV.save(A); AV.render(); toast(`✅ Séance faite · « ${uOf(s.u[0]).title} » cochée dans ton avancement`); } else toast("✅ Séance faite"); }
+    else toast(s.fait ? "✅ Séance faite" : "Séance remise à faire");
+    renderSeances(); renderProg(); const n = $("slist").querySelector(`[data-id="${s.id}"][data-s="${s.fait ? "defait" : "fait"}"]`); if (n) n.focus();
+  }
+});
+$("snext").onclick = () => editer(suivante(), true);
+$("snew").onclick = () => editer(propre({ id: id6(), date: today(), duree: 120, blocs: [{ k: "cours", m: 60 }, { k: "exos", m: 60 }] }), true);
+
+// ================= ÉDITEUR DE SÉANCE =================
+document.body.insertAdjacentHTML("beforeend", `<dialog class="ed" id="sed" aria-labelledby="sedt"><h2 id="sedt">Séance</h2><div id="sedb"></div></dialog>
+<dialog class="ed" id="cdtd" aria-labelledby="cdtt"><h2 id="cdtt">📋 Cahier de textes</h2><p style="margin:0 0 6px;font-weight:700">À coller dans Pronote (ou l'ENT). Modifie-le si besoin avant de copier.</p><label for="cdtx" class="sr">Texte du cahier de textes</label><textarea id="cdtx" style="width:100%;min-height:260px;font:600 15px/1.45 Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)"></textarea><div class="sbar" style="justify-content:flex-end"><button type="button" id="cdtx2">Fermer</button><button type="button" class="go" id="cdtc">Copier</button></div></dialog>`);
+let D = null, neuve = false;
+function editer(s, nouvelle) { D = JSON.parse(JSON.stringify(s)); neuve = !!nouvelle; $("sedt").textContent = nouvelle ? "Nouvelle séance" : "Modifier la séance"; formulaire(); $("sed").showModal(); $("sedb").scrollTop = 0; }
+function optUnites(sel) {
+  return `<option value="">— aucune —</option>` + TH.map(t => `<optgroup label="${esc(t.t)}">${t.units.map(uOf).filter(Boolean).map(u => `<option value="${u.id}"${u.id === sel ? " selected" : ""}>Étape ${U.indexOf(u) + 1} · ${esc(u.title)}</option>`).join("")}</optgroup>`).join("");
+}
+function formulaire() {
+  $("sedb").innerHTML = `<div class="sf">
+    <label>Date<input type="date" id="fdate" value="${D.date}" required></label>
+    <label>Heure<input type="time" id="fh" value="${D.h}"></label>
+    <label>Durée (minutes)<input type="number" id="fdur" min="15" max="600" step="5" value="${D.duree}"></label>
+    <label class="w">Titre<input id="ftit" maxlength="120" value="${esc(D.titre)}" placeholder="ex. Les listes (suite)"></label>
+    <label class="w">Étape du parcours travaillée<select id="funit">${optUnites(D.u[0])}</select></label></div>
+    <h3 class="sgrp" id="fbol">Contenus du programme officiel</h3><div class="bo" id="fbo" role="group" aria-labelledby="fbol"></div>
+    <h3 class="sgrp">Déroulé</h3><div id="fblk"></div><p class="tot" id="ftot" role="status"></p>
+    <div class="sbar"><button type="button" id="fadd">+ Ajouter une phase</button></div>
+    <div class="sf"><label class="w">Travail à faire<textarea id="faf" maxlength="1500">${esc(D.afaire)}</textarea></label>
+    <label class="w" style="flex-direction:row;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="ffin" style="width:24px;height:24px;min-height:0;flex:none;accent-color:var(--violet)"${D.fin ? " checked" : ""}> Le chapitre est terminé à la fin de cette séance</label></div>
+    <div class="sbar" style="justify-content:space-between;margin-top:14px">${neuve ? "<span></span>" : `<button type="button" id="fdel">🗑 Supprimer</button>`}<span class="sbar" style="margin:0"><button type="button" id="fann">Annuler</button><button type="button" class="go" id="fok">Enregistrer</button></span></div>`;
+  formBo(); formBlocs();
+  $("fdate").onchange = e => D.date = e.target.value;
+  $("fh").onchange = e => D.h = e.target.value;
+  $("fdur").oninput = e => { D.duree = nb(e.target.value, 600); total(); };
+  $("ftit").oninput = e => D.titre = e.target.value;
+  $("faf").oninput = e => D.afaire = e.target.value;
+  $("ffin").onchange = e => D.fin = e.target.checked;
+  $("funit").onchange = e => {
+    const avant = D.u[0]; D.u = e.target.value ? [e.target.value] : [];
+    if (D.u[0]) { if (!D.c.length || D.c.every(i => avant && P[i].u.includes(avant))) D.c = contenusDe(D.u[0]); if (!D.titre || (avant && D.titre.startsWith(uOf(avant).title))) { D.titre = uOf(D.u[0]).title; $("ftit").value = D.titre; } }
+    formBo(); formBlocs();
+  };
+  $("fadd").onclick = () => { D.blocs.push({ k: "exos", m: 15, t: "", r: [] }); formBlocs(); const z = $("fblk").querySelectorAll("select[data-f=k]"); z[z.length - 1].focus(); };
+  $("fann").onclick = () => $("sed").close();
+  if ($("fdel")) $("fdel").onclick = () => { if (!confirm("Supprimer cette séance ?")) return; saveSe(loadSe().filter(x => x.id !== D.id)); $("sed").close(); renderSeances(); renderProg(); toast("Séance supprimée"); };
+  $("fok").onclick = () => {
+    if (!DATE.test(D.date)) { $("fdate").focus(); toast("Indique la date de la séance."); return; }
+    const s = propre(D), L = loadSe(), i = L.findIndex(x => x.id === s.id);
+    if (i >= 0) L[i] = s; else L.push(s);
+    saveSe(L); $("sed").close(); renderSeances(); renderProg(); toast("Séance enregistrée ✅");
+    const n = $("slist").querySelector(`[data-id="${s.id}"][data-s="edit"]`); if (n) n.focus();
+  };
+}
+function formBo() {
+  const uid = D.u[0], th = uid && thOf(uid);
+  const ordre = P.map((x, i) => i).sort((a, b) => (uid ? (P[b].u.includes(uid) - P[a].u.includes(uid)) || ((P[b].th === (th && th.id)) - (P[a].th === (th && th.id))) : 0) || a - b);
+  $("fbo").innerHTML = ordre.map(i => `<label><input type="checkbox" value="${i}"${D.c.includes(i) ? " checked" : ""}><span>${esc(P[i].c)}${uid && P[i].u.includes(uid) ? " ⭐" : ""}</span></label>`).join("");
+  $("fbo").onchange = e => { const i = +e.target.value; D.c = e.target.checked ? [...new Set([...D.c, i])] : D.c.filter(x => x !== i); };
+}
+function total() {
+  const t = D.blocs.reduce((a, b) => a + (nb(b.m, 600)), 0), ok = t === D.duree;
+  $("ftot").textContent = `Total du déroulé : ${hm(t)}${ok ? " ✅" : ` · séance de ${hm(D.duree)} (${t < D.duree ? "il reste " + hm(D.duree - t) : "dépasse de " + hm(t - D.duree)})`}`;
+  $("ftot").className = "tot" + (ok ? "" : " ko");
+}
+function formBlocs() {
+  const R = ressources(D);
+  $("fblk").innerHTML = D.blocs.map((b, i) => `<div class="blk" data-i="${i}">
+    <div class="r1"><label>Phase ${i + 1}<select data-f="k">${Object.entries(BLOCS).map(([k, t]) => `<option value="${k}"${k === b.k ? " selected" : ""}>${t}</option>`).join("")}</select></label>
+    <label>Minutes<input type="number" data-f="m" min="0" max="600" step="5" value="${b.m}"></label>
+    <button type="button" data-a="up" aria-label="Monter la phase ${i + 1}"${i ? "" : " disabled"}>↑</button><button type="button" data-a="down" aria-label="Descendre la phase ${i + 1}"${i < D.blocs.length - 1 ? "" : " disabled"}>↓</button><button type="button" data-a="rm" aria-label="Supprimer la phase ${i + 1}">✕</button></div>
+    <label>Activité, consigne<textarea data-f="t" maxlength="1500">${esc(b.t)}</textarea></label>
+    <div class="res">${b.r.map((r, j) => `<span>${esc(r[0])}<button type="button" data-a="rr" data-j="${j}" aria-label="Retirer ${esc(r[0])}">✕</button></span>`).join("")}
+    <select data-a="add" aria-label="Ajouter une ressource de l'appli à la phase ${i + 1}"><option value="">+ Ressource de l'appli (QR au tableau)…</option>${R.filter(r => !b.r.some(x => x[1] === r[1])).map(r => `<option value="${esc(r[1])}">${esc(r[0])}</option>`).join("")}</select></div></div>`).join("")
+    || `<p style="font-weight:700;margin:0">Aucune phase : ajoute la première.</p>`;
+  total();
+}
+$("sedb").addEventListener("input", e => { const el = e.target, blk = el.closest(".blk"); if (!blk || !el.dataset.f) return; const b = D.blocs[+blk.dataset.i]; if (el.dataset.f === "m") { b.m = nb(el.value, 600); total(); } else if (el.dataset.f === "t") b.t = el.value; });
+$("sedb").addEventListener("change", e => {
+  const el = e.target, blk = el.closest(".blk"); if (!blk) return; const i = +blk.dataset.i, b = D.blocs[i];
+  if (el.dataset.f === "k") b.k = el.value;
+  if (el.dataset.a === "add" && el.value) { const r = ressources(D).find(x => x[1] === el.value); if (r) b.r.push(r); formBlocs(); const s = $("fblk").querySelector(`[data-i="${i}"] select[data-a=add]`); if (s) s.focus(); }
+});
+$("sedb").addEventListener("click", e => {
+  const el = e.target.closest("button[data-a]"); if (!el) return; const blk = el.closest(".blk"), i = +blk.dataset.i;
+  const a = el.dataset.a; let f = null;
+  if (a === "rm") { D.blocs.splice(i, 1); f = `#fadd`; }
+  else if (a === "up" && i) { [D.blocs[i - 1], D.blocs[i]] = [D.blocs[i], D.blocs[i - 1]]; f = `[data-i="${i - 1}"] [data-a=up]`; }
+  else if (a === "down" && i < D.blocs.length - 1) { [D.blocs[i + 1], D.blocs[i]] = [D.blocs[i], D.blocs[i + 1]]; f = `[data-i="${i + 1}"] [data-a=down]`; }
+  else if (a === "rr") { D.blocs[i].r.splice(+el.dataset.j, 1); f = `[data-i="${i}"] select[data-a=add]`; }
+  formBlocs(); const n = f && ($("fblk").querySelector(f) || $("sedb").querySelector(f)); if (n && !n.disabled) n.focus(); else if (f) { const m = $("fblk").querySelector(`[data-i="${Math.max(0, i - 1)}"] select`); if (m) m.focus(); }
+});
+
+// ================= CAHIER DE TEXTES =================
+function cdt(s) {
+  const lignes = [`${jour(s.date)}${s.h ? " à " + s.h : ""} · ${hm(s.duree)} · NSI`, s.titre || "Séance", ""];
+  if (s.c.length) lignes.push("Programme : " + s.c.map(i => P[i].c).join(" ; ") + ".", "");
+  lignes.push("Fait en classe :");
+  s.blocs.forEach(b => lignes.push(`- ${BLOCS[b.k].replace(/^\S+\s/, "")} (${b.m} min)${b.t ? " : " + b.t : ""}`));
+  const liens = [...new Map(s.blocs.flatMap(b => b.r).map(r => [r[1], r])).values()];
+  if (liens.length) lignes.push("", "Ressources (GOAT NSI) :", ...liens.map(r => `- ${r[0]} : ${BASE}${r[1]}`));
+  if (s.afaire.trim()) lignes.push("", "Travail à faire : " + s.afaire.trim());
+  return lignes.join("\n");
+}
+function montrerCdt(s) { $("cdtx").value = cdt(s); $("cdtd").showModal(); }
+$("cdtx2").onclick = () => $("cdtd").close();
+$("cdtc").onclick = async () => { try { await navigator.clipboard.writeText($("cdtx").value); toast("Texte copié ✅"); } catch (e) { $("cdtx").select(); toast("Sélectionne le texte et copie-le."); } };
+
+// ================= MODE TABLEAU (vidéoprojecteur) =================
+let T = null;
+function dessineQR(cv, url) {
+  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(), g = cv.getContext("2d"), cell = Math.floor(cv.width / (n + 8)), off = Math.floor((cv.width - cell * n) / 2);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#22124f";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect(off + k * cell, off + r * cell, cell, cell);
+}
+const mmss = x => `${x < 0 ? "-" : ""}${Math.floor(Math.abs(x) / 60)}:${String(Math.abs(x) % 60).padStart(2, "0")}`;
+function tableau(s) {
+  if (!s.blocs.length) { toast("Ajoute d'abord des phases à la séance."); return; }
+  T = { s, i: 0, reste: s.blocs[0].m * 60, run: false, h: 0, retour: document.activeElement };
+  const d = document.createElement("div"); d.id = "tableau"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Mode tableau : " + (s.titre || "séance"));
+  document.body.append(d); document.body.style.overflow = "hidden";
+  try { if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); } catch (e) {}
+  phase(0);
+}
+function phase(i) {
+  const s = T.s, b = s.blocs[i]; T.i = i; T.reste = b.m * 60; T.run = false; clearInterval(T.h);
+  const d = $("tableau");
+  d.innerHTML = `<div class="tt"><h2>${esc(s.titre || "Séance")}</h2><button type="button" id="tprev" aria-label="Phase précédente"${i ? "" : " disabled"}>◀</button><button type="button" class="go" id="tgo">▶ Démarrer</button><button type="button" id="tnext" aria-label="Phase suivante"${i < s.blocs.length - 1 ? "" : " disabled"}>▶▶</button><button type="button" id="tx">✕ Fermer</button></div>
+    <div class="ph" aria-hidden="true">${s.blocs.map((x, j) => `<span class="${j === i ? "on" : ""}">${BLOCS[x.k]} · ${x.m}′</span>`).join("")}</div>
+    <p style="margin:0;font:800 22px Nunito,sans-serif">${BLOCS[b.k]} · phase ${i + 1} sur ${s.blocs.length}</p>
+    <div class="chrono" id="tch" role="timer" aria-live="off">${mmss(T.reste)}</div>
+    ${b.t ? `<p class="cons">${esc(b.t)}</p>` : ""}
+    ${b.r.length ? `<div class="qrs">${b.r.map((r, j) => `<figure><canvas width="480" height="480" data-q="${j}" role="img" aria-label="QR code : ${esc(r[0])}"></canvas><figcaption>${esc(r[0])}<small>${esc(BASE + r[1])}</small></figcaption></figure>`).join("")}</div>` : ""}`;
+  d.querySelectorAll("canvas[data-q]").forEach(cv => dessineQR(cv, BASE + b.r[+cv.dataset.q][1]));
+  $("tprev").onclick = () => phase(T.i - 1); $("tnext").onclick = () => phase(T.i + 1);
+  $("tgo").onclick = marche; $("tx").onclick = fermerTableau;
+  $("tgo").focus();
+}
+function marche() {
+  T.run = !T.run; $("tgo").textContent = T.run ? "⏸ Pause" : "▶ Reprendre"; clearInterval(T.h);
+  if (T.run) T.h = setInterval(() => { T.reste--; const c = $("tch"); if (!c) return clearInterval(T.h); c.textContent = mmss(T.reste); c.classList.toggle("fin", T.reste <= 0); }, 1000);
+}
+function fermerTableau() {
+  if (!T) return; clearInterval(T.h); const r = T.retour; T = null;
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  $("tableau").remove(); document.body.style.overflow = ""; if (r && r.focus) r.focus();
+}
+document.addEventListener("keydown", e => {
+  if (!T) return;
+  if (e.key === "Escape") { e.preventDefault(); fermerTableau(); }
+  else if (e.key === "ArrowRight" && T.i < T.s.blocs.length - 1) phase(T.i + 1);
+  else if (e.key === "ArrowLeft" && T.i) phase(T.i - 1);
+  else if (e.key === "Tab") { const f = [...$("tableau").querySelectorAll("button:not([disabled])")]; const k = f.indexOf(document.activeElement); if (e.shiftKey && k <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && k === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+});
+document.addEventListener("fullscreenchange", () => { if (T && !document.fullscreenElement && $("tableau")) {/* on reste dans le mode tableau, en fenêtre */} });
+
+// ================= IMPRESSION =================
+function imprimer(html) { $("printz").innerHTML = html; document.body.classList.add("pz"); print(); document.body.classList.remove("pz"); }
+const ident = () => Object.assign({ nom: "", etab: "", cl: "" }, lire(IKEY, {}));
+function ficheHtml(s) {
+  const I = ident(), u = uOf(s.u[0]);
+  return `<h1>${esc(s.titre || "Séance")}</h1><p class="meta">${esc([I.nom, I.etab, I.cl].filter(Boolean).join(" · "))}${I.nom || I.etab || I.cl ? "<br>" : ""}NSI Première · ${jour(s.date)}${s.h ? " à " + s.h : ""} · durée ${hm(s.duree)}${u ? ` · étape « ${esc(u.title)} »` : ""}</p>`
+    + (s.c.length ? `<h2>Programme officiel</h2><ul>${s.c.map(i => `<li>${esc(P[i].c)}</li>`).join("")}</ul>` : "")
+    + `<h2>Déroulé</h2><table><thead><tr><th>Durée</th><th>Phase</th><th>Activité</th><th>Ressources</th></tr></thead><tbody>${s.blocs.map(b => `<tr><td>${b.m} min</td><td>${BLOCS[b.k].replace(/^\S+\s/, "")}</td><td>${esc(b.t)}</td><td>${b.r.map(r => `${esc(r[0])}<br><small>${esc(BASE + r[1])}</small>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`
+    + (s.afaire.trim() ? `<h2>Travail à faire</h2><p>${esc(s.afaire)}</p>` : "")
+    + `<h2>Bilan de la séance (après coup)</h2><p style="min-height:3cm;border:1px solid #888;border-radius:6px"></p>`;
+}
+
+// ================= DOSSIER D'INSPECTION =================
+function statut(i, A, L) {
+  const x = P[i], F = L.filter(s => s.fait && s.c.includes(i)), Pv = L.filter(s => !s.fait && s.c.includes(i));
+  const faits = x.u.filter(id => A.fait[id]), dates = F.map(s => s.date).sort();
+  if (x.u.length && faits.length === x.u.length) return { k: "ok", t: "✅ Traité", d: [...faits.map(id => A.fait[id]), ...dates].sort().pop(), F };
+  if (F.length || faits.length) return { k: "cours", t: "🟡 Commencé", d: dates[dates.length - 1] || faits.map(id => A.fait[id]).sort().pop(), F };
+  const prevu = x.u.map(id => A.plan[id]).filter(Boolean).sort()[0];
+  if (Pv.length) return { k: "prevu", t: "🗓️ Séance prévue", d: Pv.map(s => s.date).sort()[0], F };
+  return { k: "avenir", t: "À venir", d: prevu, F };
+}
+window.statutHtml = i => { const z = statut(i, AV.etat(), loadSe()); return `<span class="pill${z.k === "ok" ? " ok" : ""}">${z.t}</span>${z.d ? `<br><small style="font-weight:700;color:var(--mute)">${z.k === "avenir" ? "prévu " : ""}${new Date(z.d + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small>` : ""}`; };
+function trimestres(A) {
+  const y = +A.deb.slice(0, 4);
+  return [["1er trimestre", A.deb, `${y}-11-30`], ["2e trimestre", `${y}-12-01`, `${y + 1}-02-${(y + 1) % 4 ? 28 : 29}`], ["3e trimestre", `${y + 1}-03-01`, A.fin > `${y + 1}-03-01` ? A.fin : `${y + 1}-07-15`]];
+}
+function bilan() {
+  AV.render();
+  const A = AV.etat(), L = trie(loadSe()), F = L.filter(s => s.fait);
+  const comptes = U.filter(u => A.plan[u.id]), tot = comptes.reduce((a, u) => a + AV.poids(u), 0) || 1;
+  const fait = comptes.filter(u => A.fait[u.id]).reduce((a, u) => a + AV.poids(u), 0) / tot, prevu = AV.courbe(A)(AV.dt(AV.auj()).getTime());
+  const min = F.reduce((a, s) => a + s.duree, 0), proj = F.reduce((a, s) => a + minProjet(s), 0);
+  const st = P.map((x, i) => statut(i, A, L)), nOk = st.filter(z => z.k === "ok").length, nCours = st.filter(z => z.k === "cours").length;
+  const etat = ($("avst").querySelector("b") || {}).textContent || "";
+  const E = Object.values(loadS()).map(x => x.o);
+  return { A, L, F, fait, prevu, min, proj, st, nOk, nCours, etat, E };
+}
+const pc = x => Math.round(100 * x) + " %";
+function renderDossier() {
+  const I = ident();
+  $("idnom").value = I.nom; $("idetab").value = I.etab; $("idcl").value = I.cl;
+  const B = bilan(), pj = B.min ? B.proj / B.min : 0;
+  $("dsyn").innerHTML = `<div class="tiles">
+    <div class="st" style="--c:#5a2ee0"><small>Programme fait</small><b>${pc(B.fait)}</b></div>
+    <div class="st" style="--c:#2457c5"><small>Prévu à ce jour</small><b>${pc(B.prevu)}</b></div>
+    <div class="st" style="--c:#17793f"><small>Contenus traités</small><b>${B.nOk}/${P.length}</b></div>
+    <div class="st" style="--c:#8a6d00"><small>Heures (séances)</small><b>${hm(B.min).replace(" min", "′")}</b></div>
+    <div class="st" style="--c:${B.min && pj < .25 ? "#b3261e" : "#17793f"}"><small>Part projet</small><b>${B.min ? pc(pj) : "–"}</b></div></div>
+    <p style="margin:0 0 6px;font-weight:700">${esc(B.etat)}${B.nCours ? ` · ${B.nCours} contenu${B.nCours > 1 ? "s" : ""} commencé${B.nCours > 1 ? "s" : ""}` : ""} · ${B.F.length} séance${B.F.length > 1 ? "s" : ""} faite${B.F.length > 1 ? "s" : ""} enregistrée${B.F.length > 1 ? "s" : ""}.</p>
+    ${B.min && pj < .25 ? `<p style="margin:0 0 6px;font-weight:700" class="ko">⚠ Le programme demande qu'au moins un quart du temps soit consacré aux projets : ${hm(B.proj)} sur ${hm(B.min)} pour l'instant. Ajoute une phase « 🛠️ Projet » à tes séances.</p>` : ""}
+    ${!B.F.length ? `<p style="margin:0;font-weight:700;color:var(--mute)">Les heures et la part de projet se calculent avec les séances marquées « faites » (onglet Séances).</p>` : ""}`;
+}
+["idnom", "idetab", "idcl"].forEach((id, k) => $(id).addEventListener("input", () => { const I = ident(); I[["nom", "etab", "cl"][k]] = txt($(id).value, 80); ecrire(IKEY, I); }));
+function dossierHtml() {
+  const I = ident(), B = bilan(), A = B.A, y = +A.deb.slice(0, 4), pj = B.min ? B.proj / B.min : 0;
+  const ev = {}; B.E.forEach(o => (o.ev || []).forEach(e => { const z = ev[e[0]] = ev[e[0]] || { n: 0, s: 0 }; z.n++; z.s += e[1]; }));
+  const evs = Object.entries(ev).filter(([, z]) => z.n >= 2).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12);
+  const nl = o => Object.values(o.d || {}).reduce((a, b) => { let c = 0; for (; b; b &= b - 1) c++; return a + c; }, 0), NL = U.reduce((a, u) => a + u.lessons.length, 0);
+  const notes = B.E.map(o => (o.ev || []).length ? o.ev[o.ev.length - 1][1] : null).filter(n => n != null);
+  const idees = ideesClasse().slice(0, 6), evalS = B.F.filter(s => s.blocs.some(b => b.k === "eval")), projS = B.F.filter(s => minProjet(s));
+  const tri = trimestres(A).map(([n, a, b]) => {
+    const pv = U.filter(u => A.plan[u.id] && A.plan[u.id] >= a && A.plan[u.id] <= b), fa = U.filter(u => A.fait[u.id] && A.fait[u.id] >= a && A.fait[u.id] <= b), se = B.F.filter(s => s.date >= a && s.date <= b);
+    return `<tr><td><b>${n}</b><br><small>${jourC(a)} → ${jourC(b)}</small></td><td>${pv.map(u => esc(u.title)).join(", ") || "–"}</td><td>${fa.map(u => esc(u.title)).join(", ") || "–"}</td><td>${se.length} · ${hm(se.reduce((x, s) => x + s.duree, 0))}</td></tr>`;
+  }).join("");
+  return `<h1>Dossier d'avancement · NSI Première</h1>
+    <p class="meta">${esc([I.nom, I.etab, I.cl].filter(Boolean).join(" · ")) || "Professeur de NSI"}<br>Année scolaire ${y}-${y + 1} · document édité le ${jourC(today())}</p>
+    <h2>1. Synthèse</h2>
+    <div class="syn"><div>Avancement<b>${esc(B.etat.replace(/^\W+\s*/, ""))}</b></div><div>Programme fait / prévu à ce jour<b>${pc(B.fait)} / ${pc(B.prevu)}</b></div><div>Contenus du programme traités<b>${B.nOk} sur ${P.length}</b>${B.nCours ? `(${B.nCours} commencés)` : ""}</div>
+    <div>Séances enregistrées<b>${B.F.length} · ${hm(B.min)}</b></div><div>Temps de projet<b>${B.min ? pc(pj) : "–"}</b>${B.min ? `${hm(B.proj)} (objectif : au moins 25 %)` : ""}</div><div>Élèves suivis<b>${B.E.length}</b>${B.E.length ? `leçons faites en moyenne : ${fN(B.E.reduce((a, o) => a + nl(o), 0) / B.E.length)} / ${NL}` : ""}</div></div>
+    <h2>2. Progression annuelle</h2>
+    <table><thead><tr><th>Période</th><th>Chapitres prévus</th><th>Chapitres faits</th><th>Séances</th></tr></thead><tbody>${tri}</tbody></table>
+    <table><thead><tr><th>Chapitre (étape)</th><th>Thème du programme</th><th>Prévu pour le</th><th>Fait le</th></tr></thead><tbody>${U.slice().sort((a, b) => (A.plan[a.id] || "9999").localeCompare(A.plan[b.id] || "9999") || U.indexOf(a) - U.indexOf(b)).map(u => { const t = thOf(u.id) || { t: "" }; return `<tr><td>${esc(u.title)}</td><td>${esc(t.t)}</td><td>${A.plan[u.id] ? jourC(A.plan[u.id]) : "–"}</td><td>${A.fait[u.id] ? jourC(A.fait[u.id]) + (A.plan[u.id] && A.fait[u.id] > A.plan[u.id] ? " (retard)" : "") : "–"}</td></tr>`; }).join("")}</tbody></table>
+    <h2 class="pb">3. Couverture du programme officiel</h2><p>Programme de NSI de Première, BO spécial n° 1 du 22 janvier 2019.</p>
+    <table><thead><tr><th>Thème</th><th>Contenu</th><th>État</th><th>Séances</th></tr></thead><tbody>${P.map((x, i) => { const z = B.st[i], t = TH.find(t => t.id === x.th) || (window.GOAT_THEMES || []).find(t => t.id === x.th); return `<tr><td>${esc(t ? t.o || t.t : x.th)}</td><td>${esc(x.c)}</td><td>${z.t.replace(/^\S+\s/, "")}${z.d ? " · " + jourC(z.d) : ""}</td><td>${z.F.map(s => jourC(s.date)).join(", ") || "–"}</td></tr>`; }).join("")}</tbody></table>
+    <h2 class="pb">4. Séances réalisées</h2>${B.F.length ? `<table><thead><tr><th>Date</th><th>Durée</th><th>Séance</th><th>Déroulé</th></tr></thead><tbody>${B.F.map(s => `<tr><td>${jourC(s.date)}</td><td>${hm(s.duree)}</td><td><b>${esc(s.titre)}</b>${s.c.length ? `<br><small>${s.c.map(i => esc(P[i].c)).join(" ; ")}</small>` : ""}</td><td>${s.blocs.map(b => `${BLOCS[b.k].replace(/^\S+\s/, "")} ${b.m} min`).join(", ")}</td></tr>`).join("")}</tbody></table>` : "<p>Aucune séance enregistrée comme faite.</p>"}
+    <h2>5. Projets</h2>${projS.length ? `<table><thead><tr><th>Date</th><th>Temps</th><th>Travail</th></tr></thead><tbody>${projS.map(s => `<tr><td>${jourC(s.date)}</td><td>${hm(minProjet(s))}</td><td>${s.blocs.filter(b => b.k === "projet").map(b => esc(b.t)).join(" / ")}</td></tr>`).join("")}</tbody></table>` : "<p>Aucun temps de projet enregistré.</p>"}
+    <h2>6. Évaluations</h2>${evalS.length ? `<table><thead><tr><th>Date</th><th>Séance</th><th>Évaluation</th></tr></thead><tbody>${evalS.map(s => `<tr><td>${jourC(s.date)}</td><td>${esc(s.titre)}</td><td>${s.blocs.filter(b => b.k === "eval").map(b => esc(b.t)).join(" / ")}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${evs.length ? `<p><b>Évaluations blanches dans l'appli</b> (codes de suivi des élèves) :</p><table><thead><tr><th>Date</th><th>Élèves</th><th>Moyenne</th></tr></thead><tbody>${evs.map(([d, z]) => `<tr><td>${jourC(d)}</td><td>${z.n}</td><td>${fN(z.s / z.n)} / 20</td></tr>`).join("")}</tbody></table>` : ""}
+    ${!evalS.length && !evs.length ? "<p>Aucune évaluation enregistrée.</p>" : ""}
+    <h2>7. Suivi des élèves et différenciation</h2>
+    <ul><li>Outil utilisé : GOAT NSI, application de la classe : parcours de ${U.length} étapes (${NL} leçons, exercices corrigés automatiquement), révision des erreurs de chaque élève, veille de DS, évaluations blanches, cartes mentales et animations.</li>
+    ${B.E.length ? `<li>${B.E.length} élève${B.E.length > 1 ? "s" : ""} suivi${B.E.length > 1 ? "s" : ""} par code de suivi ; leçons faites en moyenne : ${fN(B.E.reduce((a, o) => a + nl(o), 0) / B.E.length)} sur ${NL}${notes.length ? ` ; dernière évaluation blanche : ${fN(notes.reduce((a, b) => a + b, 0) / notes.length)} / 20 en moyenne` : ""}.</li>` : ""}
+    ${idees.length ? `<li>Idées fausses repérées dans la classe et retravaillées : ${idees.map(x => `« ${esc(x.t)} » (${x.n} élève${x.n > 1 ? "s" : ""})`).join(" ; ")}.</li>` : ""}
+    <li>Différenciation : chaque élève avance à son rythme dans le parcours ; ses erreurs reviennent en révision ; l'enseignant repère dans le tableau de suivi les élèves inactifs et les notions les plus ratées.</li></ul>`;
+}
+$("dprint").onclick = () => imprimer(dossierHtml());
+
+// ================= SAUVEGARDE =================
+const KEYS = ["prof-avancement", "prof-seances", "prof-ident", "prof-suivi"];
+function majSauve() { const l = lire("prof-sauve", ""); $("bst").textContent = l ? `Dernier export : ${jourC(l)}.` : "Aucun export pour l'instant."; }
+$("bexp").onclick = () => {
+  const data = { app: "goat-nsi-prof", v: 1, date: today(), d: Object.fromEntries(KEYS.map(k => [k, localStorage.getItem(k)])) };
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
+  a.download = `goat-nsi-prof-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  ecrire("prof-sauve", today()); majSauve(); toast("Fichier exporté ✅ Garde-le en lieu sûr (ENT, clé USB, cloud).");
+};
+$("bimp").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  let data; try { data = JSON.parse(await f.text()); } catch (x) { $("bst").textContent = "Ce fichier n'est pas une sauvegarde GOAT NSI."; return; }
+  if (!data || data.app !== "goat-nsi-prof" || !data.d) { $("bst").textContent = "Ce fichier n'est pas une sauvegarde GOAT NSI."; return; }
+  if (!confirm(`Remplacer les données de cet appareil par la sauvegarde du ${DATE.test(data.date) ? jourC(data.date) : "fichier"} ? (avancement, séances, tableau de la classe)`)) return;
+  KEYS.forEach(k => { const v = data.d[k]; if (typeof v === "string") { try { JSON.parse(v); localStorage.setItem(k, v); } catch (x) {} } });
+  toast("Sauvegarde importée ✅"); setTimeout(() => location.reload(), 600);
+};
+majSauve();
+
+// ================= DÉMARRAGE =================
+renderProg();
+onglet(/^#suivi=/.test(location.hash) ? "classe" : lire("prof-onglet", "classe"));
+})();

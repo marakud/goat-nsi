@@ -125,7 +125,82 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
 .idt .nb{font-weight:800;white-space:nowrap;padding:2px 10px;border-radius:999px;background:light-dark(#fff1b8,#4a3c0c)}
 .idt p{margin:4px 0;font-weight:700}.idt pre{margin:4px 0;font:600 14px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:6px 10px}
 .idt details{margin:4px 0}.idt summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
-@media print{body.pa main>*:not(#avance):not(h1){display:none!important}body.pa .avd button,body.pa #avp{display:none}body.pp main>*:not(#prog):not(h1){display:none!important}body.pp .sbar{display:none}body.pp .pchip{background:none;border:1px solid #999}}
+/* ---------- onglets ---------- */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 4px;position:sticky;top:var(--toph,56px);z-index:4;background:var(--page);padding:6px 0}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:58px;border-radius:16px;background:var(--panel);border:3px solid var(--line);font:800 14px/1.15 Nunito,sans-serif;color:var(--ink);padding:4px}
+.tabs button span{font-size:22px;line-height:1.2}
+.tabs button[aria-selected=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+[role=tabpanel]:focus{outline:none}
+/* ---------- séances ---------- */
+.idf{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:0 0 10px}
+.idf label,.sf label{display:flex;flex-direction:column;gap:2px;font-weight:800;font-size:14px}
+.idf input,.sf input,.sf select,.sf textarea{font:700 16px Nunito,sans-serif;min-height:44px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--page);color:var(--ink);width:100%}
+.sf textarea{min-height:64px;resize:vertical}
+.sgrp{font:800 18px "Baloo 2",sans-serif;margin:16px 0 6px}
+.sc{border:3px solid var(--line);border-left:8px solid var(--c,var(--violet));border-radius:16px;padding:10px 12px;margin:0 0 10px;background:var(--panel)}
+.sc.fait{opacity:.92;border-style:solid}
+.sc .sh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.sc .sh b{font:800 19px/1.2 "Baloo 2",sans-serif;flex:1 1 220px}
+.sc .sd{font-weight:800;color:var(--mute);font-size:14px}
+.sc ol{margin:6px 0;padding-left:22px;font-weight:700;font-size:15px}
+.sc .sbar{margin:6px 0 0}
+.sc .sbar button{min-height:42px;font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:13px;background:var(--soft)}
+.pill.ok{background:light-dark(#d9f7e6,#163d2a);color:light-dark(#0f5132,#b8f0cf)}
+.pill.re{background:light-dark(#ffe1df,#4a1714);color:light-dark(#8c1d18,#ffb4ab)}
+dialog.ed{text-align:left;background:var(--page);color:var(--ink);width:min(760px,calc(100vw - 16px));padding:16px}
+dialog.ed h2{font:800 24px "Baloo 2",sans-serif}
+dialog.ed .sbar button{background:var(--soft);color:var(--ink)}
+dialog.ed .sbar .go{background:var(--violet);color:#fff}
+.sf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sf .w{grid-column:1/-1}
+.bo{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--panel)}
+.bo label{flex-direction:row;align-items:flex-start;gap:8px;font-weight:700;font-size:14.5px}
+.bo input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--violet)}
+.blk{border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin:0 0 8px;background:var(--panel)}
+.blk .r1{display:flex;flex-wrap:wrap;gap:6px;align-items:end}.blk .r1 label:first-child{flex:1 1 170px}.blk .r1 label:nth-child(2){flex:0 0 100px}
+.blk .r1 button{min-height:44px;min-width:44px;border-radius:12px;background:var(--soft)}
+.blk .res{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;align-items:center}
+.blk .res span{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border-radius:999px;padding:2px 4px 2px 10px;font-weight:800;font-size:13.5px}
+.blk .res span button{min-height:32px;min-width:32px;border-radius:999px;background:none}
+.blk .res select{min-height:40px;font-size:14px;width:auto;max-width:100%}
+.tot{font-weight:800;margin:4px 0 8px}
+.blk label{display:flex;flex-direction:column;gap:2px;font-weight:800;font-size:14px}
+.blk input,.blk select,.blk textarea{font:700 16px Nunito,sans-serif;min-height:44px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--page);color:var(--ink);width:100%}
+.blk textarea{min-height:56px;resize:vertical}
+.ed .ko{color:light-dark(#b3261e,#ff8a80)}
+/* ---------- mode tableau ---------- */
+#tableau{position:fixed;inset:0;z-index:50;background:#140a33;color:#fff;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 20px 20px}
+#tableau .tt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#tableau .tt h2{font:800 clamp(24px,4vw,44px)/1.1 "Baloo 2",sans-serif;margin:0;flex:1 1 320px}
+#tableau button{min-height:52px;padding:6px 18px;border-radius:14px;background:#2a1a63;color:#fff;font-size:18px}
+#tableau button.go{background:#c8f53a;color:#22124f}
+#tableau .chrono{font:800 clamp(48px,9vw,120px)/1 "JetBrains Mono",monospace;margin:10px 0}
+#tableau .chrono.fin{color:#ff8a80}
+#tableau .ph{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+#tableau .ph span{padding:6px 12px;border-radius:999px;background:#2a1a63;font-weight:800}
+#tableau .ph span.on{background:#c8f53a;color:#22124f}
+#tableau .cons{font:700 clamp(20px,2.6vw,32px)/1.35 Nunito,sans-serif;white-space:pre-wrap;margin:0 0 14px}
+#tableau .qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+#tableau figure{margin:0;background:#fff;color:#22124f;border-radius:18px;padding:12px;text-align:center}
+#tableau canvas{width:100%;height:auto;image-rendering:pixelated}
+#tableau figcaption{font:800 18px/1.2 Nunito,sans-serif}
+#tableau figcaption small{display:block;font:600 13px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+/* ---------- impression : fiche de séance et dossier ---------- */
+#printz{font:400 11pt/1.4 Nunito,system-ui,sans-serif;color:#000;background:#fff}
+#printz h1{font:800 20pt/1.1 "Baloo 2",sans-serif;margin:0 0 4px}
+#printz h2{font:800 14pt "Baloo 2",sans-serif;margin:14px 0 4px;border-bottom:2px solid #000;break-after:avoid}
+#printz table{border-collapse:collapse;width:100%;margin:4px 0}
+#printz th,#printz td{border:1px solid #888;padding:3px 6px;text-align:left;vertical-align:top}
+#printz th{background:#eee}
+#printz tr{break-inside:avoid}
+#printz .meta{font-weight:700}
+#printz .syn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+#printz .syn div{border:1px solid #888;border-radius:6px;padding:4px 8px}
+#printz .syn b{display:block;font-size:15pt}
+#printz .pb{break-before:page}
+@media print{body.pa .tabs,body.pa [role=tabpanel]:not(#p-avance),body.pa #p-avance>:not(#avance){display:none!important}body.pa .avd button,body.pa #avp{display:none}body.pp .tabs,body.pp [role=tabpanel]:not(#p-avance),body.pp #p-avance>:not(#prog){display:none!important}body.pp .sbar{display:none}body.pp .pchip{background:none;border:1px solid #999}
+ body.pz .top,body.pz main,body.pz footer,body.pz #toast{display:none!important}body.pz #printz{display:block!important}}
 </style>
 </head>
 <body>
@@ -137,6 +212,13 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
  <p style="margin-top:16px"><a href="/?nointro" style="color:inherit;font-weight:800">← Retour à l'accueil</a></p></section>
 <main class="col">
  <h1>🧑‍🏫 Espace prof</h1>
+ <div class="tabs" role="tablist" aria-label="Rubriques de l'Espace prof">
+  <button type="button" role="tab" id="t-classe" aria-controls="p-classe" data-tab="classe"><span aria-hidden="true">👥</span>Ma classe</button>
+  <button type="button" role="tab" id="t-seances" aria-controls="p-seances" data-tab="seances"><span aria-hidden="true">🗓️</span>Séances</button>
+  <button type="button" role="tab" id="t-avance" aria-controls="p-avance" data-tab="avance"><span aria-hidden="true">📈</span>Avancement</button>
+  <button type="button" role="tab" id="t-ressources" aria-controls="p-ressources" data-tab="ressources"><span aria-hidden="true">🔗</span>Ressources</button>
+ </div>
+ <div role="tabpanel" id="p-classe" aria-labelledby="t-classe" tabindex="-1">
  <p class="lead">Des liens qui ouvrent directement une leçon précise : toute la classe arrive au même endroit. Affiche le QR code au tableau, ou colle le lien dans l'ENT.</p>
  <section class="card"><h2>Comment l'utiliser</h2>
   <ul class="tips">
@@ -157,11 +239,33 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
   <p style="margin:0 0 8px;font-weight:700">Quand un élève se trompe, l'appli cherche l'idée fausse qui explique sa réponse (par exemple « range(n) va jusqu'à n ») et la lui explique. Ici : celles que tes élèves n'ont pas encore corrigées, d'après les codes de suivi du tableau ci-dessus. De quoi choisir quoi reprendre en classe.</p>
   <div id="idv"></div>
  </section>
+ </div>
+ <div role="tabpanel" id="p-seances" aria-labelledby="t-seances" tabindex="-1" hidden>
+ <section class="card" id="seances"><h2>🗓️ Mes séances</h2>
+  <p style="margin:0 0 8px;font-weight:700">Prépare tes séances avec les ressources de l'appli, projette-les en classe (QR codes et minuteur), imprime la fiche et copie le cahier de textes. Une séance marquée « faite » met ton avancement à jour.</p>
+  <div class="sbar"><button type="button" class="sbtn go" id="snext">✨ Préparer la séance suivante</button><button type="button" class="sbtn" id="snew">+ Séance vide</button></div>
+  <div id="slist"></div>
+ </section>
+ </div>
+ <div role="tabpanel" id="p-ressources" aria-labelledby="t-ressources" tabindex="-1" hidden>
+ <section class="card" id="sauve"><h2>💾 Sauvegarde</h2>
+  <p style="margin:0 0 8px;font-weight:700">Ton avancement, tes séances et le tableau de la classe sont gardés dans ce navigateur, sur cet appareil. Exporte-les dans un fichier de temps en temps (et avant de changer de téléphone ou d'ordinateur), puis importe ce fichier sur l'autre appareil.</p>
+  <div class="sbar"><button type="button" class="sbtn go" id="bexp">⬇ Exporter mes données</button><label class="sbtn" style="display:inline-flex;align-items:center;cursor:pointer;font-weight:800">⬆ Importer un fichier<input type="file" id="bimp" accept=".json,application/json" class="sr"></label></div>
+  <p id="bst" role="status" style="margin:4px 0 0;font-weight:700;color:var(--mute)"></p>
+ </section>
  <section class="card" id="ev"><h2>📝 Évaluation blanche pour la classe</h2>
   <p style="margin:0 0 8px;font-weight:700">Coche les étapes : tous les élèves qui ouvrent le lien reçoivent <b>le même sujet</b> (16 questions + 2 fonctions à écrire, 25 min, note sur 20). Ils te montrent leur note dans <b>Mon bilan</b>.</p>
   <div id="evu" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px"></div>
   <label style="font-weight:800">Code du sujet <input id="evcode" maxlength="20" style="font:700 16px 'JetBrains Mono',monospace;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--page);color:var(--ink);width:10ch"></label>
   <div id="evlink"></div>
+ </section>
+ </div>
+ <div role="tabpanel" id="p-avance" aria-labelledby="t-avance" tabindex="-1" hidden>
+ <section class="card" id="dossier"><h2>🧾 Dossier d'inspection</h2>
+  <p style="margin:0 0 8px;font-weight:700">Tout ce qu'on te demande en inspection, sur un seul document : progression prévue et réalisée, heures et projets, couverture du programme officiel, séances, évaluations et suivi des élèves. Il se remplit avec ton avancement et tes séances.</p>
+  <div class="idf"><label>Nom<input id="idnom" autocomplete="name"></label><label>Établissement<input id="idetab"></label><label>Classe(s)<input id="idcl" placeholder="ex. 1G3, 1G5"></label></div>
+  <div id="dsyn"></div>
+  <div class="sbar"><button type="button" class="sbtn go" id="dprint">🖨️ Imprimer le dossier (ou PDF)</button></div>
  </section>
  <section class="card" id="avance"><h2>📅 Mon avancement dans le programme</h2>
   <p style="margin:0 0 8px;font-weight:700">Indique quand tu comptes finir chaque chapitre, puis coche-le quand tu l'as fait en classe : l'appli compare avec la date du jour et te dit si tu es <b>en avance</b>, <b>dans les temps</b> ou <b>en retard</b>. Les dates proposées répartissent le programme sur l'année selon la longueur des chapitres : change-les comme tu veux.</p>
@@ -174,16 +278,18 @@ table.cl{border-collapse:collapse;width:100%;font-size:15px}
   <p style="margin:8px 0 0;font-size:14px;font-weight:700;color:var(--mute)">Ce suivi reste sur cet appareil (rien n'est envoyé). Un chapitre sans date prévue n'est pas compté. Quand tu coches un chapitre, « fait le » prend la date du jour : corrige-la si tu l'avais fini avant.</p>
  </section>
  <section class="card" id="prog"><h2>📋 Couverture du programme officiel</h2>
-  <p style="margin:0 0 8px;font-weight:700">Les contenus du programme de NSI en 1ère (BO spécial n° 1 du 22 janvier 2019) et où les trouver dans l'appli. Si ton tableau de suivi contient des élèves, la dernière colonne donne la part des leçons faites par la classe.</p>
+  <p style="margin:0 0 8px;font-weight:700">Les contenus du programme de NSI en 1ère (BO spécial n° 1 du 22 janvier 2019) et où les trouver dans l'appli. Si ton tableau de suivi contient des élèves, la colonne « En classe » vient de ton avancement et de tes séances ; la dernière donne la part des leçons faites par les élèves.</p>
   <div id="progc"></div>
   <div class="sbar"><button type="button" class="sbtn" id="progp">🖨️ Imprimer cette page</button></div>
  </section>
  <div id="list"></div>
+ </div>
  <footer>GOAT NSI · par Harry Kancel</footer>
 </main>
 <dialog id="dq" aria-labelledby="qt"><h2 id="qt"></h2><canvas id="qr" width="580" height="580" aria-label="QR code"></canvas><div id="qurl"></div><button type="button" id="qx">Fermer</button></dialog>
 <dialog id="sd" aria-labelledby="sdt"><h2 id="sdt"></h2><div id="sdb"></div><div class="sbar" style="justify-content:space-between"><button type="button" class="sbtn" id="sdel">🗑 Retirer cet élève</button><button type="button" id="sdx">Fermer</button></div></dialog>
 <div id="toast" role="status" hidden></div>
+<div id="printz" hidden></div>
 <script>
 document.getElementById("gform").onsubmit = async ev => {
   ev.preventDefault();
@@ -356,7 +462,8 @@ function fromHash() {
   if (!/^#suivi=/.test(location.hash) || document.documentElement.classList.contains("locked")) return;
   const t = importer(decodeURIComponent(location.hash.slice(7)));
   history.replaceState(null, "", location.pathname + location.search);
-  toast(t); $("suivi").scrollIntoView();
+  try { localStorage.setItem("prof-onglet", '"classe"'); } catch (e) {}
+  toast(t); if (window.onglet) onglet("classe"); $("suivi").scrollIntoView();
 }
 
 // ---------- suivi en ligne (Supabase) ----------
@@ -417,8 +524,8 @@ function renderProg() {
   };
   $("progc").innerHTML = GOAT_THEMES.map(t => {
     const L = (window.GOAT_PROGRAMME || []).filter(x => x.th === t.id); if (!L.length) return "";
-    return `<h3 class="pth">${t.e} ${esc(t.o || t.t)}</h3><div style="overflow-x:auto"><table class="ptab"><thead><tr><th scope="col">Contenu du programme</th><th scope="col">Dans l'appli</th><th scope="col">Classe</th></tr></thead><tbody>`
-      + L.map(x => `<tr><td>${esc(x.c)}</td><td>${x.u.map(id => { const i = U.findIndex(u => u.id === id); return i < 0 ? "" : `<a class="pchip" href="/parcours/#u-${id}">Étape ${i + 1} · ${esc(U[i].title)}</a>`; }).join("")}${x.p.map(([ti, h]) => `<a class="pchip m" href="${esc(h)}">▶ ${esc(ti)}</a>`).join("")}</td><td class="pc">${part(x.u) || "–"}</td></tr>`).join("")
+    return `<h3 class="pth">${t.e} ${esc(t.o || t.t)}</h3><div style="overflow-x:auto"><table class="ptab"><thead><tr><th scope="col">Contenu du programme</th><th scope="col">Dans l'appli</th><th scope="col">En classe</th><th scope="col">Élèves</th></tr></thead><tbody>`
+      + L.map(x => `<tr><td>${esc(x.c)}</td><td>${x.u.map(id => { const i = U.findIndex(u => u.id === id); return i < 0 ? "" : `<a class="pchip" href="/parcours/#u-${id}">Étape ${i + 1} · ${esc(U[i].title)}</a>`; }).join("")}${x.p.map(([ti, h]) => `<a class="pchip m" href="${esc(h)}">▶ ${esc(ti)}</a>`).join("")}</td><td class="pst">${window.statutHtml ? statutHtml(GOAT_PROGRAMME.indexOf(x)) : ""}</td><td class="pc">${part(x.u) || "–"}</td></tr>`).join("")
       + `</tbody></table></div>`;
   }).join("") + `<p style="font-weight:700;margin:10px 0 0">✅ ${(window.GOAT_PROGRAMME || []).length} contenus du programme, tous traités dans l'appli : ${U.length} étapes, ${U.reduce((a, u) => a + u.lessons.reduce((b, l) => b + l.ex.length, 0), 0)} exercices.</p>`;
 }
@@ -513,6 +620,7 @@ function renderProg() {
   });
   $("avre").onclick = () => { if (confirm("Remplacer toutes les dates prévues par une répartition sur l'année ? Les chapitres cochés restent cochés.")) maj(A => { A.plan = defauts(A.deb, A.fin); }); };
   $("avp").onclick = () => { document.body.classList.add("pa"); print(); document.body.classList.remove("pa"); };
+  window.AV = { etat, save, render, courbe, poids, iso, dt, auj, JOUR };
   render();
 }
 $("progp").onclick = () => { document.body.classList.add("pp"); print(); document.body.classList.remove("pp"); };
@@ -529,5 +637,6 @@ function renderIdees() {
 { const rs0 = renderSuivi; renderSuivi = function () { rs0(); renderProg(); renderIdees(); }; }
 renderSuivi(); fromHash(); if (!document.documentElement.classList.contains("locked")) actualiser();
 </script>
+<script src="seances.js"></script>
 </body>
 </html>

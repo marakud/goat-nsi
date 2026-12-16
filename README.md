@@ -303,6 +303,21 @@ La section « 📅 Mon avancement dans le programme » donne à chaque étape du
 à mi-juin selon le nombre de leçons, modifiable) ; la prof coche les chapitres faits. La part faite est comparée à la courbe prévue :
 l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage : `localStorage["prof-avancement"]` = `{deb, fin, plan:{id:date}, fait:{id:date}}`.
 
+## Espace prof : onglets, séances, dossier d'inspection, sauvegarde (`prof/seances.js`)
+
+- **4 onglets** : 👥 Ma classe (suivi, idées fausses) · 🗓️ Séances · 📈 Avancement (dossier d'inspection, avancement, couverture du programme) · 🔗 Ressources (sauvegarde, évaluation blanche, liens et QR). L'onglet ouvert est retenu (`prof-onglet`).
+- **Séances** (`localStorage["prof-seances"]`) : date, heure, durée, étape, contenus du programme officiel, déroulé en phases minutées
+  (accroche, cours, exercices, projet, évaluation, bilan) avec des ressources de l'appli, travail à faire, « fin du chapitre ».
+  **✨ Préparer la séance suivante** propose un déroulé : la prochaine étape (d'après l'avancement et les séances passées), les leçons pas encore
+  données, l'idée fausse la plus fréquente de la classe en accroche, 30 min de projet pour une séance de 2 h, une évaluation blanche quand l'étape est finie.
+  Chaque séance : **▶ Projeter** (plein écran, phases, minuteur, QR codes des ressources ; flèches et Échap), **🖨️ Fiche**, **📋 Cahier de textes** (texte à coller dans Pronote),
+  **✅ Faite** (si « fin du chapitre », l'étape est cochée dans l'avancement), dupliquer.
+- **Dossier d'inspection** (onglet Avancement) : nom, établissement, classes (`prof-ident`), puis un document imprimable : synthèse (avancement, part du programme faite et prévue,
+  contenus traités, heures, part de projet face à l'objectif d'un quart du temps), progression par trimestre et par chapitre, couverture du programme contenu par contenu
+  (traité, commencé, séance prévue, à venir), séances réalisées, projets, évaluations (séances et évaluations blanches des codes de suivi), suivi des élèves et différenciation.
+  La couverture du programme affiche aussi la colonne « En classe ».
+- **Sauvegarde** : export d'un fichier JSON (`prof-avancement`, `prof-seances`, `prof-ident`, `prof-suivi`) et import sur un autre appareil. Rappel dans l'onglet Séances après un mois.
+
 ## Navigation : 4 onglets, un rôle chacun
 
 - **🏠 Aujourd'hui** (`/`) : un seul gros bouton « Continuer ma leçon », puis seulement ce qui est utile aujourd'hui (Défi du jour s'il
