@@ -342,6 +342,15 @@ l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage
 - **Continuer** : on peut toucher n'importe où sur le bandeau de correction.
 - Après une leçon, la chèvre « arrive » sur la prochaine leçon du chemin.
 
+## Le parcours en jeu : boss, paysages, rangs, quêtes
+
+Tout est dans `engine/jeu.js` (partagé par Parcours, Aujourd'hui et Moi) ; l'état reste dans la progression de l'appareil.
+
+- **Boss de fin d'étape** : au bout de chaque étape, un monstre du thème (🐛 le Bug pour la programmation, 🐉 le Dragon des tiroirs, 🤖 le Robot binaire, 🐙 la Pieuvre du tri…). Il s'ouvre quand toutes les leçons de l'étape sont faites. Il a 8 points de vie : chaque bonne réponse lui en retire un, chaque erreur le soigne d'un point. 3 vies, questions tirées de toute l'étape. +25 XP la première victoire, +10 ensuite ; badges « Chasseur de boss » et « Terreur des monstres ».
+- **Carte du monde** : chaque thème est un paysage (la forêt des programmes, le désert binaire, l'archipel des algorithmes…), avec un bandeau de décor et des décors le long du chemin. La chèvre avance de leçon en leçon.
+- **Rangs** : de 🍼 Chevreau (0 XP) à 👑 GOAT (2 600 XP), 9 rangs. Une fête à chaque nouveau rang ; la barre vers le rang suivant est sur le chemin, l'écran de fin et l'onglet Moi.
+- **Quêtes du jour** : 3 petites missions par jour (2 leçons, 30 XP, une leçon sans faute, un combo ×5, un sprint, un boss…), les mêmes pour tous les élèves un même jour. +10 XP par quête, un coffre surprise pour les 3. Visibles sur Aujourd'hui et en haut du chemin.
+
 ## Pour donner envie de revenir
 
 - **Joker de série ❄️** (parcours) : un joker gagné tous les 7 jours d'affilée (2 au plus). Un jour raté est couvert par un joker et la série continue (`S.gel`). `S.act` garde le vrai dernier jour d'activité (utilisé par le suivi).

@@ -89,6 +89,24 @@ details.fold>summary h2{margin:0;flex:1}
 details.fold>summary::after{content:"▾";font:800 22px Nunito,sans-serif;color:var(--mute);transition:transform .2s}
 details.fold[open]>summary::after{transform:rotate(180deg)}
 details.fold[open]>summary{margin-bottom:10px}
+.rangme{display:flex;align-items:center;gap:14px}
+.rangme>i{font-style:normal;font-size:54px;line-height:1}
+.rangme>span{flex:1;min-width:0}.rangme b{font:800 22px/1.2 "Baloo 2",sans-serif;display:block}
+.rangme small{font-weight:700;color:var(--mute)}
+.rb{display:block;height:12px;border-radius:99px;background:var(--soft,#efe8ff);overflow:hidden;margin:4px 0}
+.rb i{display:block;height:100%;background:linear-gradient(90deg,#5a2ee0,#ff8fc7)}
+details.sous{margin:10px 0 0}details.sous summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.rangs{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.rangs li{border:3px solid var(--line);border-radius:14px;padding:6px;text-align:center}
+.rangs li i{font-style:normal;font-size:26px;display:block}.rangs li b{display:block;font-size:13px;line-height:1.2}.rangs li small{font-size:12px;font-weight:700;color:var(--mute)}
+.rangs li.ici{border-color:#5a2ee0;box-shadow:0 0 0 2px #5a2ee0}
+.rangs li:not(.pass):not(.ici) i{filter:grayscale(1);opacity:.4}
+.bossh{font:800 17px Nunito,sans-serif;margin:14px 0 6px}
+.bossl{display:flex;flex-wrap:wrap;gap:6px}
+.bossl>span{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:var(--soft,#efe8ff)}
+.bossl>span:not(.ok) i{filter:grayscale(1);opacity:.35}
+.bossl>span.ok{background:#ffd23f}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cnt{font-size:.75em;color:var(--mute)}
 </style>
 </head>
@@ -109,6 +127,9 @@ details.fold[open]>summary{margin-bottom:10px}
   <p class="note" style="text-align:left">Ce qui est envoyé : ton prénom, ta classe et ta progression dans GOAT NSI. Rien d'autre. Seul ton professeur peut le lire.</p>
  </section>
 
+ <section class="card rang" id="rang" aria-labelledby="rgh"><h2 id="rgh">🏔️ Mon rang</h2><div id="rangb"></div>
+  <details class="sous"><summary>Voir tous les rangs</summary><ol class="rangs" id="rangs"></ol></details>
+  <h3 class="bossh">Boss battus <span class="cnt" id="bossn"></span></h3><div class="bossl" id="bossl"></div></section>
  <section class="card"><h2>En bref</h2><div class="tiles" id="tiles"></div></section>
  <details class="card fold" id="ideesc"><summary><h2>🔍 Mes idées fausses <span class="cnt" id="idn"></span></h2></summary><div id="idees"></div></details>
  <details class="card fold"><summary><h2>🔁 À retravailler <span class="cnt" id="ern"></span></h2></summary><div id="errs"></div></details>
@@ -148,6 +169,8 @@ details.fold[open]>summary{margin-bottom:10px}
 <script src="/parcours/lecons.js"></script>
 <script src="/engine/idees.js"></script>
 <script src="/engine/badges.js"></script>
+<script src="/engine/themes.js"></script>
+<script src="/engine/jeu.js"></script>
 <script src="/engine/suivi.js"></script>
 <script src="/engine/config.js"></script>
 <script src="/engine/nuage.js"></script>
@@ -171,6 +194,15 @@ const errs = (P.err || []).filter(id => EXQ[id]);
 
 const TILES = [["Leçons", `${nDone} / ${nLessons}`, "#5a2ee0"], ["XP", `⚡ ${P.xp || 0}`, "#8a6d00"], ["Série", `🔥 ${streak}`, "#c62f35"],
   ["Record", `${Math.max(P.best || 0, P.streak || 0)} j`, "#b04a12"], ["Défis", `⭐ ${P.defis || 0}`, "#7a3fc8"], ["Étoiles", `★ ${stars}`, "#17793f"]];
+// rang et boss (engine/jeu.js)
+if (window.GOAT_JEU) {
+  const r = GOAT_JEU.rang(P.xp || 0);
+  $("rangb").innerHTML = `<div class="rangme"><i aria-hidden="true">${r.e}</i><span><b>${esc(r.nom)}</b><span class="rb" role="progressbar" aria-label="Vers le rang suivant" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.p * 100)}"><i style="width:${Math.round(r.p * 100)}%"></i></span><small>${r.next ? `Encore ${r.reste} XP avant ${r.next.e} ${esc(r.next.nom)}` : "Rang maximum : tu es le GOAT 👑"}</small></span></div>`;
+  $("rangs").innerHTML = GOAT_JEU.RANGS.map(([min, e, nom], i) => `<li class="${i < r.i ? "pass" : i === r.i ? "ici" : ""}"><i aria-hidden="true">${e}</i><b>${esc(nom)}</b><small>${i === r.i ? "Tu es ici" : min + " XP"}</small></li>`).join("");
+  const US = UNITS.filter(u => !u.soon && u.lessons.length), bt = P.boss || {};
+  $("bossn").textContent = `${US.filter(u => bt[u.id]).length} / ${US.length}`;
+  $("bossl").innerHTML = US.map(u => { const b = GOAT_JEU.boss(u), ok = !!bt[u.id]; return `<span class="${ok ? "ok" : ""}" title="${esc(b.titre)}"><i aria-hidden="true">${b.e}</i><span class="sr">${esc(b.titre)} : ${ok ? "battu" : "pas encore battu"}</span></span>`; }).join("");
+}
 $("tiles").innerHTML = TILES.map(([t, v, c]) => `<div class="st" style="--c:${c}"><small>${t}</small><b>${v}</b></div>`).join("");
 
 $("units").innerHTML = UNITS.map(u => {

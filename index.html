@@ -116,6 +116,20 @@ header.top2{padding-bottom:40px}
 .tcard::after{content:"→";grid-row:1/3;grid-column:3;font:800 22px "Baloo 2",sans-serif}
 .tcard.defi{background:#ffd23f}.tcard.rev{background:#c8f53a}.tcard.idee{background:light-dark(#fff1b8,#e8c95a)}
 .tcard[hidden]{display:none}
+.quetes{background:var(--panel);border-radius:20px;padding:12px 14px;margin:0 0 16px;box-shadow:0 4px 0 light-dark(#ddd2ff,#0c0524)}
+.quetes[hidden]{display:none}
+.qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.qtop h2{font:800 19px/1.2 "Baloo 2",sans-serif;margin:0}
+.qrang{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:999px;background:light-dark(#efe8ff,#3a2a7a);color:inherit;font-weight:800;text-decoration:none}
+.qlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.qlist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.qlist li>i{font-style:normal;font-size:20px}
+.qlist b{display:block;font-weight:800;font-size:15px;line-height:1.25}
+.qlist small{font-weight:800;font-size:13px;white-space:nowrap}
+.rb{display:block;height:8px;border-radius:99px;background:light-dark(#efe8ff,#3a2a7a);overflow:hidden;margin-top:3px}
+.rb i{display:block;height:100%;background:linear-gradient(90deg,#5a2ee0,#ff8fc7)}
+.qlist li.ok .rb i{background:#1f9d55}
+.qcof{margin:8px 0 0;font-weight:700;font-size:14px}
 .rien{margin:4px 0 0;font-weight:700;color:var(--mute);text-align:center}
 #recherche{margin:0 0 18px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -151,6 +165,11 @@ header.top2{padding-bottom:40px}
    <a class="tcard idee" id="tidee" hidden><i aria-hidden="true">🔍</i><b>Une idée fausse à corriger</b><span id="tideet"></span></a>
   </div>
   <p class="rien" id="rien" hidden>✅ Tout est fait pour aujourd'hui. Pour aller plus loin : 🎯 Réviser, en bas.</p>
+  <section class="quetes" id="quetes" hidden aria-labelledby="qh">
+   <div class="qtop"><h2 id="qh">🎯 Tes quêtes du jour</h2><a href="/bilan/#rang" class="qrang" id="qrang"></a></div>
+   <ul class="qlist" id="qlist"></ul>
+   <p class="qcof" id="qcof"></p>
+  </section>
   <div class="inst">
    <button type="button" class="go" id="install" hidden>Installer l'appli ⬇</button>
    <p class="hint" id="ios" hidden>Sur iPhone : touche Partager ⎋, puis « Sur l'écran d'accueil ».</p>
@@ -159,6 +178,7 @@ header.top2{padding-bottom:40px}
  </div>
 </main>
 <script src="/engine/idees.js"></script>
+<script src="/engine/jeu.js"></script>
 <script src="/engine/recherche.js"></script>
 <script src="/engine/chevre.js"></script>
 
@@ -196,6 +216,13 @@ try{const n=JSON.parse(localStorage.getItem("parcours-next")||"null");if(n&&n.d&
  const I=window.GOAT_IDEES||{},id=Object.entries(S.idees||{}).filter(([k,x])=>I[k]&&(x[2]||0)<2).sort((a,b)=>b[1][0]-a[1][0])[0];
  if(id){const a=document.getElementById("tidee");a.href="/parcours/?idee="+encodeURIComponent(id[0]);document.getElementById("tideet").textContent=`« ${I[id[0]].t} »`;a.hidden=false;n++}
  if(done&&!n&&dx>=GOAL)document.getElementById("rien").hidden=false;
+ // le rang et les 3 quêtes du jour (engine/jeu.js) ; les quêtes avancent dans le parcours
+ if(window.GOAT_JEU){const J=GOAT_JEU,r=J.rang(S.xp||0),q=J.quetes(S),qs=J.etatQuetes(S),es=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  try{const P=JSON.parse(localStorage.getItem("parcours")||"{}")||{};if(!P.q||P.q.d!==q.d){P.q=q;localStorage.setItem("parcours",JSON.stringify(P))}}catch(x){}
+  const ra=document.getElementById("qrang");ra.innerHTML=`<span aria-hidden="true">${r.e}</span> ${es(r.nom)}`;ra.setAttribute("aria-label",`Ton rang : ${r.nom}${r.next?`, encore ${r.reste} XP avant ${r.next.nom}`:""}. Voir les rangs`);
+  document.getElementById("qlist").innerHTML=qs.map(x=>`<li class="${x.ok?"ok":""}"><i aria-hidden="true">${x.ok?"✅":"🎯"}</i><span><b>${es(x.t)}</b><span class="rb" role="progressbar" aria-label="${es(x.t)}" aria-valuemin="0" aria-valuemax="${x.cible}" aria-valuenow="${x.v}"><i style="width:${Math.round(x.v/x.cible*100)}%"></i></span></span><small>${x.ok?"+10 XP ✓":`${x.v}/${x.cible}`}</small></li>`).join("");
+  const nf=qs.filter(x=>x.ok).length;document.getElementById("qcof").textContent=q.coffre===2?"🎁 Coffre ouvert ! De nouvelles quêtes demain.":q.coffre===1?"🎁 Bravo ! Ton coffre t'attend à la fin de ta prochaine leçon.":`🎁 ${nf}/3 : réussis les 3 pour un coffre surprise.`;
+  document.getElementById("quetes").hidden=false}
  // la recherche s'ouvre avec la loupe (ou ?chercher=1)
  const b=document.getElementById("srch"),r=document.getElementById("recherche");
  const ouvre=v=>{r.hidden=!v;b.setAttribute("aria-expanded",v);if(v){const q=document.getElementById("rq");if(q)q.focus()}};
