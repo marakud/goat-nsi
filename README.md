@@ -141,7 +141,18 @@ Les exercices `fonction` sont exécutés par **Brython 3.15.1** (`engine/brython
 `engine/BRYTHON-LICENCE.txt`), dans un Web Worker (`engine/python-worker.js`) piloté par `engine/python.js`.
 Rien n'est envoyé sur Internet, et ça marche hors connexion. Un programme qui tourne plus de 3 secondes est arrêté
 (boucle infinie). Les tests sont des couples `[expression, résultat attendu en repr]`, par exemple `["somme(3)", "6"]` ;
-`interdit` liste des expressions régulières refusées (par exemple `max(` quand on demande d'écrire le maximum soi-même).
+`interdit` liste des expressions régulières refusées (par exemple `\bmax\s*\(` quand on demande d'écrire le maximum soi-même).
+Mettre `\b` devant le nom interdit, pour ne pas refuser une fonction de l'élève qui s'appelle `indice_max`.
+Un résultat attendu qui commence par `!` (par exemple `"!AssertionError"`) accepte toute erreur de ce type, quel que soit son message :
+c'est ce qui vérifie qu'une précondition est bien écrite avec `assert`.
+
+## Les classiques du DS
+
+L'étape `classiques` (6 leçons courtes, 27 fonctions à écrire) regroupe les fonctions qui tombent souvent en évaluation :
+nombres (pair, bissextile, somme des chiffres, puissance, diviseurs, premier, PGCD, factorielle), listes (minimum, indice du maximum,
+appartient, occurrences, moyenne pondérée, min et max en tuple, second maximum), chaînes et dictionnaires (voyelles, inverser,
+palindrome, César, compter avec un dictionnaire) et matrices et spécification (somme d'une ligne, maximum, diagonale, `assert`).
+Les fonctions toutes faites (`max`, `sum`, `in`, `**`…) sont interdites quand l'exercice demande justement de les écrire.
 
 ## Évaluation blanche
 

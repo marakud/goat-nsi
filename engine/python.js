@@ -1,6 +1,7 @@
 /* GOAT NSI : GOAT_PY.run(code) → Promise<{ ok, out, err, msg, line }>  (vrai Python, hors connexion après la 1re fois)
    GOAT_PY.test(code, tests) → Promise<{ ok, res: [{ expr, want, got, ok }], err, msg, line }>
-   tests = [["maximum([3, 9, 2])", "9"], ...] : chaque expression est évaluée après le code, et comparée avec repr(). */
+   tests = [["maximum([3, 9, 2])", "9"], ...] : chaque expression est évaluée après le code, et comparée avec repr().
+   Un résultat attendu qui commence par « ! » est une erreur : "!AssertionError" accepte toute AssertionError, quel que soit son message. */
 (() => {
 "use strict";
 const TIMEOUT = 3000;
@@ -20,7 +21,7 @@ async function test(code, tests) {
   const r = await run(code + "\n\n" + lines.join("\n"));
   const got = {};
   (r.out || "").split("\n").forEach(l => { const m = l.split(MARK); if (m.length === 3) got[+m[1]] = m[2]; });
-  const res = tests.map(([expr, want], i) => ({ expr, want, got: got[i], ok: got[i] === want }));
+  const res = tests.map(([expr, want], i) => ({ expr, want, got: got[i], ok: got[i] === want || (want[0] === "!" && typeof got[i] === "string" && got[i].startsWith(want)) }));
   const nLines = code.split("\n").length;
   return { ok: r.ok && res.every(x => x.ok), res, err: r.err, msg: r.msg, line: r.line > nLines ? -1 : r.line, crashed: !r.ok };
 }

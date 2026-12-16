@@ -10,9 +10,9 @@ window.GOAT_PROGRAMME = [
   { th: "base", c: "Valeurs booléennes : 0, 1. Opérateurs booléens : and, or, not. Expressions booléennes", u: ["repr", "portes"], p: [["Portes logiques", "/archi/#portes"]] },
   { th: "base", c: "Représentation d'un texte en machine. Exemples des encodages ASCII, ISO-8859-1, Unicode", u: ["repr", "complements"], p: [] },
 
-  { th: "construits", c: "p-uplets. p-uplets nommés", u: ["tuples", "complements"], p: [["Les tuples", "/tuples/"]] },
-  { th: "construits", c: "Tableau indexé, tableau donné en compréhension", u: ["listes", "listes2"], p: [["Les listes", "/listes/"]] },
-  { th: "construits", c: "Dictionnaires par clés et valeurs", u: ["dico"], p: [["Les dictionnaires", "/dictionnaires/"]] },
+  { th: "construits", c: "p-uplets. p-uplets nommés", u: ["tuples", "complements", "classiques"], p: [["Les tuples", "/tuples/"]] },
+  { th: "construits", c: "Tableau indexé, tableau donné en compréhension", u: ["listes", "listes2", "classiques"], p: [["Les listes", "/listes/"]] },
+  { th: "construits", c: "Dictionnaires par clés et valeurs", u: ["dico", "classiques"], p: [["Les dictionnaires", "/dictionnaires/"]] },
 
   { th: "tables", c: "Indexation de tables", u: ["tables"], p: [["Du fichier à la table", "/tables/#csv"]] },
   { th: "tables", c: "Recherche dans une table", u: ["requetes"], p: [["Sélectionner, projeter", "/tables/#selection"]] },
@@ -29,13 +29,13 @@ window.GOAT_PROGRAMME = [
   { th: "archi", c: "Systèmes d'exploitation", u: ["systeme"], p: [["Le terminal Linux", "/archi/#terminal"]] },
   { th: "archi", c: "Périphériques d'entrée et de sortie. Interface Homme-Machine (IHM)", u: ["machine", "evenements"], p: [] },
 
-  { th: "prog", c: "Constructions élémentaires", u: ["var", "if", "for", "while", "fonc"], p: [["Les variables", "/variables/"], ["Le bac à sable Python", "/python/"]] },
+  { th: "prog", c: "Constructions élémentaires", u: ["var", "if", "for", "while", "fonc", "classiques"], p: [["Les variables", "/variables/"], ["Le bac à sable Python", "/python/"]] },
   { th: "prog", c: "Diversité et unité des langages de programmation", u: ["complements", "machine", "evenements"], p: [] },
-  { th: "prog", c: "Spécification", u: ["fonc2"], p: [["Les fonctions", "/fonctions/"]] },
-  { th: "prog", c: "Mise au point de programmes", u: ["fonc2"], p: [] },
+  { th: "prog", c: "Spécification", u: ["fonc2", "classiques"], p: [["Les fonctions", "/fonctions/"]] },
+  { th: "prog", c: "Mise au point de programmes", u: ["fonc2", "classiques"], p: [] },
   { th: "prog", c: "Utilisation de bibliothèques", u: ["complements"], p: [] },
 
-  { th: "algo", c: "Parcours séquentiel d'un tableau", u: ["listes", "listes2"], p: [] },
+  { th: "algo", c: "Parcours séquentiel d'un tableau", u: ["listes", "listes2", "classiques"], p: [] },
   { th: "algo", c: "Tris par insertion, par sélection", u: ["tri"], p: [["Les tris animés", "/algos/#selection"]] },
   { th: "algo", c: "Algorithme des k plus proches voisins", u: ["kppv"], p: [["k plus proches voisins", "/algos/#knn"]] },
   { th: "algo", c: "Recherche dichotomique dans un tableau trié", u: ["dicho"], p: [["Dichotomie", "/algos/#dicho"]] },

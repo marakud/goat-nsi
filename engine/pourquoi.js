@@ -291,6 +291,17 @@ const N = {
       { e: "🛡️", t: "Sécurité", d: "Un serveur vérifie toujours ce qu'il reçoit.", code: "age = int(params[\"age\"])" }
     ]
   },
+  classiques: {
+    titre: "Les classiques du DS",
+    objectif: "Les fonctions qu'on te demande d'écrire encore et encore : chercher un minimum, compter, faire une moyenne, renvoyer un p-uplet, parcourir un tableau à deux dimensions, vérifier une précondition. Une fois les réflexes pris, chaque nouvel exercice ressemble à un ancien.",
+    savoir: ["chercher un extremum, une occurrence, calculer une moyenne (pondérée)", "renvoyer un p-uplet et parcourir un tableau t[i][j]", "vérifier une précondition avec assert et choisir de bons tests"],
+    cas: [
+      { e: "📊", t: "Pronote", d: "Ta moyenne pondérée, calculée à chaque nouvelle note.", code: "moyenne_ponderee(notes, coefs)" },
+      { e: "🔐", t: "Messages codés", d: "Le chiffrement de César, l'ancêtre des codes secrets.", code: "cesar(\"salut\", 3)" },
+      { e: "📅", t: "Calendrier", d: "Ton téléphone sait si février a 28 ou 29 jours.", code: "est_bissextile(2028)" },
+      { e: "🎮", t: "Jeux de plateau", d: "Une grille de morpion ou de démineur, c'est un tableau t[i][j].", code: "t[1][1] == \"X\"" }
+    ]
+  },
   complements: {
     titre: "Compléments du programme",
     objectif: "Trois outils qui servent partout : nommer les valeurs d'un p-uplet, réutiliser le code des autres grâce aux bibliothèques, et comprendre pourquoi un texte s'affiche parfois avec des « Ã© ».",

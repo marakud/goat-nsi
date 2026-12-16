@@ -271,7 +271,7 @@ $("quiz").onclick = () => {
 $("replay").onclick = () => { closeSheet(); if (!unit) drawAll(!calme()); else if (quiz) { drawMap(unit, false); startQuiz(); } else drawMap(unit, !calme()); };
 
 // ---------------- vue d'ensemble ----------------
-const POS = { var: [0, 0], if: [-330, 1], for: [0, 1], conv: [330, 1], while: [-330, 2], listes: [-110, 2], fonc: [110, 2], repr: [330, 2], tuples: [-330, 3], listes2: [-110, 3], dico: [110, 3], fonc2: [330, 3], tri: [-330, 4], dicho: [-110, 4], glouton: [110, 4], kppv: [330, 4], tables: [-220, 5], requetes: [0, 5], trifus: [220, 5], portes: [-330, 6], machine: [-110, 6], systeme: [110, 6], reseau: [330, 6], html: [-330, 7], evenements: [-110, 7], http: [110, 7], formulaires: [330, 7], complements: [-220, 8], histoire: [220, 8] };
+const POS = { var: [0, 0], if: [-330, 1], for: [0, 1], conv: [330, 1], while: [-330, 2], listes: [-110, 2], fonc: [110, 2], repr: [330, 2], tuples: [-330, 3], listes2: [-110, 3], dico: [110, 3], fonc2: [330, 3], tri: [-330, 4], dicho: [-110, 4], glouton: [110, 4], kppv: [330, 4], tables: [-220, 5], requetes: [0, 5], trifus: [220, 5], portes: [-330, 6], machine: [-110, 6], systeme: [110, 6], reseau: [330, 6], html: [-330, 7], evenements: [-110, 7], http: [110, 7], formulaires: [330, 7], complements: [-330, 8], classiques: [0, 8], histoire: [330, 8] };
 function drawAll(anim) {
   const W = 205, H = 104, Y = r => r * 190, ok = OK();
   let h = `<svg id="svg" viewBox="-450 -70 900 ${Y(8) + 140}" role="group" aria-label="Vue d'ensemble des notions" class="${anim ? "grow" : ""}">`;

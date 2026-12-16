@@ -164,6 +164,12 @@ window.CARTES = {
   {t: "POST", f: ["paramètres dans le corps", "rien dans l'URL", "mots de passe : POST + HTTPS"]},
   {t: "Côté serveur", f: ["toujours vérifier", "valeurs reçues = du texte", "int() pour les nombres"]}
  ],
+ classiques: [
+  {t: "Nombres", f: ["n % 2 == 0 : pair", "n % 10 : dernier chiffre", "n // 10 : enlève-le"], code: "n = 1234\ns = 0\nwhile n > 0:\n    s = s + n % 10\n    n = n // 10"},
+  {t: "Chercher", f: ["mini = l[0], pas 0", "return True dans la boucle", "return False après la boucle"], code: "l = [5, 2, 8]\nmini = l[0]\nfor v in l:\n    if v < mini:\n        mini = v"},
+  {t: "Calculer", f: ["accumulateur s = 0", "moyenne pondérée : Σ n × c / Σ c", "return mini, maxi : un tuple"]},
+  {t: "Spécifier", f: ["t[ligne][colonne]", "assert len(l) > 0", "tester les cas limites"]}
+ ],
  complements: [
   {t: "p-uplets nommés", f: ["chaque valeur a un nom", "{\"x\": 3, \"y\": 5}", "p[\"y\"] plutôt que p[1]"]},
   {t: "Bibliothèques", f: ["import math · from random import randint", "lire la documentation : help()", "éviter import *"]},
@@ -180,4 +186,4 @@ window.CARTES = {
 // Liens entre notions pour la carte globale : [de, vers]
 window.CARTES_LIENS = [["var", "for"], ["var", "if"], ["var", "conv"], ["if", "while"], ["for", "listes"], ["for", "fonc"], ["conv", "repr"],
  ["listes", "tuples"], ["listes", "listes2"], ["listes", "dico"], ["fonc", "fonc2"],
- ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"], ["repr", "portes"], ["portes", "machine"], ["machine", "systeme"], ["systeme", "reseau"], ["reseau", "http"], ["html", "evenements"], ["evenements", "formulaires"], ["http", "formulaires"], ["tuples", "complements"], ["machine", "histoire"]];
+ ["listes2", "tri"], ["listes2", "dicho"], ["dico", "glouton"], ["fonc2", "kppv"], ["dico", "tables"], ["tables", "requetes"], ["requetes", "trifus"], ["tri", "trifus"], ["repr", "portes"], ["portes", "machine"], ["machine", "systeme"], ["systeme", "reseau"], ["reseau", "http"], ["html", "evenements"], ["evenements", "formulaires"], ["http", "formulaires"], ["tuples", "complements"], ["fonc2", "classiques"], ["listes2", "classiques"], ["machine", "histoire"]];

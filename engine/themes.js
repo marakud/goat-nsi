@@ -3,7 +3,7 @@
    units : identifiants des étapes du parcours (parcours/lecons.js) ; missions : pages animées. */
 window.GOAT_THEMES = [
   { id: "prog", e: "🐍", t: "Langages et programmation", d: "Variables, conditions, boucles for et while, fonctions, spécification et tests, bibliothèques ; compléments : p-uplets nommés, encodages.",
-    units: ["var", "for", "if", "while", "fonc", "fonc2", "complements"], missions: ["/variables/", "/boucle-for/", "/conditions/", "/boucle-while/", "/fonctions/", "/python/"] },
+    units: ["var", "for", "if", "while", "fonc", "fonc2", "classiques", "complements"], missions: ["/variables/", "/boucle-for/", "/conditions/", "/boucle-while/", "/fonctions/", "/python/"] },
   { id: "construits", e: "📦", t: "Types construits", o: "Représentation des données : types construits", d: "Listes (tableaux), compréhension, tableaux 2D, tuples, dictionnaires.",
     units: ["listes", "listes2", "tuples", "dico"], missions: ["/listes/", "/tuples/", "/dictionnaires/"] },
   { id: "base", e: "🔢", t: "Types et valeurs de base", o: "Représentation des données : types et valeurs de base", d: "Binaire, hexadécimal, entiers relatifs, flottants, booléens, texte.",

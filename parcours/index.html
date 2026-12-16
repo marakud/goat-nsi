@@ -550,7 +550,7 @@ function renderPath() {
   });
   $("units").querySelectorAll(".whyb").forEach(b => b.onclick = () => showWhy(UNITS.find(u => u.id === b.dataset.n)));
 }
-const NOTION = { var: "variables", for: "for", if: "if", while: "while", listes: "listes", listes2: "listes2", tuples: "tuples", dico: "dico", fonc: "fonctions", fonc2: "fonc2", tri: "tri", dicho: "dicho", glouton: "glouton", kppv: "kppv", tables: "tables", requetes: "requetes", trifus: "trifus", conv: "conversion", repr: "repr", portes: "portes", machine: "machine", systeme: "systeme", reseau: "reseau", html: "html", evenements: "evenements", http: "http", formulaires: "formulaires", complements: "complements", histoire: "histoire" };
+const NOTION = { var: "variables", for: "for", if: "if", while: "while", listes: "listes", listes2: "listes2", tuples: "tuples", dico: "dico", fonc: "fonctions", fonc2: "fonc2", tri: "tri", dicho: "dicho", glouton: "glouton", kppv: "kppv", tables: "tables", requetes: "requetes", trifus: "trifus", conv: "conversion", repr: "repr", portes: "portes", machine: "machine", systeme: "systeme", reseau: "reseau", html: "html", evenements: "evenements", http: "http", formulaires: "formulaires", complements: "complements", classiques: "classiques", histoire: "histoire" };
 let whyThen = null;
 function showWhy(u, then) {
   if (!window.GOAT_POURQUOI || !$("why").showModal) { if (then) then(); return; }
@@ -767,13 +767,14 @@ function viewFonction(e, box) {
     const r = cur.res || { res: [] };
     if (r.forbid) return `<p>🚫 ${esc(r.forbid)}</p>`;
     let h = r.crashed && !r.res.some(x => x.got !== undefined) ? `<p>⚠️ ${esc(pyErrTxt(r))}</p>` : "";
-    h += `<ul class="tres">${r.res.map(x => `<li>${x.ok ? "✅" : "❌"} ${esc(x.expr)} → ${x.ok ? esc(x.want) : `attendu ${esc(x.want)}, obtenu ${x.got === undefined ? "rien" : esc(x.got.startsWith("!") ? x.got.slice(1) : x.got)}`}</li>`).join("")}</ul>`;
+    h += `<ul class="tres">${r.res.map(x => `<li>${x.ok ? "✅" : "❌"} ${esc(x.expr)} → ${x.ok ? esc(wantTxt(x.want)) : `attendu ${esc(wantTxt(x.want))}, obtenu ${x.got === undefined ? "rien" : esc(x.got.startsWith("!") ? x.got.slice(1) : x.got)}`}</li>`).join("")}</ul>`;
     return h;
   };
   cur.solution = () => `<p>Une solution possible :</p><pre>${esc(e.sol)}</pre>`;
   cur.points = 2;
 }
 // « Remplis le tableau » : suivi de variables, divisions successives, tables de vérité…
+const wantTxt = w => w[0] === "!" ? "une " + w.slice(1) : w;   // "!AssertionError" → « une AssertionError »
 const cellOk = (want, got) => want.split("|").some(w => norm(w).replace(/\s/g, "") === norm(got).replace(/\s/g, ""));
 function viewTableau(e, box) {
   if (e.code) box.insertAdjacentHTML("beforeend", codeBlock(e.code));
