@@ -12,7 +12,7 @@ function run(src, opt = {}) {   // opt.inputs : réponses aux input() ; opt.time
     const t = setTimeout(() => { w.terminate(); res({ ok: false, err: "Temps dépassé", msg: `Le programme tourne depuis plus de ${Math.round((opt.timeout || TIMEOUT) / 1000)} secondes : il y a sans doute une boucle infinie (une boucle while qui ne s'arrête jamais ?).`, line: -1, out: "" }); }, opt.timeout || TIMEOUT);
     w.onmessage = e => { clearTimeout(t); w.terminate(); res(e.data); };
     w.onerror = e => { clearTimeout(t); w.terminate(); res({ ok: false, err: "Erreur", msg: "Python n'a pas pu être chargé. Vérifie ta connexion (la première fois seulement).", line: -1, out: "" }); };
-    w.postMessage(opt.inputs ? { src, inputs: opt.inputs } : src);
+    w.postMessage(opt.inputs || opt.trace ? { src, inputs: opt.inputs, trace: !!opt.trace, maxSteps: opt.maxSteps } : src);
   });
 }
 const MARK = "\u0001GOAT\u0001";
@@ -25,5 +25,11 @@ async function test(code, tests) {
   const nLines = code.split("\n").length;
   return { ok: r.ok && res.every(x => x.ok), res, err: r.err, msg: r.msg, line: r.line > nLines ? -1 : r.line, crashed: !r.ok };
 }
-window.GOAT_PY = { run, test };
+// trace(code) → les étapes du programme, ligne par ligne (pour « au ralenti » : engine/ralenti.js)
+async function trace(src, opt = {}) {
+  const r = await run(src, { inputs: opt.inputs, trace: true, timeout: opt.timeout || 8000, maxSteps: opt.maxSteps });
+  try { r.steps = JSON.parse(r.steps || "[]"); } catch (e) { r.steps = []; }
+  return r;
+}
+window.GOAT_PY = { run, test, trace };
 })();

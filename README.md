@@ -146,6 +146,19 @@ Mettre `\b` devant le nom interdit, pour ne pas refuser une fonction de l'élèv
 Un résultat attendu qui commence par `!` (par exemple `"!AssertionError"`) accepte toute erreur de ce type, quel que soit son message :
 c'est ce qui vérifie qu'une précondition est bien écrite avec `assert`.
 
+## Prédis, puis modifie (méthode PRIMM) et « au ralenti »
+
+Chaque étape Python (`var`, `for`, `if`, `while`, `listes`, `dico`, `fonc`) se termine par une leçon « 🔮 Prédis, puis modifie » :
+- `predis` : l'élève écrit ce que le programme va afficher, puis le vrai Python l'exécute ; la comparaison se fait ligne par ligne
+  (espaces en trop ignorés). `out` est l'affichage attendu, vérifié avec Python.
+- `modifie` : l'élève change un programme de départ pour obtenir un affichage donné, en changeant au plus `max` lignes.
+  Un `print` d'une valeur écrite à la main (ajouté par l'élève) est refusé, sauf avec `libre: 1`.
+
+`engine/ralenti.js` (« 🐢 Au ralenti ») rejoue n'importe quel programme ligne par ligne : la ligne qui va s'exécuter, la précédente,
+les variables de chaque appel de fonction (celles qui changent sont surlignées) et ce qui s'affiche. Les étapes viennent du vrai Python
+(`GOAT_PY.trace`, qui utilise `sys.settrace` dans le worker ; 800 étapes au plus). Il est proposé après les exercices `predis`, `modifie`,
+`fonction` (avec l'appel testé) et les `qcm`/`saisie` exécutables que l'animation en boîtes ne sait pas jouer, et dans le bac à sable `/python/`.
+
 ## Les classiques du DS
 
 L'étape `classiques` (6 leçons courtes, 27 fonctions à écrire) regroupe les fonctions qui tombent souvent en évaluation :

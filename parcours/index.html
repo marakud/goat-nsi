@@ -189,6 +189,10 @@ dialog.anim iframe{flex:1;border:0;width:100%;background:var(--page)}
 .keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .keys button{min-height:42px;min-width:42px;padding:4px 10px;border-radius:10px;background:var(--panel);border:2px solid var(--line);font:700 15px "JetBrains Mono",monospace;font-variant-ligatures:none}
 .keys button:active{transform:translateY(1px)}
+.plab{display:block;font-weight:800;margin:12px 0 4px}.plab small{display:block;font-weight:700;color:var(--mute);font-size:14px}
+.pred{display:block;width:100%;font:700 16px/1.5 "JetBrains Mono",monospace;background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 12px;border:3px solid var(--line);resize:vertical;white-space:pre;overflow:auto}
+.pred:focus{border-color:var(--violet);outline:none}
+.consigne .obj{margin:8px 0 0;font-weight:800}.consigne pre.cible{color:inherit;background:var(--soft);border-radius:10px;padding:6px 10px}
 .forbid{margin:8px 0 0;font-weight:700;font-size:14px;color:var(--mute)}
 ul.tres{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}
 ul.tres li{font:700 14px/1.4 "JetBrains Mono",monospace;background:rgba(255,255,255,.55);color:var(--deep);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
@@ -365,6 +369,7 @@ details.thg.cur>summary{border-color:var(--violet)}
 <dialog class="anim" id="anim" aria-label="Animation du code"><div class="animbar">▶ Animation<button type="button" class="back" id="animback">↩ Retour à la leçon</button></div><iframe id="animf" title="Animation du code, ligne par ligne"></iframe></dialog>
 <script src="/engine/pourquoi.js"></script>
 <script src="/engine/python.js"></script>
+<script src="/engine/ralenti.js"></script>
 <script src="/engine/badges.js"></script>
 <script src="lecons.js"></script>
 <script src="/engine/themes.js"></script>
@@ -618,7 +623,7 @@ function startVeille(ids) {
   const units = UNITS.filter(u => ids.includes(u.id)); if (!units.length) return;
   const errs = shuffle(S.err.filter(id => EX[id] && ids.includes(EX[id].unit.id))).slice(0, 8).map(id => EX[id]);
   const pris = new Set(errs.map(e => e.id));
-  const pools = units.map(u => shuffle(u.lessons.flatMap(l => l.ex).map(e => EX[e.id]).filter(e => !pris.has(e.id) && e.t !== "fonction" && e.t !== "paires")));
+  const pools = units.map(u => shuffle(u.lessons.flatMap(l => l.ex).map(e => EX[e.id]).filter(e => !pris.has(e.id) && e.t !== "fonction" && e.t !== "paires" && e.t !== "modifie")));
   const autres = []; let k = 0;
   while (errs.length + autres.length < VEILLE_N - 1 && pools.some(p => p.length)) { const p = pools[k++ % pools.length]; if (p.length) autres.push(p.pop()); }
   const fns = shuffle(units.flatMap(u => u.lessons.flatMap(l => l.ex)).filter(e => e.t === "fonction" && !pris.has(e.id))).slice(0, 1).map(e => EX[e.id]);
@@ -634,7 +639,7 @@ $("quit").onclick = () => {
   L = null; show("path"); renderPath();
 };
 
-const KIND = { qcm: "Choisis la bonne réponse", trous: "Complète le code", ordre: "Remets dans l'ordre", bug: "Trouve le bug", saisie: "Écris la réponse", paires: "Associe les paires", fonction: "Écris la fonction", tableau: "Remplis le tableau" };
+const KIND = { qcm: "Choisis la bonne réponse", trous: "Complète le code", ordre: "Remets dans l'ordre", bug: "Trouve le bug", saisie: "Écris la réponse", paires: "Associe les paires", fonction: "Écris la fonction", tableau: "Remplis le tableau", predis: "Prédis ce qui s'affiche", modifie: "Modifie le programme" };
 function nextEx() {
   if (!L.run) $("bar").style.width = (L.good / L.total * 100) + "%";
   else if (L.run === "duel") $("bar").style.width = ((L.vu || 0) / L.total * 100) + "%";
@@ -645,7 +650,7 @@ function nextEx() {
   $("sheet").className = "sheet";
   const box = $("ex"); box.style.pointerEvents = "";
   box.innerHTML = `<div class="kind">${L.exam ? `📝 Question ${L.results.length + 1} / ${L.total}${e.t === "fonction" ? " (2 points)" : ""} · ` : L.run === "sprint" ? "⚡ Sprint · " : L.run === "duel" ? `⚔️ Duel · ${(L.vu || 0) + 1} / ${L.total} · ` : L.veille ? "🎯 Veille de DS · " : L.review ? "🔁 Révision · " : L.daily ? "⭐ Défi du jour · " : ""}${KIND[e.t]}</div><h2>${esc(e.q)}</h2>`;
-  ({ qcm: viewQcm, trous: viewTrous, ordre: viewOrdre, bug: viewBug, saisie: viewSaisie, paires: viewPaires, fonction: viewFonction, tableau: viewTableau })[e.t](e, box);
+  ({ qcm: viewQcm, trous: viewTrous, ordre: viewOrdre, bug: viewBug, saisie: viewSaisie, paires: viewPaires, fonction: viewFonction, tableau: viewTableau, predis: viewPredis, modifie: viewModifie })[e.t](e, box);
   $("check").hidden = e.t === "paires";
 }
 function ready(v) { cur.ready = v; $("check").disabled = !v; }
@@ -731,9 +736,9 @@ const PYERR = {
   RecursionError: "La fonction s'appelle elle-même sans fin."
 };
 function pyErrTxt(r) { return `${r.err}${r.line > 0 ? ` (ligne ${r.line})` : ""} : ${PYERR[r.err] || r.msg}`; }
-function viewFonction(e, box) {
-  const ex = e.tests.slice(0, 2).map(([x, w]) => `>>> ${x}\n${w}`).join("\n");
-  box.insertAdjacentHTML("beforeend", `<div class="consigne">${esc(e.enonce)}<pre>${esc(ex)}</pre></div>
+// l'éditeur de code (fonction, modifie) : textarea + touches rapides ; avant = consigne en HTML
+function editeur(box, e, avant) {
+  box.insertAdjacentHTML("beforeend", `${avant}
    <textarea class="editor" id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Ton code Python"></textarea>
    <div class="keys" aria-label="Touches rapides">${["⇥", ":", "( )", "[ ]", '" "', "=", "==", "return", "for", "if", "while", "⌫ ligne"].map(k => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>
    ${(e.interdit || []).length ? `<p class="forbid">🚫 ${esc(e.interdit.map(x => x[1].split(" :")[0].replace(/ est interdit.*| sont interdit.*/, "")).join(" · "))} : interdit ici.</p>` : ""}`);
@@ -755,9 +760,15 @@ function viewFonction(e, box) {
   });
   setTimeout(() => { const n = ta.value.length; if (matchMedia("(pointer:fine)").matches) { ta.focus(); ta.setSelectionRange(n, n); } }, 30);
   upd();
+  return ta;
+}
+const interditVu = (e, code) => { for (const [rx, msg] of e.interdit || []) if (new RegExp(rx).test(code)) return msg; return ""; };
+function viewFonction(e, box) {
+  const ex = e.tests.slice(0, 2).map(([x, w]) => `>>> ${x}\n${w}`).join("\n");
+  const ta = editeur(box, e, `<div class="consigne">${esc(e.enonce)}<pre>${esc(ex)}</pre></div>`);
   cur.check = async () => {
     const code = ta.value.replace(/\t/g, "    ");
-    for (const [rx, msg] of e.interdit || []) if (new RegExp(rx).test(code)) { cur.res = { forbid: msg, res: [] }; return false; }
+    const f = interditVu(e, code); if (f) { cur.res = { forbid: f, res: [] }; return false; }
     $("check").textContent = "Python teste ton code…";
     const r = await GOAT_PY.test(code, e.tests);
     $("check").textContent = "Vérifier";
@@ -772,6 +783,70 @@ function viewFonction(e, box) {
   };
   cur.solution = () => `<p>Une solution possible :</p><pre>${esc(e.sol)}</pre>`;
   cur.points = 2;
+}
+// ---------- Prédis, exécute, modifie (méthode PRIMM) ----------
+// lignes d'un affichage, sans les espaces en trop ni les lignes vides de la fin
+const lignesOut = t => { const l = String(t || "").replace(/\r/g, "").split("\n").map(x => x.trim().replace(/\s+/g, " ")); while (l.length && l[l.length - 1] === "") l.pop(); return l; };
+const memeOut = (a, b) => { const x = lignesOut(a), y = lignesOut(b); return x.length === y.length && x.every((v, i) => v === y[i]); };
+// nombre de lignes modifiées, ajoutées ou supprimées entre deux codes (lignes vides ignorées)
+function lignesChangees(a, b) {
+  const A = a.split("\n").map(x => x.replace(/\s+$/, "")).filter(x => x.trim()), B = b.split("\n").map(x => x.replace(/\s+$/, "")).filter(x => x.trim());
+  const T = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) T[i][j] = A[i] === B[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]);
+  return Math.max(A.length, B.length) - T[0][0];
+}
+function compareOut(pred, vrai) {
+  const p = lignesOut(pred), v = lignesOut(vrai), n = Math.max(p.length, v.length), li = [];
+  for (let i = 0; i < n; i++) {
+    if (i >= v.length) li.push(`<li>❌ ligne en trop : « ${esc(p[i])} »</li>`);
+    else if (i >= p.length) li.push(`<li>❌ ligne ${i + 1} : Python affiche « ${esc(v[i])} », tu n'as rien écrit</li>`);
+    else if (p[i] === v[i]) li.push(`<li>✅ ligne ${i + 1} : ${esc(v[i]) || "(ligne vide)"}</li>`);
+    else li.push(`<li>❌ ligne ${i + 1} : Python affiche « ${esc(v[i])} », tu as écrit « ${esc(p[i])} »</li>`);
+  }
+  return `<ul class="tres">${li.join("")}</ul>`;
+}
+function viewPredis(e, box) {
+  box.insertAdjacentHTML("beforeend", codeBlock(e.code) + `<label class="plab" for="pred">🔮 Ce que le programme va afficher <small>une ligne par print, dans l'ordre</small></label>
+   <textarea class="pred" id="pred" rows="${Math.max(2, Math.min(8, lignesOut(e.out).length + 1))}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Écris ici ta prédiction"></textarea>`);
+  const ta = $("pred"); ta.value = e._pred || "";
+  ta.addEventListener("input", () => { e._pred = ta.value; ready(ta.value.trim() !== ""); });
+  ready(ta.value.trim() !== "");
+  cur.check = async () => {
+    $("check").textContent = "Python exécute le programme…";
+    const r = await GOAT_PY.run(e.code);
+    $("check").textContent = "Vérifier";
+    const vrai = r.ok ? r.out : e.out;
+    cur.res = { pred: ta.value, vrai }; return memeOut(ta.value, vrai);
+  };
+  cur.extra = () => { const r = cur.res || { pred: "", vrai: e.out }; return `<p>Python affiche :</p><pre>${esc(r.vrai.replace(/\n$/, ""))}</pre>` + compareOut(r.pred, r.vrai); };
+  cur.solution = () => "";
+}
+function viewModifie(e, box) {
+  const ta = editeur(box, e, `<div class="consigne">${esc(e.enonce || "")}<p class="obj">🎯 Le programme doit afficher :</p><pre class="cible">${esc(e.out.replace(/\n$/, ""))}</pre>${e.max ? `<p class="obj">✏️ Change au plus ${e.max} ligne${e.max > 1 ? "s" : ""}.</p>` : ""}</div>`);
+  cur.check = async () => {
+    const code = ta.value.replace(/\t/g, "    ");
+    const f = interditVu(e, code); if (f) { cur.res = { forbid: f }; return false; }
+    // pas de raccourci : un print(« la réponse écrite à la main ») ajouté par l'élève est refusé
+    if (!e.libre) {
+      const dej = new Set(e.start.split("\n").map(x => x.trim())), lit = /^print\(\s*(-?[\d.]+|"[^"]*"|'[^']*'|\[[\d,\s.-]*\]|\{.*\})\s*\)$/;
+      if (code.split("\n").some(l => lit.test(l.trim()) && !dej.has(l.trim()))) { cur.res = { forbid: "Pas de raccourci : le programme doit calculer le résultat. N'écris pas directement la réponse dans print." }; return false; }
+    }
+    const ch = e.max ? lignesChangees(e.start, code) : 0;
+    $("check").textContent = "Python exécute ton programme…";
+    const r = await GOAT_PY.run(code);
+    $("check").textContent = "Vérifier";
+    cur.res = { r, ch }; return r.ok && memeOut(r.out, e.out) && (!e.max || ch <= e.max);
+  };
+  cur.extra = () => {
+    const x = cur.res || {}; if (x.forbid) return `<p>🚫 ${esc(x.forbid)}</p>`;
+    const r = x.r || { ok: true, out: "" };
+    let h = !r.ok ? `<p>⚠️ ${esc(pyErrTxt(r))}</p>` : "";
+    h += `<p>Ton programme affiche :</p><pre>${esc((r.out || "").replace(/\n$/, "")) || "(rien)"}</pre>`;
+    if (r.ok && !memeOut(r.out, e.out)) h += compareOut(r.out, e.out).replace(/tu as écrit/g, "ton programme affiche").replace(/tu n'as rien écrit/g, "ton programme ne l'affiche pas");
+    if (e.max && x.ch > e.max) h += `<p>✏️ Tu as changé ${x.ch} lignes : ${e.max} suffi${e.max > 1 ? "sent" : "t"}. Cherche la plus petite modification !</p>`;
+    return h;
+  };
+  cur.solution = () => `<p>Une solution possible :</p><pre>${esc(e.sol)}</pre>`;
 }
 // « Remplis le tableau » : suivi de variables, divisions successives, tables de vérité…
 const wantTxt = w => w[0] === "!" ? "une " + w.slice(1) : w;   // "!AssertionError" → « une AssertionError »
@@ -840,9 +915,10 @@ function answer(ok) {
   const praise = ["Bien joué !", "Excellent !", "Parfait !", "Bravo !", "Exactement !"];
   $("shtitle").innerHTML = ok ? `✅ ${cur.wrongOnce ? "Toutes les paires sont trouvées" : praise[Math.floor(Math.random() * praise.length)]}${combo ? ` <span class="combo">Combo ×${L.combo} 🔥</span>` : ""}` : out ? "💔 Plus de vies" : "❌ Pas tout à fait";
   $("shgoat").innerHTML = chevre(ok ? "joie" : "oups");
-  $("shbody").innerHTML = (cur.extra ? cur.extra() : "") + (ok ? "" : (e.t === "paires" ? "<p>Les bonnes paires :</p>" : e.t === "bug" || e.t === "fonction" ? "" : "<p>Bonne réponse :</p>") + cur.solution()) + (e.why ? `<p>${esc(e.why)}</p>` : "");
+  $("shbody").innerHTML = (cur.extra ? cur.extra() : "") + (ok ? "" : (e.t === "paires" ? "<p>Les bonnes paires :</p>" : e.t === "bug" || e.t === "fonction" || e.t === "predis" || e.t === "modifie" ? "" : "<p>Bonne réponse :</p>") + cur.solution()) + (e.why ? `<p>${esc(e.why)}</p>` : "");
   const ac = animCode(e);
   if (ac) { $("shbody").insertAdjacentHTML("beforeend", `<button type="button" class="animb" id="animb">▶ Voir l'animation</button>`); $("animb").onclick = () => openAnim(ac); }
+  else { const rc = ralentiCode(e); if (rc) { $("shbody").insertAdjacentHTML("beforeend", `<button type="button" class="animb" id="ralb">🐢 Voir au ralenti</button>`); $("ralb").onclick = () => GOAT_RALENTI.open(rc.code, { titre: rc.titre }); } }
   $("next").textContent = out || (L.run === "duel" && L.queue.length <= 1) ? "Voir le résultat" : "Continuer";
   $("shbody").insertAdjacentHTML("beforeend", `<p class="tap">Touche n'importe où pour continuer</p>`);
   $("sheet").className = "sheet show " + (ok ? "good" : "bad");
@@ -851,12 +927,23 @@ function answer(ok) {
 }
 // ---------- « Voir l'animation » : le code de l'exercice rejoué par le moteur des boîtes ----------
 function animCode(e) {
-  if (e.noanim || e.t === "fonction") return null;
+  if (e.noanim || e.t === "fonction" || e.t === "predis" || e.t === "modifie") return null;
   if (e.t === "tableau") return e.code || null;
   if (e.t === "trous") { const p = e.code.split("___"); return p[0] + e.a[0].map((x, j) => x + p[j + 1]).join(""); }
   if (e.t === "ordre") return [...(e.pre || []), ...e.lines, ...(e.post || [])].join("\n");
   if (e.t === "bug") return e.lines.join("\n");
   return e.code || null;
+}
+// « Au ralenti » (engine/ralenti.js) : le vrai Python, ligne par ligne, pour les codes que l'animation ne sait pas jouer
+function ralentiCode(e) {
+  if (e.t === "predis") return { code: e.code, titre: "Au ralenti" };
+  if (e.t === "modifie" && e._last) return { code: e._last.replace(/\t/g, "    "), titre: "Ton programme au ralenti" };
+  if (e.t === "fonction" && e._last && cur.res && cur.res.res && cur.res.res.length) {
+    const t = cur.res.res.find(x => !x.ok) || cur.res.res[0];
+    return { code: e._last.replace(/\t/g, "    ").replace(/\s+$/, "") + "\n\n# l'appel testé :\nprint(" + t.expr + ")", titre: "Ta fonction au ralenti" };
+  }
+  if ((e.t === "qcm" || e.t === "saisie") && e.run && e.code) return { code: e.code, titre: "Au ralenti" };
+  return null;
 }
 function openAnim(code) {
   const f = $("animf"); f.src = "about:blank"; $("anim").showModal();
@@ -885,7 +972,7 @@ $("sheet").addEventListener("click", ev => {
 });
 addEventListener("keydown", ev => {
   if ($("lesson").hidden || !L || document.querySelector("dialog[open]")) return;
-  if (ev.key === "Enter" && document.activeElement && document.activeElement.id === "ed" && !$("sheet").classList.contains("show")) return;
+  if (ev.key === "Enter" && document.activeElement && document.activeElement.tagName === "TEXTAREA" && !$("sheet").classList.contains("show")) return;
   if (ev.key === "Enter") { ev.preventDefault(); if ($("sheet").classList.contains("show")) $("next").click(); else $("check").click(); }
   else if (/^[1-9]$/.test(ev.key) && cur && cur.key && !$("sheet").classList.contains("show") && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) cur.key(+ev.key);
 });
@@ -899,7 +986,7 @@ function examPick(ids, seed) {
   const rnd = seeded(seed), units = UNITS.filter(u => ids.includes(u.id) && u.lessons.length);
   const draw = (arr, n) => { arr = [...arr]; const out = []; while (out.length < n && arr.length) out.push(arr.splice(Math.floor(rnd() * arr.length), 1)[0]); return out; };
   const fns = draw(units.flatMap(u => u.lessons.flatMap(l => l.ex)).filter(e => e.t === "fonction"), EXAM_F);
-  const pools = units.map(u => u.lessons.flatMap(l => l.ex).filter(e => e.t !== "fonction" && e.t !== "paires"));
+  const pools = units.map(u => u.lessons.flatMap(l => l.ex).filter(e => e.t !== "fonction" && e.t !== "paires" && e.t !== "modifie"));
   const nQ = EXAM_Q + (EXAM_F - fns.length) * 2, qs = [];
   let k = Math.floor(rnd() * pools.length);
   while (qs.length < nQ && pools.some(p => p.length)) { const p = pools[k % pools.length]; if (p.length) qs.push(p.splice(Math.floor(rnd() * p.length), 1)[0]); k++; }
@@ -1100,7 +1187,7 @@ function duelUnits() {   // « var-3.for-1 » : pour chaque étape commencée, l
 function duelPick(seed, us) {
   const want = {}; String(us || "").split(".").forEach(x => { const m = x.match(/^([a-z0-9]+)-(\d+)$/); if (m) want[m[1]] = +m[2]; });
   let pool = [];
-  UNITS.forEach(u => { if (want[u.id]) u.lessons.slice(0, want[u.id]).forEach(l => l.ex.forEach(e => { if (e.t !== "fonction" && e.t !== "paires") pool.push(EX[e.id]); })); });
+  UNITS.forEach(u => { if (want[u.id]) u.lessons.slice(0, want[u.id]).forEach(l => l.ex.forEach(e => { if (e.t !== "fonction" && e.t !== "paires" && e.t !== "modifie") pool.push(EX[e.id]); })); });
   if (!pool.length) pool = UNITS[0].lessons[0].ex.filter(e => e.t !== "paires").map(e => EX[e.id]);
   const rnd = seeded("duel" + seed);
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }

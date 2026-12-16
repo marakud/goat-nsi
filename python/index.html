@@ -42,7 +42,7 @@ h1{font:800 clamp(28px,7vw,38px)/1.05 "Baloo 2",sans-serif;margin:22px 0 4px}
 details{background:var(--panel);border-radius:14px;padding:8px 12px;margin:10px 0 0;box-shadow:0 3px 0 var(--line)}
 summary{font-weight:800;cursor:pointer}
 #inp{width:100%;min-height:70px;margin:8px 0 2px;font:500 15px "JetBrains Mono",monospace;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--page);color:var(--ink)}
-.acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:12px 0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .big{min-height:54px;border-radius:16px;font:800 18px Nunito,sans-serif;background:var(--lime);color:var(--deep);box-shadow:0 5px 0 #6f8f12}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #6f8f12}
 .big.alt{background:var(--panel);color:var(--ink);box-shadow:0 5px 0 var(--line);border:3px solid var(--line);font-size:15px}
@@ -81,6 +81,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
  </details>
  <div class="acts">
   <button type="button" class="big" id="run">▶ Exécuter</button>
+  <button type="button" class="big" id="ral">🐢 Au ralenti</button>
   <button type="button" class="big alt" id="boites">🎬 En boîtes</button>
   <button type="button" class="big alt" id="share">🔗 Partager</button>
  </div>
@@ -89,6 +90,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
   <div id="errb" role="alert"></div>
  </section>
  <ul class="tips">
+  <li>« Au ralenti » rejoue ton programme ligne par ligne : tu vois les variables changer et ce qui s'affiche, étape par étape (marche avec tous les programmes).</li>
   <li>« En boîtes » montre ton programme pas à pas, avec les variables rangées dans des boîtes (pour les programmes simples).</li>
   <li>« Partager » copie un lien : la personne qui l'ouvre voit ton programme.</li>
   <li>Un programme qui tourne plus de 5 secondes est arrêté (boucle infinie ?).</li>
@@ -97,6 +99,7 @@ footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin
 </main>
 <div id="toast" role="status" hidden></div>
 <script src="/engine/python.js"></script>
+<script src="/engine/ralenti.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -194,6 +197,11 @@ async function lancer() {
   }
 }
 $("run").onclick = lancer;
+$("ral").onclick = () => {
+  const code = ed.value.replace(/\t/g, "    ");
+  const inputs = /\binput\s*\(/.test(code) ? $("inp").value.split("\n").filter((l, i, a) => i < a.length - 1 || l !== "") : undefined;
+  GOAT_RALENTI.open(code, { inputs, titre: "Au ralenti : " + B.cur });
+};
 $("boites").onclick = () => { location.href = "/anim/#code=" + encodeURIComponent(ed.value); };
 function toast(t) { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => $("toast").hidden = true, 2600); }
 $("share").onclick = async () => {
