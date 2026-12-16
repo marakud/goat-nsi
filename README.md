@@ -313,7 +313,8 @@ l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage
   Chaque séance : **▶ Projeter** (plein écran, phases, minuteur, QR codes des ressources ; flèches et Échap), **🖨️ Fiche**, **📋 Cahier de textes** (texte à coller dans Pronote),
   **✅ Faite** (si « fin du chapitre », l'étape est cochée dans l'avancement), dupliquer.
 - **Éditeur de séance** : 4 parties numérotées (Quand ? · Quoi ? · Déroulé · Après la séance). Durée en un toucher (55 min, 1 h, 1 h 30, 2 h, 3 h ;
-  si le déroulé tombait juste, il est remis à l'échelle). Programme : seuls les contenus de l'étape (et ceux cochés) sont affichés, « + Autres contenus » montre le reste.
+  si le déroulé tombait juste, il est remis à l'échelle). Programme : choisir l'étape remplit toute seule les compétences du programme (contenus et capacités de l'étape), affichées en liste ;
+  « Modifier la liste (facultatif) » ouvre les cases à cocher (contenus de l'étape, « + Autres contenus » pour le reste).
   Déroulé : modèles (cours + exos, sur l'appli, évaluation, projet), phases repliées (type, minutes avec − / +, aperçu de la consigne) qu'on déplie pour la consigne,
   les ressources et l'ordre ; ajout d'une phase par type, avec le temps qui reste. En bas, toujours visible : frise colorée du déroulé, total, **Ajuster** (remet les minutes
   à la durée de la séance), Annuler, Enregistrer (aussi Ctrl+Entrée). Fermer sans enregistrer demande confirmation.

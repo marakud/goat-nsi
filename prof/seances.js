@@ -164,7 +164,7 @@ const MODELES = {
 };
 document.body.insertAdjacentHTML("beforeend", `<dialog class="ed" id="sed" aria-labelledby="sedt"><div class="sedh"><h2 id="sedt">Séance</h2><button type="button" id="fx" aria-label="Fermer l'éditeur">✕</button></div><div id="sedb"></div><div class="sfoot" id="sedf"></div></dialog>
 <dialog class="ed" id="cdtd" aria-labelledby="cdtt"><h2 id="cdtt">📋 Cahier de textes</h2><p style="margin:0 0 6px;font-weight:700">À coller dans Pronote (ou l'ENT). Modifie-le si besoin avant de copier.</p><label for="cdtx" class="sr">Texte du cahier de textes</label><textarea id="cdtx" style="width:100%;min-height:260px;font:600 15px/1.45 Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)"></textarea><div class="sbar" style="justify-content:flex-end"><button type="button" id="cdtx2">Fermer</button><button type="button" class="go" id="cdtc">Copier</button></div></dialog>`);
-let D = null, D0 = "", neuve = false, tout = false, OUV = new Set();
+let D = null, D0 = "", neuve = false, tout = false, modOuv = false, OUV = new Set();
 const somme = () => D.blocs.reduce((a, b) => a + nb(b.m, 600), 0);
 // remet les minutes des phases à l'échelle d'une durée (par pas de 5 min, le reste sur la plus longue phase)
 function echelle(blocs, duree) {
@@ -174,7 +174,7 @@ function echelle(blocs, duree) {
   g.m = Math.max(0, g.m + r);
 }
 function editer(s, nouvelle) {
-  D = JSON.parse(JSON.stringify(s)); D0 = JSON.stringify(D); neuve = !!nouvelle; tout = false; OUV = new Set();
+  D = JSON.parse(JSON.stringify(s)); D0 = JSON.stringify(D); neuve = !!nouvelle; tout = false; modOuv = false; OUV = new Set();
   $("sedt").textContent = nouvelle ? "Nouvelle séance" : "Modifier la séance";
   formulaire(); $("sed").showModal(); $("sed").scrollTop = 0;
 }
@@ -197,7 +197,8 @@ function formulaire() {
     <section class="ez" aria-labelledby="fqq"><h3 class="sgrp" id="fqq"><span class="no" aria-hidden="true">2</span>Quoi ?</h3>
     <div class="sf"><label class="w">Étape du parcours travaillée<select id="funit">${optUnites(D.u[0])}</select></label>
     <label class="w">Titre<input id="ftit" maxlength="120" value="${esc(D.titre)}" placeholder="ex. Les listes (suite)"></label></div>
-    <p class="aide" id="fbol">Programme officiel : coche un contenu, puis les capacités travaillées pendant la séance.</p><div class="bo" id="fbo" role="group" aria-labelledby="fbol"></div></section>
+    <div class="comp"><h4 id="fbol">✅ Compétences du programme validées par la séance</h4><div id="fres"></div>
+    <details id="fmod"${modOuv ? " open" : ""}><summary>✏️ Modifier la liste (facultatif)</summary><p class="aide">Décoche ce qui n'est pas travaillé, ou ajoute un autre contenu du programme.</p><div class="bo" id="fbo" role="group" aria-labelledby="fbol"></div></details></div></section>
     <section class="ez" aria-labelledby="fqd"><h3 class="sgrp" id="fqd"><span class="no" aria-hidden="true">3</span>Déroulé</h3>
     <div class="mods" role="group" aria-labelledby="fml"><span id="fml" class="lab">Partir d'un modèle :</span>${Object.entries(MODELES).map(([k, [t]]) => `<button type="button" class="chip" data-mod="${k}">${t}</button>`).join("")}</div>
     <div id="fblk"></div>
@@ -219,7 +220,7 @@ function formulaire() {
   $("ffin").onchange = e => D.fin = e.target.checked;
   $("funit").onchange = e => {
     const avant = D.u[0]; D.u = e.target.value ? [e.target.value] : [];
-    if (D.u[0]) { if (!D.c.length || D.c.every(i => avant && P[i].u.includes(avant))) { D.c = contenusDe(D.u[0]); D.k = capsDe(D.c); } if (!D.titre || (avant && D.titre.startsWith(uOf(avant).title))) { D.titre = uOf(D.u[0]).title; $("ftit").value = D.titre; } }
+    if (D.u[0]) { D.c = contenusDe(D.u[0]); D.k = capsDe(D.c); if (!D.titre || (avant && D.titre.startsWith(uOf(avant).title))) { D.titre = uOf(D.u[0]).title; $("ftit").value = D.titre; } }
     formBo(); formBlocs();
   };
   document.querySelector("#sedb .mods").onclick = e => {
@@ -246,7 +247,16 @@ function enregistrer() {
   saveSe(L); D0 = JSON.stringify(D); $("sed").close(); renderSeances(); renderProg(); toast("Séance enregistrée ✅");
   const n = $("slist").querySelector(`[data-id="${s.id}"][data-s="edit"]`); if (n) n.focus();
 }
+function resume() {
+  const u = uOf(D.u[0]), cs = D.c.filter(i => D.k.some(id => id.startsWith(i + ".")));
+  $("fres").innerHTML = !cs.length
+    ? `<p class="vide">${u ? "Aucune compétence retenue pour cette séance. Ouvre « Modifier la liste » pour en ajouter." : "Choisis l'étape du parcours ci-dessus : les compétences du programme officiel se remplissent toutes seules."}</p>`
+    : (u ? `<p class="auto">Remplies automatiquement d'après l'étape « ${esc(u.title)} ».</p>` : "")
+      + cs.map(i => `<div class="rc"><b>${esc(P[i].c)}</b><ul>${D.k.filter(id => id.startsWith(i + ".")).map(id => `<li>${esc(capTxt(id))}</li>`).join("")}</ul></div>`).join("");
+}
 function formBo() {
+  resume();
+  $("fmod").ontoggle = () => modOuv = $("fmod").open;
   const uid = D.u[0], th = uid && thOf(uid);
   const ordre = P.map((x, i) => i).sort((a, b) => (uid ? (P[b].u.includes(uid) - P[a].u.includes(uid)) || ((P[b].th === (th && th.id)) - (P[a].th === (th && th.id))) : 0) || a - b);
   const vis = i => tout || !uid || D.c.includes(i) || P[i].u.includes(uid), cache = ordre.filter(i => !vis(i)).length;
@@ -256,7 +266,7 @@ function formBo() {
   const bt = $("ftout"); if (bt) bt.onclick = () => { tout = !tout; formBo(); $("ftout").focus(); };
   $("fbo").onchange = e => {
     const el = e.target;
-    if (el.dataset.cap) { D.k = el.checked ? [...new Set([...D.k, el.dataset.cap])] : D.k.filter(x => x !== el.dataset.cap); return; }
+    if (el.dataset.cap) { D.k = el.checked ? [...new Set([...D.k, el.dataset.cap])] : D.k.filter(x => x !== el.dataset.cap); resume(); return; }
     const i = +el.value, ks = capsDe([i]);
     if (el.checked) { D.c = [...new Set([...D.c, i])]; D.k = [...new Set([...D.k, ...ks])]; } else { D.c = D.c.filter(x => x !== i); D.k = D.k.filter(x => !ks.includes(x)); }
     formBo(); const n = $("fbo").querySelector(`input[value="${i}"]`); if (n) n.focus();
