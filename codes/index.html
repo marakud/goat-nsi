@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="/engine/commun.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Codes du cours · GOAT NSI</title>
+<meta name="description" content="Les programmes Python écrits en classe, à relire, copier et tester.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/goat.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#5a2ee0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#f4f0ff,#140a33);--panel:light-dark(#fff,#2a1a63);--ink:light-dark(#22124f,#f3eeff);--mute:light-dark(#5e5287,#c4b8ef);--line:light-dark(#ddd2ff,#45358a);--soft:light-dark(#efe8ff,#3a2a7a);--deep:#22124f;--lime:#c8f53a;--violet:#5a2ee0;--acc:light-dark(#5a2ee0,#c8f53a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:400 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:800 15px Nunito,system-ui,sans-serif;color:inherit}
+button{border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.col{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.top{position:sticky;top:0;z-index:5;background:var(--violet);color:#fff;padding-top:max(env(safe-area-inset-top),10px);padding-bottom:10px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.top .col{display:flex;align-items:center;gap:10px}
+.home{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 20px "Baloo 2",sans-serif;margin-right:auto}
+.home img{width:34px;height:34px;border-radius:10px}
+.top a.b{color:#fff;text-decoration:none;font-weight:800;font-size:15px;background:rgba(255,255,255,.16);border-radius:999px;padding:7px 14px;min-height:44px;display:inline-flex;align-items:center}
+h1{font:800 clamp(28px,7vw,38px)/1.05 "Baloo 2",sans-serif;margin:22px 0 4px}
+.lead{margin:0 0 12px;color:var(--mute);font-weight:700}
+.srch input{width:100%;min-height:48px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:16px;margin:0 0 6px}
+#nb{margin:0 0 12px;font-weight:800;font-size:14px;color:var(--mute)}
+.recu{background:var(--lime);color:var(--deep);border-radius:16px;padding:10px 14px;font-weight:800;margin:0 0 12px}
+.sea{background:var(--panel);border-radius:20px;box-shadow:0 5px 0 var(--line);padding:12px 14px 6px;margin:0 0 18px;scroll-margin-top:90px}
+.sea h2{font:800 21px/1.15 "Baloo 2",sans-serif;margin:0}
+.sea .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px;font-weight:800;font-size:14px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;min-height:28px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:13px;text-decoration:none}
+a.pill{min-height:44px}
+.sea .meta button{min-height:44px;padding:2px 10px;border-radius:999px;color:var(--mute);text-decoration:underline}
+.pg{border-top:2px solid var(--line)}
+.pg summary{min-height:52px;display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer;list-style:none;padding:6px 0}
+.pg summary::-webkit-details-marker{display:none}
+.pg summary::before{content:"▸";display:inline-block;font-size:18px;color:var(--acc);transition:transform .15s}
+.pg[open] summary::before{transform:rotate(90deg)}
+pre.code{margin:0 0 8px;background:#1b1240;color:#efe9ff;border-radius:14px;padding:12px 14px;overflow:auto;font:600 15px/1.5 "JetBrains Mono",monospace;tab-size:4;font-variant-ligatures:none}
+.code .k{color:#ff9ecf}.code .s{color:#c8f53a}.code .c{color:#b3a8e6;font-style:italic}.code .n{color:#ffd23f}.code .f{color:#7fd4ff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:46px;padding:6px 14px;border-radius:14px;font-weight:800;font-size:15px;text-decoration:none}
+.acts .go{background:var(--lime);color:var(--deep);box-shadow:0 4px 0 #6f8f12}
+.acts button{background:var(--soft);color:var(--ink)}
+.vide{background:var(--panel);border-radius:18px;padding:14px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#22124f;color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;z-index:9}
+footer{color:var(--mute);font-size:14px;font-weight:700;text-align:center;margin:26px 0 0;padding-bottom:max(env(safe-area-inset-bottom),96px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="top"><div class="col">
+ <a class="home" href="/" aria-label="Accueil GOAT NSI"><img src="/icons/goat.svg" alt=""><span>GOAT NSI</span></a>
+ <a class="b" href="/python/">🐍 Python</a>
+</div></div>
+<main class="col">
+ <h1>💾 Les codes du cours</h1>
+ <p class="lead">Les programmes écrits en classe : relis-les, copie-les, teste-les dans Python. Les plus récents en premier.</p>
+ <p class="recu" id="recu" role="status" hidden></p>
+ <div class="srch"><label for="q" class="sr">Chercher un code</label><input id="q" type="search" placeholder="🔎 Chercher : moyenne, max, tri, for…" autocomplete="off"></div>
+ <p id="nb" aria-live="polite"></p>
+ <div id="liste"></div>
+ <footer>Le lien des codes de chaque séance est aussi dans le cahier de textes (Pronote). Les codes reçus par lien restent sur cet appareil.</footer>
+</main>
+<p id="toast" role="status" hidden></p>
+<script src="/codes/lien.js"></script>
+<script src="/codes/codes.js"></script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id), KEY = "codes-recus";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const lire = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v.map(GOAT_CODES_LIEN.propre).filter(Boolean) : []; } catch (e) { return []; } };
+const ecrire = L => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} };
+const ident = s => s.d + "|" + s.t;
+const jour = d => { if (!d) return ""; const t = new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
+// coloration du Python : commentaires, chaînes, mots-clés, nombres, fonctions connues
+const MOTS = "def|return|for|in|if|elif|else|while|and|or|not|True|False|None|import|from|break|continue|pass|lambda|is|with|as|class|try|except|assert";
+const FONCS = "print|len|range|list|int|float|str|input|sorted|sum|max|min|dict|tuple|abs|round|type|append|pop|keys|values|items|enumerate|zip";
+const RE = new RegExp(String.raw`(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(${MOTS})\b|\b(\d+(?:\.\d+)?)\b|\b(${FONCS})\b(?=\s*\()`, "gm");
+function couleur(code) {
+  let h = "", i = 0;
+  code.replace(RE, (m, c, s, k, n, f, at) => { h += esc(code.slice(i, at)) + `<span class="${c ? "c" : s ? "s" : k ? "k" : n ? "n" : "f"}">${esc(m)}</span>`; i = at + m.length; return m; });
+  return h + esc(code.slice(i));
+}
+function tout() {
+  const base = (window.GOAT_CODES || []).map(s => { const p = GOAT_CODES_LIEN.propre(s); return p && Object.assign(p, { u: /^[a-z0-9]+$/.test(s.u) ? s.u : "" }); }).filter(Boolean);
+  const ids = new Set(base.map(ident));
+  return base.concat(lire().filter(s => !ids.has(ident(s))).map(s => Object.assign(s, { recu: true }))).sort((a, b) => (b.d || "").localeCompare(a.d || ""));
+}
+let S = [];
+function rendre() {
+  const q = $("q").value.trim().toLowerCase();
+  let n = 0;
+  $("liste").innerHTML = S.map((s, si) => {
+    const pg = s.p.map((p, pi) => ({ p, pi })).filter(({ p }) => !q || (s.t + " " + p[0] + " " + p[1]).toLowerCase().includes(q));
+    if (!pg.length) return "";
+    n += pg.length;
+    return `<section class="sea" id="s${si}" aria-labelledby="h${si}"><h2 id="h${si}">${esc(s.t)}</h2>
+      <div class="meta">${s.d ? `<span>📅 ${jour(s.d)}</span>` : ""}<span class="pill">${s.p.length} code${s.p.length > 1 ? "s" : ""}</span>${s.u ? `<a class="pill" href="/parcours/#u-${s.u}">🗺️ L'étape dans le parcours</a>` : ""}${s.recu ? `<button type="button" data-oubli="${si}" aria-label="Retirer « ${esc(s.t)} » de cet appareil">Retirer</button>` : ""}</div>
+      ${pg.map(({ p, pi }) => `<details class="pg"${q || s.p.length === 1 ? " open" : ""}><summary>${esc(p[0] || "Programme " + (pi + 1))}</summary>
+        <pre class="code" tabindex="0" aria-label="Code : ${esc(p[0] || "programme")}"><code>${couleur(p[1])}</code></pre>
+        <div class="acts"><a class="go" href="/python/#code=${encodeURIComponent(p[1])}">▶ Tester dans Python</a><button type="button" data-copie="${si}.${pi}">📋 Copier</button></div></details>`).join("")}</section>`;
+  }).join("") || `<p class="vide">${q ? `Aucun code ne contient « ${esc(q)} ».` : "Pas encore de code. Le lien de chaque séance est dans le cahier de textes."}</p>`;
+  $("nb").textContent = q ? `${n} code${n > 1 ? "s" : ""} trouvé${n > 1 ? "s" : ""}` : `${n} code${n > 1 ? "s" : ""} · ${S.length} séance${S.length > 1 ? "s" : ""}`;
+}
+function toast(t) { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => $("toast").hidden = true, 2600); }
+$("q").addEventListener("input", rendre);
+$("liste").addEventListener("click", async e => {
+  const c = e.target.closest("[data-copie]"), o = e.target.closest("[data-oubli]");
+  if (c) { const [si, pi] = c.dataset.copie.split(".").map(Number); try { await navigator.clipboard.writeText(S[si].p[pi][1]); toast("Code copié ✅"); } catch (x) { toast("Copie impossible ici : sélectionne le code."); } }
+  if (o) { const s = S[+o.dataset.oubli]; if (!confirm(`Retirer « ${s.t} » de cet appareil ?`)) return; ecrire(lire().filter(x => ident(x) !== ident(s))); S = tout(); rendre(); toast("Séance retirée"); $("q").focus(); }
+});
+async function arrivee() {
+  let arrive = null;
+  if (location.hash.startsWith("#s=")) {
+    const s = await GOAT_CODES_LIEN.decode(location.hash.slice(3)); history.replaceState(null, "", location.pathname);
+    if (s) { const L = lire().filter(x => ident(x) !== ident(s)); L.push(s); ecrire(L.slice(-60)); arrive = ident(s); }
+    else { $("recu").textContent = "Ce lien est incomplet : recopie-le en entier depuis le cahier de textes."; $("recu").hidden = false; }
+  }
+  S = tout(); rendre();
+  if (arrive) {
+    const i = S.findIndex(x => ident(x) === arrive), s = S[i];
+    $("recu").textContent = `✅ Codes de la séance « ${s.t} » ajoutés : tu les retrouves ici, même sans le lien.`; $("recu").hidden = false;
+    const sec = $("s" + i); sec.querySelector("details").open = true; sec.scrollIntoView(); $("h" + i).tabIndex = -1; $("h" + i).focus({ preventScroll: true });
+  }
+}
+arrivee();
+addEventListener("hashchange", () => { if (location.hash.startsWith("#s=")) { $("q").value = ""; arrivee(); } });
+})();
+</script>
+</body>
+</html>

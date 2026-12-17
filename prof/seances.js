@@ -23,7 +23,8 @@ function propre(s) {
     k: Array.isArray(s.k) ? s.k.filter(id => typeof id === "string" && /^\d+\.\d+$/.test(id) && capTxt(id)).slice(0, 80) : null,
     blocs: (Array.isArray(s.blocs) ? s.blocs : []).slice(0, 20).map(b => ({ k: BLOCS[b && b.k] ? b.k : "cours", m: nb(b && b.m, 600), t: txt(b && b.t, 1500),
       r: (Array.isArray(b && b.r) ? b.r : []).slice(0, 12).map(r => Array.isArray(r) && chemin(r[1]) ? [txt(r[0], 120), chemin(r[1])] : null).filter(Boolean) })),
-    afaire: txt(s.afaire, 1500), fin: !!s.fin, fait: !!s.fait
+    afaire: txt(s.afaire, 1500), fin: !!s.fin, fait: !!s.fait,
+    codes: (Array.isArray(s.codes) ? s.codes : []).slice(0, 20).map(x => Array.isArray(x) ? [txt(x[0], 120), txt(x[1], 8000)] : null).filter(Boolean)
   };
 }
 const fixK = s => { if (s && !s.k) s.k = capsDe(s.c); return s; };   // séances d'avant les capacités : toutes celles des contenus cochés
@@ -122,7 +123,7 @@ function carte(s) {
     <div class="sh"><b>${esc(s.titre || "Séance sans titre")}</b><span class="sd">${jour(s.date)}${s.h ? " · " + s.h : ""} · ${hm(s.duree)}</span>${s.fait ? '<span class="pill ok">✅ Faite</span>' : passe ? '<span class="pill re">Date passée : faite ?</span>' : ""}${s.fin ? '<span class="pill">🏁 Fin du chapitre</span>' : ""}</div>
     ${s.blocs.length ? `<ol>${s.blocs.map(b => `<li>${BLOCS[b.k]} · ${b.m} min${b.r.length ? ` · ${b.r.length} ressource${b.r.length > 1 ? "s" : ""}` : ""}</li>`).join("")}</ol>` : ""}
     ${tot && tot !== s.duree ? `<p style="margin:0;font-size:14px;font-weight:700" class="ko">Le déroulé fait ${hm(tot)} pour une séance de ${hm(s.duree)}.</p>` : ""}
-    <div class="sbar"><button type="button" class="sbtn go" data-s="tab" data-id="${s.id}">▶ Projeter</button><button type="button" data-s="edit" data-id="${s.id}">✏️ Modifier</button><button type="button" data-s="fiche" data-id="${s.id}">🖨️ Fiche</button><button type="button" data-s="cdt" data-id="${s.id}">📋 Cahier de textes</button>${s.fait ? `<button type="button" data-s="defait" data-id="${s.id}">↩ Pas faite</button>` : `<button type="button" data-s="fait" data-id="${s.id}">✅ Faite</button>`}<button type="button" data-s="dup" data-id="${s.id}">⧉ Dupliquer</button></div></article>`;
+    <div class="sbar"><button type="button" class="sbtn go" data-s="tab" data-id="${s.id}">▶ Projeter</button><button type="button" data-s="edit" data-id="${s.id}">✏️ Modifier</button><button type="button" data-s="fiche" data-id="${s.id}">🖨️ Fiche</button><button type="button" data-s="cdt" data-id="${s.id}">📋 Cahier de textes</button>${codesOk(s).length ? `<button type="button" data-s="codes" data-id="${s.id}">💾 Lien des codes</button>` : ""}${s.fait ? `<button type="button" data-s="defait" data-id="${s.id}">↩ Pas faite</button>` : `<button type="button" data-s="fait" data-id="${s.id}">✅ Faite</button>`}<button type="button" data-s="dup" data-id="${s.id}">⧉ Dupliquer</button></div></article>`;
 }
 function renderSeances() {
   const L = trie(loadSe()), avenir = L.filter(s => !s.fait), faites = L.filter(s => s.fait).reverse();
@@ -141,6 +142,7 @@ $("slist").addEventListener("click", e => {
   else if (a === "tab") tableau(s);
   else if (a === "fiche") imprimer(ficheHtml(s));
   else if (a === "cdt") montrerCdt(s);
+  else if (a === "codes") lienCodes(s).then(async l => { try { await navigator.clipboard.writeText(l); toast("Lien des codes copié ✅ À coller dans Pronote"); } catch (e) { montrerCdt(s); } });
   else if (a === "dup") { const c = fixK(propre(Object.assign({}, s, { id: id6(), date: today() > s.date ? today() : plusJours(s.date, 7), fait: false }))); editer(c, true); }
   else if (a === "fait" || a === "defait") {
     s.fait = a === "fait"; saveSe(L);
@@ -203,13 +205,17 @@ function formulaire() {
     <div class="mods" role="group" aria-labelledby="fml"><span id="fml" class="lab">Partir d'un modèle :</span>${Object.entries(MODELES).map(([k, [t]]) => `<button type="button" class="chip" data-mod="${k}">${t}</button>`).join("")}</div>
     <div id="fblk"></div>
     <div class="adds" role="group" aria-labelledby="fal"><span id="fal" class="lab">+ Ajouter une phase :</span>${Object.entries(BLOCS).map(([k, t]) => `<button type="button" class="chip" data-add="${k}" style="--bc:${BCOL[k]}">${t}</button>`).join("")}</div></section>
-    <section class="ez" aria-labelledby="fqa"><h3 class="sgrp" id="fqa"><span class="no" aria-hidden="true">4</span>Après la séance</h3>
+    <section class="ez" aria-labelledby="fqc"><h3 class="sgrp" id="fqc"><span class="no" aria-hidden="true">4</span>Codes faits en classe</h3>
+    <p class="aide">Colle ici les programmes écrits pendant la séance. Les élèves les retrouvent dans « Codes du cours » grâce au lien ajouté au cahier de textes.</p>
+    <div id="fcodes"></div><div class="sbar"><button type="button" id="fcadd">+ Ajouter un code</button></div></section>
+    <section class="ez" aria-labelledby="fqa"><h3 class="sgrp" id="fqa"><span class="no" aria-hidden="true">5</span>Après la séance</h3>
     <div class="sf"><label class="w">Travail à faire<textarea id="faf" maxlength="1500">${esc(D.afaire)}</textarea></label>
     <label class="w chk"><input type="checkbox" id="ffin"${D.fin ? " checked" : ""}> Le chapitre est terminé à la fin de cette séance</label></div>
     ${neuve ? "" : `<div class="sbar" style="margin-top:14px"><button type="button" id="fdel">🗑 Supprimer la séance</button></div>`}</section>`;
   $("sedf").innerHTML = `<div class="tl" id="ftl" aria-hidden="true"></div><div class="fr"><p class="tot" id="ftot" role="status"></p><button type="button" class="sbtn" id="fadj" hidden>Ajuster</button></div>
     <div class="sbar fr2"><button type="button" id="fann">Annuler</button><button type="button" class="go" id="fok">Enregistrer</button></div>`;
-  formBo(); formBlocs();
+  formBo(); formBlocs(); formCodes();
+  $("fcadd").onclick = () => { D.codes.push(["", ""]); formCodes(); const z = $("fcodes").querySelectorAll("input"); z[z.length - 1].focus(); };
   $("fdate").onchange = e => D.date = e.target.value;
   $("fh").onchange = e => D.h = e.target.value;
   const duree = m => { const avant = D.duree; if (somme() === avant && m > 0) echelle(D.blocs, m); D.duree = m; $("fdc").innerHTML = chipsDuree(); formBlocs(); };
@@ -254,6 +260,11 @@ function resume() {
     : (u ? `<p class="auto">Remplies automatiquement d'après l'étape « ${esc(u.title)} ».</p>` : "")
       + cs.map(i => `<div class="rc"><b>${esc(P[i].c)}</b><ul>${D.k.filter(id => id.startsWith(i + ".")).map(id => `<li>${esc(capTxt(id))}</li>`).join("")}</ul></div>`).join("");
 }
+function formCodes() {
+  $("fcodes").innerHTML = D.codes.map((x, i) => `<div class="cod" data-c="${i}"><div class="r1"><label class="w">Code ${i + 1} : titre<input data-cf="0" maxlength="120" value="${esc(x[0])}" placeholder="ex. Moyenne pondérée"></label><button type="button" data-cx="${i}" aria-label="Retirer le code ${i + 1}">✕</button></div>
+    <label>Programme Python<textarea data-cf="1" maxlength="8000" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="def moyenne(liste):&#10;    ...">${esc(x[1])}</textarea></label></div>`).join("")
+    || `<p class="aide" style="margin:0">Aucun code pour cette séance.</p>`;
+}
 function formBo() {
   resume();
   $("fmod").ontoggle = () => modOuv = $("fmod").open;
@@ -296,6 +307,8 @@ function formBlocs() {
     || `<p style="font-weight:700;margin:0 0 8px">Aucune phase : pars d'un modèle ou ajoute la première ci-dessous.</p>`;
   total();
 }
+$("sedb").addEventListener("input", e => { const el = e.target, c = el.closest(".cod"); if (c && el.dataset.cf) D.codes[+c.dataset.c][+el.dataset.cf] = el.value; });
+$("sedb").addEventListener("click", e => { const b = e.target.closest("[data-cx]"); if (!b) return; const i = +b.dataset.cx; if ((D.codes[i][1] || "").trim() && !confirm("Retirer ce code ?")) return; D.codes.splice(i, 1); formCodes(); $("fcadd").focus(); });
 $("sedb").addEventListener("input", e => { const el = e.target, blk = el.closest(".blk"); if (!blk || !el.dataset.f) return; const b = D.blocs[+blk.dataset.i]; if (el.dataset.f === "m") { b.m = nb(el.value, 600); total(); } else if (el.dataset.f === "t") b.t = el.value; });
 $("sedb").addEventListener("change", e => {
   const el = e.target, blk = el.closest(".blk"); if (!blk) return; const i = +blk.dataset.i, b = D.blocs[i];
@@ -317,7 +330,7 @@ $("sedb").addEventListener("click", e => {
 });
 
 // ================= CAHIER DE TEXTES =================
-function cdt(s) {
+function cdt(s, lien) {
   const lignes = [`${jour(s.date)}${s.h ? " à " + s.h : ""} · ${hm(s.duree)} · NSI`, s.titre || "Séance", ""];
   if (s.c.length) lignes.push("Programme : " + s.c.map(i => P[i].c).join(" ; ") + ".", "");
   if (s.k.length) lignes.push("Capacités travaillées :", ...s.k.map(id => "- " + capTxt(id)), "");
@@ -326,9 +339,13 @@ function cdt(s) {
   const liens = [...new Map(s.blocs.flatMap(b => b.r).map(r => [r[1], r])).values()];
   if (liens.length) lignes.push("", "Ressources (GOAT NSI) :", ...liens.map(r => `- ${r[0]} : ${BASE}${r[1]}`));
   if (s.afaire.trim()) lignes.push("", "Travail à faire : " + s.afaire.trim());
+  if (lien) lignes.push("", `Codes du cours (${codesOk(s).length} programme${codesOk(s).length > 1 ? "s" : ""} à relire et tester) : ${lien}`);
   return lignes.join("\n");
 }
-function montrerCdt(s) { $("cdtx").value = cdt(s); $("cdtd").showModal(); }
+const codesOk = s => (s.codes || []).filter(x => x[1].trim());
+// lien vers /codes/ qui contient lui-même les programmes de la séance (aucun serveur)
+async function lienCodes(s) { return BASE + "/codes/#s=" + await GOAT_CODES_LIEN.encode({ d: s.date, t: s.titre || "Séance", p: codesOk(s).map((x, i) => [x[0].trim() || `Programme ${i + 1}`, x[1]]) }); }
+async function montrerCdt(s) { $("cdtx").value = cdt(s, codesOk(s).length && window.GOAT_CODES_LIEN ? await lienCodes(s) : ""); $("cdtd").showModal(); }
 $("cdtx2").onclick = () => $("cdtd").close();
 $("cdtc").onclick = async () => { try { await navigator.clipboard.writeText($("cdtx").value); toast("Texte copié ✅"); } catch (e) { $("cdtx").select(); toast("Sélectionne le texte et copie-le."); } };
 

@@ -303,6 +303,15 @@ La section « 📅 Mon avancement dans le programme » donne à chaque étape du
 à mi-juin selon le nombre de leçons, modifiable) ; la prof coche les chapitres faits. La part faite est comparée à la courbe prévue :
 l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage : `localStorage["prof-avancement"]` = `{deb, fin, plan:{id:date}, fait:{id:date}}`.
 
+## Codes du cours (`/codes/`)
+
+- Page élève (Réviser → 💾 Codes du cours) : les programmes écrits en classe, par séance (les plus récents d'abord), colorés, avec
+  **▶ Tester dans Python** (ouvre le bac à sable avec le code) et **📋 Copier** ; recherche par mot (« moyenne », « tri »…).
+- Deux sources : `codes/codes.js` (codes permanents, dans le dépôt : `d`, `t`, `u`, `p: [[titre, code]]`) et les **liens de séance**.
+- Lien de séance, sans serveur : dans l'éditeur de séance, partie « 4. Codes faits en classe ». Le cahier de textes ajoute
+  `…/codes/#s=<séance compressée>` (deflate-raw + base64url, `codes/lien.js`), et le bouton **💾 Lien des codes** le copie.
+  L'élève qui ouvre le lien garde les codes sur son appareil (`localStorage["codes-recus"]`) ; il peut les retirer.
+
 ## Espace prof : onglets, séances, dossier d'inspection, sauvegarde (`prof/seances.js`)
 
 - **4 onglets** : 👥 Ma classe (suivi, idées fausses) · 🗓️ Séances · 📈 Avancement (dossier d'inspection, avancement, couverture du programme) · 🔗 Ressources (sauvegarde, évaluation blanche, liens et QR). L'onglet ouvert est retenu (`prof-onglet`).
