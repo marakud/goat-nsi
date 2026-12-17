@@ -311,6 +311,7 @@ l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage
 - Lien de séance, sans serveur : dans l'éditeur de séance, partie « 4. Codes faits en classe ». Le cahier de textes ajoute
   `…/codes/#s=<séance compressée>` (deflate-raw + base64url, `codes/lien.js`), et le bouton **💾 Lien des codes** le copie.
   L'élève qui ouvre le lien garde les codes sur son appareil (`localStorage["codes-recus"]`) ; il peut les retirer.
+- Accueil (Aujourd'hui) : carte **💾 Nouveaux codes du cours** pendant 7 jours après la dernière séance de codes, jusqu'à ce que l'élève ouvre la page (`codes-vu`).
 
 ## Espace prof : onglets, séances, dossier d'inspection, sauvegarde (`prof/seances.js`)
 

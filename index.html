@@ -115,6 +115,7 @@ header.top2{padding-bottom:40px}
 .tcard i{grid-row:1/3;font-style:normal;font-size:28px}.tcard b{font:800 18px/1.15 "Baloo 2",sans-serif}.tcard span{font-size:14px}
 .tcard::after{content:"→";grid-row:1/3;grid-column:3;font:800 22px "Baloo 2",sans-serif}
 .tcard.defi{background:#ffd23f}.tcard.rev{background:#c8f53a}.tcard.idee{background:light-dark(#fff1b8,#e8c95a)}
+.tcard.code{background:light-dark(#c9efff,#7fd4ff)}
 .tcard[hidden]{display:none}
 .quetes{background:var(--panel);border-radius:20px;padding:12px 14px;margin:0 0 16px;box-shadow:0 4px 0 light-dark(#ddd2ff,#0c0524)}
 .quetes[hidden]{display:none}
@@ -160,6 +161,7 @@ header.top2{padding-bottom:40px}
    <span class="arrow" aria-hidden="true">→</span>
   </a>
   <div class="today">
+   <a class="tcard code" id="tcode" href="/codes/" hidden><i aria-hidden="true">💾</i><b>Nouveaux codes du cours</b><span id="tcodet"></span></a>
    <a class="tcard defi" id="tdefi" href="/parcours/?defi" hidden><i aria-hidden="true">⭐</i><b>Défi du jour</b><span>3 questions tirées de tes leçons · +10 XP</span></a>
    <a class="tcard rev" id="trev" href="/parcours/?revision" hidden><i aria-hidden="true">🔁</i><b>Révision</b><span id="trevt"></span></a>
    <a class="tcard idee" id="tidee" hidden><i aria-hidden="true">🔍</i><b>Une idée fausse à corriger</b><span id="tideet"></span></a>
@@ -177,6 +179,7 @@ header.top2{padding-bottom:40px}
   <footer style="margin-top:28px">GOAT NSI · par Harry Kancel · Spécialité NSI · Progression gardée sur ton appareil, rien n'est envoyé. · <a href="/intro/" style="color:inherit">Revoir l'intro</a> · <a href="/prof/" style="color:inherit">Espace prof</a></footer>
  </div>
 </main>
+<script src="/codes/codes.js"></script>
 <script src="/engine/idees.js"></script>
 <script src="/engine/jeu.js"></script>
 <script src="/engine/recherche.js"></script>
@@ -211,6 +214,9 @@ try{const n=JSON.parse(localStorage.getItem("parcours-next")||"null");if(n&&n.d&
  if(done)say.textContent=dx>=GOAL?`Objectif du jour atteint 🎯 Bravo ! Tu as ${S.xp||0} XP.`:st&&S.last!==auj?`Ta série de ${st} jour${st>1?"s":""} t'attend : fais une leçon aujourd'hui pour la garder 🔥`:`Encore ${GOAL-dx} XP pour l'objectif du jour. On continue ?`;
  // le Défi du jour (s'il n'est pas fait), la Révision (s'il y a des erreurs), une idée fausse (s'il en reste une)
  let n=0;
+ // les codes de la dernière séance, pendant 7 jours, tant que l'élève ne les a pas ouverts
+ try{const R=JSON.parse(localStorage.getItem("codes-recus")||"[]"),C=(window.GOAT_CODES||[]).concat(Array.isArray(R)?R:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&x.d<=auj&&Array.isArray(x.p)).sort((a,b)=>b.d.localeCompare(a.d))[0];
+  if(C&&(now-new Date(C.d+"T12:00"))/864e5<=7&&localStorage.getItem("codes-vu")!==C.d+"|"+C.t){const a=document.getElementById("tcode");document.getElementById("tcodet").textContent=`${String(C.t).slice(0,80)} · ${C.p.length} code${C.p.length>1?"s":""} à relire et tester`;a.hidden=false;n++}}catch(x){}
  if(done&&S.defiDay!==auj){document.getElementById("tdefi").hidden=false;n++}
  const ne=(S.err||[]).length;if(ne){document.getElementById("trev").hidden=false;document.getElementById("trevt").textContent=`${ne} exercice${ne>1?"s":""} raté${ne>1?"s":""} à retravailler`;n++}
  const I=window.GOAT_IDEES||{},id=Object.entries(S.idees||{}).filter(([k,x])=>I[k]&&(x[2]||0)<2).sort((a,b)=>b[1][0]-a[1][0])[0];

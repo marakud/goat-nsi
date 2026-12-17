@@ -126,6 +126,7 @@ async function arrivee() {
     else { $("recu").textContent = "Ce lien est incomplet : recopie-le en entier depuis le cahier de textes."; $("recu").hidden = false; }
   }
   S = tout(); rendre();
+  if (S[0]) try { localStorage.setItem("codes-vu", ident(S[0])); } catch (e) {}   // la carte de l'accueil disparaît
   if (arrive) {
     const i = S.findIndex(x => ident(x) === arrive), s = S[i];
     $("recu").textContent = `✅ Codes de la séance « ${s.t} » ajoutés : tu les retrouves ici, même sans le lien.`; $("recu").hidden = false;
