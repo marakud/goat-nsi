@@ -191,6 +191,18 @@ pre.code{background:#1b1240;color:#efe9ff;border-radius:16px;padding:14px 16px;m
 .sheet p{margin:0 0 6px;font-weight:700}
 .sheet pre{margin:4px 0 8px;font:700 15px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;background:rgba(255,255,255,.55);color:var(--deep);border-radius:10px;padding:8px 10px}
 @media(prefers-color-scheme:dark){.sheet pre{background:rgba(0,0,0,.3);color:inherit}}
+.sheet .ctit{margin:10px 0 2px}
+.sheet pre.moncode{padding:6px 4px}
+.moncode .ln{display:block;padding:0 6px 0 2.4em;text-indent:-2.4em;border-radius:6px}
+.moncode .ln i{font-style:normal;display:inline-block;width:2.4em;text-indent:0;text-align:right;padding-right:.7em;opacity:.45;font-weight:500}
+.moncode .ln.hl{background:rgba(224,69,69,.2);box-shadow:inset 3px 0 0 #e04545}
+.moncode .ln.hl i{opacity:1;color:#e04545}
+.sheet .diag{background:rgba(255,255,255,.6);border-radius:12px;padding:8px 10px;margin:6px 0 8px;border-left:4px solid #f0a020}
+.sheet .diag p{margin:2px 0;color:var(--deep)}
+@media(prefers-color-scheme:dark){.sheet .diag{background:rgba(0,0,0,.3)}.sheet .diag p{color:inherit}}
+.sheet .libre{font-weight:600;font-size:14px;opacity:.9}
+.fixtag{background:light-dark(#fff3d6,#3d2f0c);color:light-dark(#6b4a00,#ffd98a);border-radius:12px;padding:8px 12px;margin:6px 0 10px;font-weight:600}
+.sheet.bad .fixb{background:var(--bad);color:#fff;border-color:var(--bad)}
 .sheet .big{margin-top:8px}
 .sheet.bad .big{background:var(--bad);color:#fff;box-shadow:0 5px 0 #9e2226}
 
@@ -1045,6 +1057,80 @@ const PYERR = {
   RecursionError: "La fonction s'appelle elle-même sans fin."
 };
 function pyErrTxt(r) { return `${r.err}${r.line > 0 ? ` (ligne ${r.line})` : ""} : ${PYERR[r.err] || r.msg}`; }
+// espaces invisibles que certains claviers de téléphone glissent dans le texte (ils cassent Python sans qu'on les voie)
+const sansInvisibles = c => c.replace(/\r/g, "").replace(/\t/g, "    ").replace(/[\u00A0\u2002\u2003\u2007\u2009\u202F]/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "");
+const indentDe = l => l.match(/^ */)[0].length;
+// une erreur de syntaxe expliquée précisément, ligne par ligne
+function diagLigne(L, k) {
+  const raw = L[k], s = raw.replace(/#.*$/, "").replace(/\s+$/, ""), t = s.trim();
+  if (!t) return "";
+  const bad = s.match(/[\u2018\u2019\u201C\u201D«»\uFF1A\uFF08\uFF09\u2212×÷]/);
+  if (bad) return `le caractère « ${bad[0]} » n'existe pas en Python (le clavier l'a sans doute transformé). Utilise les touches de code sous l'éditeur : " ", :, ( ), -, *.`;
+  const maj = t.match(/^(For|If|Elif|Else|While|Def|Return|Print|In|Range)\b/);
+  if (maj) return `« ${maj[1]} » commence par une majuscule. En Python, on écrit ${maj[1].toLowerCase()} en minuscules (le correcteur du téléphone a peut-être ajouté la majuscule).`;
+  const sansTxt = s.replace(/"[^"]*"|'[^']*'/g, '""');
+  if (/^(def|for|while|if|elif|else)\b/.test(t) && !/:$/.test(t)) return `il manque les deux-points « : » à la fin de la ligne « ${t} ».`;
+  if (/^for\b/.test(t) && !/\bin\b/.test(sansTxt)) { const m = t.match(/^for\s+([\w\s,]+?)\s+(\S.*)$/); return `il manque le mot « in » entre la variable et ce qu'on parcourt.${m ? ` Écris : for ${m[1].trim()} in ${m[2]}` : " Exemple : for i in range(n):"}`; }
+  if (/^(if|elif|while)\b/.test(t) && /[^=!<>]=[^=]/.test(sansTxt)) return "dans une condition, on compare avec « == ». Un seul « = » sert à ranger une valeur dans une variable.";
+  for (const [a, b, nom] of [["(", ")", "parenthèse"], ["[", "]", "crochet"]]) {
+    const o = sansTxt.split(a).length - 1, f = sansTxt.split(b).length - 1;
+    if (o > f) return `${o} ${nom}${o > 1 ? "s" : ""} ouverte${o > 1 ? "s" : ""}, mais ${f} fermée${f > 1 ? "s" : ""} : il manque « ${b} ».`;
+    if (f > o) return `il y a un « ${b} » en trop (${f} fermé${f > 1 ? "s" : ""} pour ${o} ouvert${o > 1 ? "s" : ""}).`;
+  }
+  if ((s.split('"').length - 1) % 2 || (s.replace(/"[^"]*"/g, "").split("'").length - 1) % 2) return "un guillemet est ouvert mais jamais fermé.";
+  const ind = indentDe(raw);
+  if (ind % 4) return `cette ligne est décalée de ${ind} espace${ind > 1 ? "s" : ""} : on décale toujours de 4 espaces par niveau (touche ⇥).`;
+  let p = k - 1; while (p >= 0 && !L[p].replace(/#.*$/, "").trim()) p--;
+  if (p >= 0) {
+    const pt = L[p].replace(/#.*$/, "").trim(), pi = indentDe(L[p]);
+    if (/:$/.test(pt) && ind <= pi) return `la ligne « ${pt} » se termine par « : », donc la ligne suivante doit être décalée de 4 espaces de plus.`;
+    if (!/:$/.test(pt) && ind > pi) return `cette ligne est trop décalée : la ligne d'avant ne se termine pas par « : ».`;
+  }
+  return "";
+}
+function diagSyntaxe(code, line) {
+  const L = code.split("\n"), ordre = [];
+  if (line > 0) ordre.push(line, line - 1, line + 1);
+  for (let i = 1; i <= L.length; i++) ordre.push(i);
+  for (const i of ordre) if (i >= 1 && i <= L.length) { const m = diagLigne(L, i - 1); if (m) return { line: i, msg: m }; }
+  return null;
+}
+// le code de l'élève, lignes numérotées, ligne fautive surlignée
+function codeEleve(code, hl) {
+  const L = code.replace(/\s+$/, "").split("\n");
+  return `<p class="ctit">📝 Ton code :</p><pre class="moncode">${L.map((l, i) => `<span class="ln${i + 1 === hl ? " hl" : ""}"><i>${i + 1}</i>${esc(l) || " "}</span>`).join("")}</pre>`;
+}
+// le return est-il dans une boucle ?
+const returnDansBoucle = c => { const L = c.split("\n"); let b = -1; for (const l of L) { if (!l.trim()) continue; const i = indentDe(l), t = l.trim(); if (b >= 0 && i <= b) b = -1; if (/^(for|while)\b/.test(t)) b = i; else if (b >= 0 && /^return\b/.test(t)) return true; } return false; };
+// pourquoi les tests échouent (le code tourne, mais le résultat est faux)
+function diagTests(code, r, e) {
+  const tips = [], rates = (r.res || []).filter(x => !x.ok && x.got !== undefined);
+  if (!rates.length) return "";
+  const err = rates.find(x => x.got.startsWith("!"));
+  if (err) { const nom = err.got.slice(1).split(" :")[0]; tips.push(`Avec ${err.expr}, Python s'arrête sur une erreur ${nom}. ${PYERR[nom] || ""}`); }
+  if (returnDansBoucle(code) && !returnDansBoucle(e.sol || "")) tips.push("Ton return est à l'intérieur de la boucle : la fonction s'arrête dès le premier tour (et si la boucle ne tourne jamais, elle ne renvoie rien). Décale-le vers la gauche, au même niveau que le for, pour le placer après la boucle.");
+  else if (rates.some(x => x.got === "None" && x.want !== "None")) tips.push(/\bprint\s*\(/.test(code) ? "Ta fonction affiche le résultat avec print, mais ne le renvoie pas : il faut return. print montre une valeur à l'écran, return la donne à celui qui appelle la fonction." : "Ta fonction renvoie None : il manque un return, ou il n'est jamais atteint.");
+  const L = code.split("\n");
+  for (let i = 0; i < L.length; i++) {
+    const m = L[i].trim().match(/^(\w+)\s*=\s*(0|1|\[\]|""|'')$/); if (!m) continue;
+    let k = i - 1; while (k >= 0 && !L[k].trim()) k--;
+    if (k >= 0 && /^(for|while)\b/.test(L[k].trim()) && indentDe(L[i]) > indentDe(L[k])) { tips.push(`Ligne ${i + 1} : ${m[1]} est remis à ${m[2]} à chaque tour de boucle. Initialise-le AVANT la boucle.`); break; }
+  }
+  if (/\brange\s*\(\s*\w+\s*\)/.test(code) && /range\s*\(\s*1\s*,|\+\s*1\s*\)/.test(e.sol || "") && !tips.length) tips.push("Vérifie les bornes de ta boucle : range(n) donne 0, 1, …, n − 1. Pour aller de 1 à n, écris range(1, n + 1).");
+  if (!tips.length) tips.push("Ton code tourne, mais certains résultats sont faux. Compare ligne par ligne avec la solution, et teste à la main le premier cas raté.");
+  return `<div class="diag">${tips.map(x => `<p>🔎 ${esc(x)}</p>`).join("")}</div>`;
+}
+const NOTE_LIBRE = `<p class="libre">💡 Ton code n'a pas besoin de ressembler à la solution : d'autres noms de variables ou une autre méthode sont acceptés. Seuls les tests comptent.</p>`;
+// tout le retour d'une erreur Python : l'explication, puis ton code avec la ligne en cause
+function retourErreur(code, r) {
+  const syn = r.err === "SyntaxError" || r.err === "IndentationError" || r.err === "TabError";
+  const d = syn ? diagSyntaxe(code, r.line) : null;
+  const line = d ? d.line : r.line;
+  let h = `<p>⚠️ ${esc(pyErrTxt(r))}</p>`;
+  if (d) h += `<div class="diag"><p>🔎 Ligne ${d.line} : ${esc(d.msg)}</p></div>`;
+  else if (!syn && line > 0) h += `<div class="diag"><p>🔎 L'erreur se produit à la ligne ${line} : « ${esc((code.split("\n")[line - 1] || "").trim())} ».${PYERR[r.err] && r.msg ? ` Python précise : ${esc(r.msg)}` : ""}</p></div>`;
+  return h + codeEleve(code, line);
+}
 // l'éditeur de code (fonction, modifie) : textarea + touches rapides ; avant = consigne en HTML
 function editeur(box, e, avant) {
   box.insertAdjacentHTML("beforeend", `${avant}
@@ -1076,21 +1162,23 @@ function viewFonction(e, box) {
   const ex = e.tests.slice(0, 2).map(([x, w]) => `>>> ${x}\n${w}`).join("\n");
   const ta = editeur(box, e, `<div class="consigne">${esc(e.enonce)}<pre>${esc(ex)}</pre></div>`);
   cur.check = async () => {
-    const code = ta.value.replace(/\t/g, "    ");
-    const f = interditVu(e, code); if (f) { cur.res = { forbid: f, res: [] }; return false; }
+    const code = sansInvisibles(ta.value);
+    const f = interditVu(e, code); if (f) { cur.res = { forbid: f, res: [], code }; return false; }
     $("check").textContent = "Python teste ton code…";
     const r = await GOAT_PY.test(code, e.tests);
     $("check").textContent = "Vérifier";
-    cur.res = r; return r.ok;
+    r.code = code; cur.res = r; return r.ok;
   };
   cur.extra = () => {
-    const r = cur.res || { res: [] };
-    if (r.forbid) return `<p>🚫 ${esc(r.forbid)}</p>`;
-    let h = r.crashed && !r.res.some(x => x.got !== undefined) ? `<p>⚠️ ${esc(pyErrTxt(r))}</p>` : "";
-    h += `<ul class="tres">${r.res.map(x => `<li>${x.ok ? "✅" : "❌"} ${esc(x.expr)} → ${x.ok ? esc(wantTxt(x.want)) : `attendu ${esc(wantTxt(x.want))}, obtenu ${x.got === undefined ? "rien" : esc(x.got.startsWith("!") ? x.got.slice(1) : x.got)}`}</li>`).join("")}</ul>`;
-    return h;
+    const r = cur.res || { res: [], code: "" };
+    if (r.forbid) return `<p>🚫 ${esc(r.forbid)}</p>` + codeEleve(r.code);
+    const plante = r.crashed && !r.res.some(x => x.got !== undefined);
+    let h = `<ul class="tres">${r.res.map(x => `<li>${x.ok ? "✅" : "❌"} ${esc(x.expr)} → ${x.ok ? esc(wantTxt(x.want)) : `attendu ${esc(wantTxt(x.want))}, obtenu ${x.got === undefined ? "rien" : esc(x.got.startsWith("!") ? x.got.slice(1) : x.got)}`}</li>`).join("")}</ul>`;
+    if (r.ok) return h;
+    if (plante) return retourErreur(r.code, r) + h;
+    return diagTests(r.code, r, e) + h + codeEleve(r.code);
   };
-  cur.solution = () => `<p>Une solution possible :</p><pre>${esc(e.sol)}</pre>`;
+  cur.solution = () => `<p class="ctit">✅ Une solution possible :</p><pre>${esc(e.sol)}</pre>${NOTE_LIBRE}`;
   cur.points = 2;
 }
 // ---------- Prédis, exécute, modifie (méthode PRIMM) ----------
@@ -1133,8 +1221,8 @@ function viewPredis(e, box) {
 function viewModifie(e, box) {
   const ta = editeur(box, e, `<div class="consigne">${esc(e.enonce || "")}<p class="obj">🎯 Le programme doit afficher :</p><pre class="cible">${esc(e.out.replace(/\n$/, ""))}</pre>${e.max ? `<p class="obj">✏️ Change au plus ${e.max} ligne${e.max > 1 ? "s" : ""}.</p>` : ""}</div>`);
   cur.check = async () => {
-    const code = ta.value.replace(/\t/g, "    ");
-    const f = interditVu(e, code); if (f) { cur.res = { forbid: f }; return false; }
+    const code = sansInvisibles(ta.value);
+    const f = interditVu(e, code); if (f) { cur.res = { forbid: f, code }; return false; }
     // pas de raccourci : un print(« la réponse écrite à la main ») ajouté par l'élève est refusé
     if (!e.libre) {
       const dej = new Set(e.start.split("\n").map(x => x.trim())), lit = /^print\(\s*(-?[\d.]+|"[^"]*"|'[^']*'|\[[\d,\s.-]*\]|\{.*\})\s*\)$/;
@@ -1144,18 +1232,20 @@ function viewModifie(e, box) {
     $("check").textContent = "Python exécute ton programme…";
     const r = await GOAT_PY.run(code);
     $("check").textContent = "Vérifier";
-    cur.res = { r, ch }; return r.ok && memeOut(r.out, e.out) && (!e.max || ch <= e.max);
+    const bon = r.ok && memeOut(r.out, e.out) && (!e.max || ch <= e.max);
+    cur.res = { r, ch, code, bon }; return bon;
   };
   cur.extra = () => {
-    const x = cur.res || {}; if (x.forbid) return `<p>🚫 ${esc(x.forbid)}</p>`;
+    const x = cur.res || {}; if (x.forbid) return `<p>🚫 ${esc(x.forbid)}</p>` + codeEleve(x.code || "");
     const r = x.r || { ok: true, out: "" };
-    let h = !r.ok ? `<p>⚠️ ${esc(pyErrTxt(r))}</p>` : "";
+    let h = !r.ok ? retourErreur(x.code || "", r) : "";
     h += `<p>Ton programme affiche :</p><pre>${esc((r.out || "").replace(/\n$/, "")) || "(rien)"}</pre>`;
     if (r.ok && !memeOut(r.out, e.out)) h += compareOut(r.out, e.out).replace(/tu as écrit/g, "ton programme affiche").replace(/tu n'as rien écrit/g, "ton programme ne l'affiche pas");
     if (e.max && x.ch > e.max) h += `<p>✏️ Tu as changé ${x.ch} lignes : ${e.max} suffi${e.max > 1 ? "sent" : "t"}. Cherche la plus petite modification !</p>`;
+    if (r.ok && !x.bon) h += codeEleve(x.code || "");
     return h;
   };
-  cur.solution = () => `<p>Une solution possible :</p><pre>${esc(e.sol)}</pre>`;
+  cur.solution = () => `<p class="ctit">✅ Une solution possible :</p><pre>${esc(e.sol)}</pre>${NOTE_LIBRE}`;
 }
 // « Remplis le tableau » : suivi de variables, divisions successives, tables de vérité…
 const wantTxt = w => w[0] === "!" ? "une " + w.slice(1) : w;   // "!AssertionError" → « une AssertionError »
@@ -1200,9 +1290,42 @@ $("check").onclick = async () => {
   const ok = await c.check(); c.busy = false;
   if (cur === c && L) answer(!!ok);
 };
+// « Corriger mon code » : après une erreur, l'élève répare son code tout de suite.
+// Ça ne compte pas : pas de vie en moins, pas de point ; l'exercice reste une erreur et revient plus loin.
+const peutCorriger = e => L && !L.run && !L.exam && (e.t === "fonction" || e.t === "modifie");
+const btnCorriger = () => `<button type="button" class="animb fixb" id="fixb">✏️ Corriger mon code</button>`;
+function brancheCorriger() { const b = $("fixb"); if (b) b.onclick = ev => { ev.stopPropagation(); corriger(); }; }
+function corriger() {
+  if (!cur || !L) return;
+  clearTimeout(L.auto);
+  cur.fix = true; cur.res = null;
+  $("sheet").className = "sheet";
+  $("ex").style.pointerEvents = "";
+  if (!$("fixtag")) $("ex").querySelector("h2").insertAdjacentHTML("afterend", `<p class="fixtag" id="fixtag">✏️ <b>Correction</b> : répare ton code, puis vérifie. Ça compte quand même comme une erreur.</p>`);
+  ready(true);
+  const ta = $("ed"); if (ta) { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: "center", behavior: "smooth" }); }
+}
+function answerFix(ok) {
+  const e = cur.e;
+  $("check").disabled = true; $("ex").style.pointerEvents = "none";
+  ok ? sndOk() : sndKo();
+  const revient = L.queue.indexOf(e, 1) > 0;
+  if (ok) e._last = undefined;   // quand l'exercice revient, on le réécrit en entier pour gagner les points
+  $("shtitle").innerHTML = ok ? "✅ Corrigé !" : "❌ Pas encore";
+  $("shgoat").innerHTML = chevre(ok ? "joie" : "oups");
+  $("shbody").innerHTML = (ok ? `<p>Bravo, ton code passe tous les tests ! Il compte quand même comme une erreur : pas de point${revient ? ", et l'exercice reviendra plus loin dans la leçon pour gagner les points" : ""}.</p>` : "")
+    + (cur.extra ? cur.extra() : "") + (ok ? "" : cur.solution());
+  if (!ok) $("shbody").insertAdjacentHTML("beforeend", btnCorriger());
+  $("shbody").insertAdjacentHTML("beforeend", `<p class="tap">Touche n'importe où pour continuer</p>`);
+  brancheCorriger();
+  $("next").textContent = L.hearts <= 0 ? "Voir le résultat" : "Continuer";
+  $("sheet").className = "sheet show " + (ok ? "good" : "bad");
+  setTimeout(() => $("next").focus({ preventScroll: true }), 50);
+}
 function answer(ok) {
   const e = cur.e;
   if (L.exam) return examAnswer(ok);
+  if (cur.fix) return answerFix(ok);
   $("check").disabled = true; $("ex").style.pointerEvents = "none";
   if (e.t === "qcm") $("ex").querySelectorAll(".opt").forEach((b, k) => { b.classList.remove("sel"); if (cur.opts[k].i === 0) b.classList.add("right"); else if (k === cur.sel) b.classList.add("wrong"); });
   // combo : bonnes réponses du premier coup à la suite ; dès 3, +1 XP par réponse (10 au plus par leçon)
@@ -1239,6 +1362,7 @@ function answer(ok) {
   if (ac) { $("shbody").insertAdjacentHTML("beforeend", `<button type="button" class="animb" id="animb">▶ Voir l'animation</button>`); $("animb").onclick = () => openAnim(ac); }
   else { const rc = ralentiCode(e); if (rc) { $("shbody").insertAdjacentHTML("beforeend", `<button type="button" class="animb" id="ralb">🐢 Voir au ralenti</button>`); $("ralb").onclick = () => GOAT_RALENTI.open(rc.code, { titre: rc.titre }); } }
   $("next").textContent = out || (L.run === "duel" && L.queue.length <= 1) ? "Voir le résultat" : "Continuer";
+  if (!ok && peutCorriger(e)) { const a = $("shbody").querySelector("#animb,#ralb"); a ? a.insertAdjacentHTML("beforebegin", btnCorriger()) : $("shbody").insertAdjacentHTML("beforeend", btnCorriger()); brancheCorriger(); }
   $("shbody").insertAdjacentHTML("beforeend", `<p class="tap">Touche n'importe où pour continuer</p>`);
   $("sheet").className = "sheet show " + (ok ? "good" : "bad");
   if (L.run === "sprint" && ok) L.auto = setTimeout(() => { if (L && L.run && $("sheet").classList.contains("show")) $("next").click(); }, 700);

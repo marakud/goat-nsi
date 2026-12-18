@@ -146,6 +146,13 @@ Mettre `\b` devant le nom interdit, pour ne pas refuser une fonction de l'élèv
 Un résultat attendu qui commence par `!` (par exemple `"!AssertionError"`) accepte toute erreur de ce type, quel que soit son message :
 c'est ce qui vérifie qu'une précondition est bien écrite avec `assert`.
 
+Après une erreur (exercices `fonction` et `modifie`), l'appli réaffiche **le code de l'élève**, lignes numérotées, la ligne en cause
+surlignée, au-dessus de la solution. Elle explique l'erreur précisément (`diagSyntaxe` : deux-points, majuscule ajoutée par le
+téléphone, guillemet typographique, parenthèse, `=` au lieu de `==`, décalage ; `diagTests` : return dans la boucle, print au lieu
+de return, accumulateur remis à 0 dans la boucle, bornes de range). Les espaces invisibles des claviers de téléphone sont retirés
+avant l'exécution (`sansInvisibles`). Le bouton **« ✏️ Corriger mon code »** rouvre le code de l'élève : il peut le réparer tout
+de suite, mais ça compte comme une erreur (pas de point, pas de vie rendue) et l'exercice revient plus loin dans la leçon, à réécrire.
+
 ## Prédis, puis modifie (méthode PRIMM) et « au ralenti »
 
 Chaque étape Python (`var`, `for`, `if`, `while`, `listes`, `dico`, `fonc`) se termine par une leçon « 🔮 Prédis, puis modifie » :
