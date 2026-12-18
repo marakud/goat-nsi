@@ -340,6 +340,7 @@ l'écart est donné en semaines (en avance, dans les temps, en retard). Stockage
   (traité, commencé, séance prévue, à venir), séances réalisées, projets, évaluations (séances et évaluations blanches des codes de suivi), suivi des élèves et différenciation.
   La couverture du programme affiche aussi la colonne « En classe ».
 - **Capacités attendues** : `engine/programme.js` donne pour chaque contenu ses capacités attendues (champ `k`, recopiées du BO : 51 au total).
+- **Notions travaillées** : `engine/notions.js` donne pour chaque étape du parcours ses notions précises, dites simplement (ex. pour « La boucle for » : range(n), parcourir une chaîne, l'accumulateur…). Une séance peut travailler jusqu'à 6 étapes ; leurs notions se cochent toutes seules dans l'éditeur, le prof décoche ce qui n'a pas été fait. Elles apparaissent dans le cahier de textes et la fiche imprimée. Les séances retiennent les notions par leur numéro (`for.3`) : ajouter les nouvelles à la fin des listes.
   Dans une séance, on coche les contenus puis les capacités travaillées (champ `k` de la séance, `"contenu.capacité"`) ; la fiche et le cahier de textes les listent.
   État de chaque capacité : travaillée (séance faite), chapitre fait (avancement), séance prévue ou à venir ; affiché dans la couverture du programme et le dossier.
 - **Sauvegarde** : export d'un fichier JSON (`prof-avancement`, `prof-seances`, `prof-ident`, `prof-suivi`) et import sur un autre appareil. Rappel dans l'onglet Séances après un mois.

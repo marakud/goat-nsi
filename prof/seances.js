@@ -3,7 +3,7 @@
    Chargé après le script de prof/index.html : utilise U, $, esc, BASE, DATE, today, toast, loadS, fN, renderProg et window.AV. */
 "use strict";
 (() => {
-const P = window.GOAT_PROGRAMME || [], TH = (window.GOAT_THEMES || []).filter(t => !t.soon);
+const P = window.GOAT_PROGRAMME || [], NO = window.GOAT_NOTIONS || {}, TH = (window.GOAT_THEMES || []).filter(t => !t.soon);
 const SKEY = "prof-seances", IKEY = "prof-ident";
 const BLOCS = { accroche: "🎬 Accroche", cours: "📖 Cours", exos: "✍️ Exercices", projet: "🛠️ Projet", eval: "📝 Évaluation", bilan: "🏁 Bilan" };
 const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -13,13 +13,20 @@ const nb = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v)) || 0));
 const chemin = p => typeof p === "string" && /^\/(?!\/)/.test(p) ? p.slice(0, 300) : null;   // seulement des liens internes à l'appli
 const uOf = id => U.find(u => u.id === id);
 const thOf = id => TH.find(t => t.units.includes(id));
+// notions précises d'une étape (engine/notions.js) : identifiants « étape.numéro »
+const notionsDe = uid => (NO[uid] || []).map((_, j) => uid + "." + j);
+const uDe = id => id.slice(0, id.lastIndexOf("."));
+const notTxt = id => typeof id === "string" ? (NO[uDe(id)] || [])[+id.slice(id.lastIndexOf(".") + 1)] || "" : "";
+const notionsOrd = s => s.u.flatMap(notionsDe).filter(x => s.n.includes(x));   // dans l'ordre des étapes
+const titresU = L => L.map(uOf).filter(Boolean).map(u => u.title).join(" + ");
 // tout ce qui est lu (y compris d'un fichier importé) est remis au bon type
 function propre(s) {
   if (!s || typeof s !== "object" || !DATE.test(s.date)) return null;
   return {
     id: txt(s.id, 12).replace(/[^a-z0-9]/gi, "") || id6(), date: s.date, h: /^\d\d:\d\d$/.test(s.h) ? s.h : "",
-    duree: nb(s.duree, 600) || 60, titre: txt(s.titre, 120), u: (Array.isArray(s.u) ? s.u : []).filter(id => uOf(id)).slice(0, 3),
+    duree: nb(s.duree, 600) || 60, titre: txt(s.titre, 120), u: (Array.isArray(s.u) ? s.u : []).filter((id, i, a) => uOf(id) && a.indexOf(id) === i).slice(0, 6),
     c: (Array.isArray(s.c) ? s.c : []).map(Number).filter(i => Number.isInteger(i) && P[i]),
+    n: Array.isArray(s.n) ? [...new Set(s.n.filter(id => notTxt(id) && (s.u || []).includes(uDe(id))))].slice(0, 120) : null,
     k: Array.isArray(s.k) ? s.k.filter(id => typeof id === "string" && /^\d+\.\d+$/.test(id) && capTxt(id)).slice(0, 80) : null,
     blocs: (Array.isArray(s.blocs) ? s.blocs : []).slice(0, 20).map(b => ({ k: BLOCS[b && b.k] ? b.k : "cours", m: nb(b && b.m, 600), t: txt(b && b.t, 1500),
       r: (Array.isArray(b && b.r) ? b.r : []).slice(0, 12).map(r => Array.isArray(r) && chemin(r[1]) ? [txt(r[0], 120), chemin(r[1])] : null).filter(Boolean) })),
@@ -27,7 +34,7 @@ function propre(s) {
     codes: (Array.isArray(s.codes) ? s.codes : []).slice(0, 20).map(x => Array.isArray(x) ? [txt(x[0], 120), txt(x[1], 8000)] : null).filter(Boolean)
   };
 }
-const fixK = s => { if (s && !s.k) s.k = capsDe(s.c); return s; };   // séances d'avant les capacités : toutes celles des contenus cochés
+const fixK = s => { if (s && !s.k) s.k = capsDe(s.c); if (s && !s.n) s.n = s.u.flatMap(notionsDe); return s; };   // séances plus anciennes : tout ce qui va avec leurs étapes
 const loadSe = () => { const L = lire(SKEY, []); return (Array.isArray(L) ? L : []).map(propre).filter(Boolean).map(fixK); };
 const saveSe = L => ecrire(SKEY, L);
 const trie = L => L.sort((a, b) => (a.date + a.h).localeCompare(b.date + b.h));
@@ -111,7 +118,7 @@ function suivante() {
   }
   if (long) blocs.push({ k: "projet", m: 30, t: "Projet en binôme : avancement, point d'étape avec chaque groupe.", r: [] });
   blocs.push({ k: "bilan", m: 5 + (long ? 5 : 0), t: "Ce qu'il faut retenir (3 phrases au tableau). Travail à faire annoncé.", r: [] });
-  const s = propre({ id, date: dernier, duree, titre: u.title + (avant.length ? " (suite)" : ""), u: [uid], c: contenusDe(uid), k: capsDe(contenusDe(uid)), blocs,
+  const s = propre({ id, date: dernier, duree, titre: u.title + (avant.length ? " (suite)" : ""), u: [uid], n: notionsDe(uid), c: contenusDe(uid), k: capsDe(contenusDe(uid)), blocs,
     afaire: apres.length ? `Faire dans GOAT NSI : ${apres.slice(0, 2).map(r => r[0]).join(" ; ")}.` : `Réviser avec la fiche de l'étape « ${u.title} ».`, fin: !apres.length && !prises.length });
   return fixK(s);
 }
@@ -123,7 +130,7 @@ function carte(s) {
     <div class="sh"><b>${esc(s.titre || "Séance sans titre")}</b><span class="sd">${jour(s.date)}${s.h ? " · " + s.h : ""} · ${hm(s.duree)}</span>${s.fait ? '<span class="pill ok">✅ Faite</span>' : passe ? '<span class="pill re">Date passée : faite ?</span>' : ""}${s.fin ? '<span class="pill">🏁 Fin du chapitre</span>' : ""}</div>
     ${s.blocs.length ? `<ol>${s.blocs.map(b => `<li>${BLOCS[b.k]} · ${b.m} min${b.r.length ? ` · ${b.r.length} ressource${b.r.length > 1 ? "s" : ""}` : ""}</li>`).join("")}</ol>` : ""}
     ${tot && tot !== s.duree ? `<p style="margin:0;font-size:14px;font-weight:700" class="ko">Le déroulé fait ${hm(tot)} pour une séance de ${hm(s.duree)}.</p>` : ""}
-    <div class="sbar"><button type="button" class="sbtn go" data-s="tab" data-id="${s.id}">▶ Projeter</button><button type="button" data-s="edit" data-id="${s.id}">✏️ Modifier</button><button type="button" data-s="fiche" data-id="${s.id}">🖨️ Fiche</button><button type="button" data-s="cdt" data-id="${s.id}">📋 Cahier de textes</button>${codesOk(s).length ? `<button type="button" data-s="codes" data-id="${s.id}">💾 Lien des codes</button>` : ""}${s.fait ? `<button type="button" data-s="defait" data-id="${s.id}">↩ Pas faite</button>` : `<button type="button" data-s="fait" data-id="${s.id}">✅ Faite</button>`}<button type="button" data-s="dup" data-id="${s.id}">⧉ Dupliquer</button></div></article>`;
+    <div class="sbar"><button type="button" class="sbtn go" data-s="tab" data-id="${s.id}">▶ Projeter</button><button type="button" data-s="edit" data-id="${s.id}">✏️ Modifier</button><button type="button" data-s="fiche" data-id="${s.id}">🖨️ Fiche</button>${s.fait ? "" : `<button type="button" data-s="ann" data-id="${s.id}">📣 Message aux élèves</button>`}<button type="button" data-s="cdt" data-id="${s.id}">📋 Texte Pronote</button>${codesOk(s).length ? `<button type="button" data-s="codes" data-id="${s.id}">💾 Lien des codes</button>` : ""}${s.fait ? `<button type="button" data-s="defait" data-id="${s.id}">↩ Pas faite</button>` : `<button type="button" data-s="fait" data-id="${s.id}">✅ Faite</button>`}<button type="button" data-s="dup" data-id="${s.id}">⧉ Dupliquer</button></div></article>`;
 }
 function renderSeances() {
   const L = trie(loadSe()), avenir = L.filter(s => !s.fait), faites = L.filter(s => s.fait).reverse();
@@ -142,13 +149,15 @@ $("slist").addEventListener("click", e => {
   else if (a === "tab") tableau(s);
   else if (a === "fiche") imprimer(ficheHtml(s));
   else if (a === "cdt") montrerCdt(s);
+  else if (a === "ann") montrerAnnonce(s);
   else if (a === "codes") lienCodes(s).then(async l => { try { await navigator.clipboard.writeText(l); toast("Lien des codes copié ✅ À coller dans Pronote"); } catch (e) { montrerCdt(s); } });
   else if (a === "dup") { const c = fixK(propre(Object.assign({}, s, { id: id6(), date: today() > s.date ? today() : plusJours(s.date, 7), fait: false }))); editer(c, true); }
   else if (a === "fait" || a === "defait") {
     s.fait = a === "fait"; saveSe(L);
-    if (s.fait && s.fin && s.u[0]) { const A = AV.etat(); if (!A.fait[s.u[0]]) { A.fait[s.u[0]] = s.date; AV.save(A); AV.render(); toast(`✅ Séance faite · « ${uOf(s.u[0]).title} » cochée dans ton avancement`); } else toast("✅ Séance faite"); }
+    if (s.fait && s.fin && s.u.length) { const A = AV.etat(), nv = s.u.filter(id => !A.fait[id]); if (nv.length) { nv.forEach(id => A.fait[id] = s.date); AV.save(A); AV.render(); toast(`✅ Séance faite · « ${titresU(nv).replace(/ \+ /g, " », « ")} » coché${nv.length > 1 ? "es" : ""} dans ton avancement`); } else toast("✅ Séance faite"); }
     else toast(s.fait ? "✅ Séance faite" : "Séance remise à faire");
     renderSeances(); renderProg(); const n = $("slist").querySelector(`[data-id="${s.id}"][data-s="${s.fait ? "defait" : "fait"}"]`); if (n) n.focus();
+    if (s.fait) montrerCdt(s);   // séance terminée : le texte pour Pronote, prêt à copier
   }
 });
 $("snext").onclick = () => editer(suivante(), true);
@@ -165,7 +174,7 @@ const MODELES = {
   projet: ["🛠️ Projet", [["accroche", 5, "Objectif de la séance pour chaque groupe."], ["projet", 85, "Projet en binôme : point d'étape avec chaque groupe."], ["bilan", 10, "Chaque groupe dit où il en est et ce qu'il fait la prochaine fois."]]]
 };
 document.body.insertAdjacentHTML("beforeend", `<dialog class="ed" id="sed" aria-labelledby="sedt"><div class="sedh"><h2 id="sedt">Séance</h2><button type="button" id="fx" aria-label="Fermer l'éditeur">✕</button></div><div id="sedb"></div><div class="sfoot" id="sedf"></div></dialog>
-<dialog class="ed" id="cdtd" aria-labelledby="cdtt"><h2 id="cdtt">📋 Cahier de textes</h2><p style="margin:0 0 6px;font-weight:700">À coller dans Pronote (ou l'ENT). Modifie-le si besoin avant de copier.</p><label for="cdtx" class="sr">Texte du cahier de textes</label><textarea id="cdtx" style="width:100%;min-height:260px;font:600 15px/1.45 Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)"></textarea><div class="sbar" style="justify-content:flex-end"><button type="button" id="cdtx2">Fermer</button><button type="button" class="go" id="cdtc">Copier</button></div></dialog>`);
+<dialog class="ed" id="cdtd" aria-labelledby="cdtt"><h2 id="cdtt">📋 Pronote</h2><p id="cdta" style="margin:0 0 6px;font-weight:700"></p><label for="cdtx" class="sr">Texte à copier</label><textarea id="cdtx" style="width:100%;min-height:260px;font:600 15px/1.45 Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink)"></textarea><div class="sbar" style="justify-content:flex-end"><button type="button" id="cdtx2">Fermer</button><button type="button" class="go" id="cdtc">Copier</button></div></dialog>`);
 let D = null, D0 = "", neuve = false, tout = false, modOuv = false, OUV = new Set();
 const somme = () => D.blocs.reduce((a, b) => a + nb(b.m, 600), 0);
 // remet les minutes des phases à l'échelle d'une durée (par pas de 5 min, le reste sur la plus longue phase)
@@ -184,8 +193,8 @@ function quitter() { if (JSON.stringify(D) !== D0 && !confirm("Fermer sans enreg
 $("fx").onclick = quitter;
 $("sed").addEventListener("cancel", e => { e.preventDefault(); quitter(); });
 $("sed").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enregistrer(); } });
-function optUnites(sel) {
-  return `<option value="">— aucune —</option>` + TH.map(t => `<optgroup label="${esc(t.t)}">${t.units.map(uOf).filter(Boolean).map(u => `<option value="${u.id}"${u.id === sel ? " selected" : ""}>Étape ${U.indexOf(u) + 1} · ${esc(u.title)}</option>`).join("")}</optgroup>`).join("");
+function optUnites(pris) {
+  return `<option value="">${pris.length ? "+ Ajouter une autre étape…" : "Choisir une étape…"}</option>` + TH.map(t => { const L = t.units.map(uOf).filter(u => u && !pris.includes(u.id)); return L.length ? `<optgroup label="${esc(t.t)}">${L.map(u => `<option value="${u.id}">Étape ${U.indexOf(u) + 1} · ${esc(u.title)}</option>`).join("")}</optgroup>` : ""; }).join("");
 }
 function chipsDuree() {
   return DUREES.map(m => `<button type="button" class="chip" data-dur="${m}" aria-pressed="${D.duree === m}">${hm(m)}</button>`).join("");
@@ -197,9 +206,10 @@ function formulaire() {
     <label>Heure<input type="time" id="fh" value="${D.h}"></label></div>
     <div class="dur" role="group" aria-labelledby="fdl"><span id="fdl" class="lab">Durée</span><span id="fdc">${chipsDuree()}</span><label class="autre"><span class="sr">Durée en minutes</span><input type="number" id="fdur" min="15" max="600" step="5" value="${D.duree}" inputmode="numeric"> min</label></div></section>
     <section class="ez" aria-labelledby="fqq"><h3 class="sgrp" id="fqq"><span class="no" aria-hidden="true">2</span>Quoi ?</h3>
-    <div class="sf"><label class="w">Étape du parcours travaillée<select id="funit">${optUnites(D.u[0])}</select></label>
+    <div class="sf"><div class="w etp" role="group" aria-labelledby="ful"><span class="lab" id="ful">Étapes du parcours travaillées</span><div id="fu" class="ucs"></div><label><span class="sr">Ajouter une étape</span><select id="funit"></select></label></div>
     <label class="w">Titre<input id="ftit" maxlength="120" value="${esc(D.titre)}" placeholder="ex. Les listes (suite)"></label></div>
-    <div class="comp"><h4 id="fbol">✅ Compétences du programme validées par la séance</h4><div id="fres"></div>
+    <div class="comp notions"><h4 id="fnol">🎯 Notions travaillées</h4><p class="aide">Cochées toutes seules d'après les étapes choisies. Décoche ce que tu n'as pas fait pendant la séance.</p><div id="fno" role="group" aria-labelledby="fnol"></div></div>
+    <div class="comp"><h4 id="fbol">📘 Programme officiel couvert</h4><p class="aide">Les lignes du programme officiel (BO) que touche la séance. Elles servent à la page « Couverture du programme » et au dossier d'inspection.</p><div id="fres"></div>
     <details id="fmod"${modOuv ? " open" : ""}><summary>✏️ Modifier la liste (facultatif)</summary><p class="aide">Décoche ce qui n'est pas travaillé, ou ajoute un autre contenu du programme.</p><div class="bo" id="fbo" role="group" aria-labelledby="fbol"></div></details></div></section>
     <section class="ez" aria-labelledby="fqd"><h3 class="sgrp" id="fqd"><span class="no" aria-hidden="true">3</span>Déroulé</h3>
     <div class="mods" role="group" aria-labelledby="fml"><span id="fml" class="lab">Partir d'un modèle :</span>${Object.entries(MODELES).map(([k, [t]]) => `<button type="button" class="chip" data-mod="${k}">${t}</button>`).join("")}</div>
@@ -214,7 +224,7 @@ function formulaire() {
     ${neuve ? "" : `<div class="sbar" style="margin-top:14px"><button type="button" id="fdel">🗑 Supprimer la séance</button></div>`}</section>`;
   $("sedf").innerHTML = `<div class="tl" id="ftl" aria-hidden="true"></div><div class="fr"><p class="tot" id="ftot" role="status"></p><button type="button" class="sbtn" id="fadj" hidden>Ajuster</button></div>
     <div class="sbar fr2"><button type="button" id="fann">Annuler</button><button type="button" class="go" id="fok">Enregistrer</button></div>`;
-  formBo(); formBlocs(); formCodes();
+  formU(); formNo(); formBo(); formBlocs(); formCodes();
   $("fcadd").onclick = () => { D.codes.push(["", ""]); formCodes(); const z = $("fcodes").querySelectorAll("input"); z[z.length - 1].focus(); };
   $("fdate").onchange = e => D.date = e.target.value;
   $("fh").onchange = e => D.h = e.target.value;
@@ -224,11 +234,11 @@ function formulaire() {
   $("ftit").oninput = e => D.titre = e.target.value;
   $("faf").oninput = e => D.afaire = e.target.value;
   $("ffin").onchange = e => D.fin = e.target.checked;
-  $("funit").onchange = e => {
-    const avant = D.u[0]; D.u = e.target.value ? [e.target.value] : [];
-    if (D.u[0]) { D.c = contenusDe(D.u[0]); D.k = capsDe(D.c); if (!D.titre || (avant && D.titre.startsWith(uOf(avant).title))) { D.titre = uOf(D.u[0]).title; $("ftit").value = D.titre; } }
-    formBo(); formBlocs();
-  };
+  $("funit").onchange = e => { if (e.target.value) { setUnits([...D.u, e.target.value]); $("funit").focus(); } };
+  $("fu").onclick = e => { const b = e.target.closest("[data-ux]"); if (!b) return; setUnits(D.u.filter(x => x !== b.dataset.ux)); $("funit").focus(); };
+  $("fno").onchange = e => { const id = e.target.dataset.no; if (!id) return; D.n = e.target.checked ? [...new Set([...D.n, id])] : D.n.filter(x => x !== id); formNo(); const n = $("fno").querySelector(`[data-no="${id}"]`); if (n) n.focus(); };
+  $("fno").onclick = e => { const b = e.target.closest("[data-nall]"); if (!b) return; const ids = notionsDe(b.dataset.nall), tous = ids.every(x => D.n.includes(x));
+    D.n = tous ? D.n.filter(x => !ids.includes(x)) : [...new Set([...D.n, ...ids])]; formNo(); $("fno").querySelector(`[data-nall="${b.dataset.nall}"]`).focus(); };
   document.querySelector("#sedb .mods").onclick = e => {
     const b = e.target.closest("[data-mod]"); if (!b) return;
     if (D.blocs.some(x => x.t.trim() || x.r.length) && !confirm("Remplacer le déroulé actuel par ce modèle ?")) return;
@@ -246,18 +256,43 @@ function formulaire() {
   if ($("fdel")) $("fdel").onclick = () => { if (!confirm("Supprimer cette séance ?")) return; saveSe(loadSe().filter(x => x.id !== D.id)); $("sed").close(); renderSeances(); renderProg(); toast("Séance supprimée"); };
   $("fok").onclick = enregistrer;
 }
+// changer les étapes : leurs notions et les lignes du programme suivent ; les choix faits à la main sur les autres étapes restent
+function setUnits(nu) {
+  const avant = D.u, auto = titresU(avant), add = nu.filter(x => !avant.includes(x)), rm = avant.filter(x => !nu.includes(x));
+  D.u = nu;
+  D.n = [...D.n.filter(id => nu.includes(uDe(id))), ...add.flatMap(notionsDe)];
+  const garde = new Set(nu.flatMap(contenusDe)), rmC = new Set(rm.flatMap(contenusDe).filter(i => !garde.has(i)));
+  D.c = D.c.filter(i => !rmC.has(i)); D.k = D.k.filter(id => !rmC.has(+id.split(".")[0]));
+  const addC = [...new Set(add.flatMap(contenusDe))].filter(i => !D.c.includes(i));
+  D.c = [...D.c, ...addC]; D.k = [...new Set([...D.k, ...capsDe(addC)])];
+  if (!D.titre.trim()) D.titre = titresU(nu);
+  else if (auto && D.titre.startsWith(auto)) D.titre = titresU(nu) + D.titre.slice(auto.length);
+  $("ftit").value = D.titre;
+  formU(); formNo(); formBo(); formBlocs();
+}
+function formU() {
+  $("fu").innerHTML = D.u.map(id => { const u = uOf(id); return `<span class="uc" style="--c:${u.color}">Étape ${U.indexOf(u) + 1} · ${esc(u.title)}<button type="button" data-ux="${id}" aria-label="Retirer l'étape ${esc(u.title)}">✕</button></span>`; }).join("");
+  $("funit").innerHTML = optUnites(D.u); $("funit").disabled = D.u.length >= 6;
+}
+function formNo() {
+  $("fno").innerHTML = D.u.length ? D.u.map(id => { const u = uOf(id), ids = notionsDe(id), on = ids.filter(x => D.n.includes(x)).length;
+    return `<div class="ng"><p class="ngt"><b>Étape ${U.indexOf(u) + 1} · ${esc(u.title)}</b> <span class="nc">${on} / ${ids.length}</span></p>${ids.map(x => `<label><input type="checkbox" data-no="${x}"${D.n.includes(x) ? " checked" : ""}><span>${esc(notTxt(x))}</span></label>`).join("")}
+      ${ids.length ? `<button type="button" class="sbtn plus" data-nall="${id}">${on === ids.length ? "Tout décocher" : "Tout cocher"}</button>` : ""}</div>`; }).join("")
+    : `<p class="vide">Choisis une étape ci-dessus : ses notions se cochent toutes seules.</p>`;
+}
 function enregistrer() {
   if (!DATE.test(D.date)) { $("fdate").focus(); toast("Indique la date de la séance."); return; }
   const s = fixK(propre(D)), L = loadSe(), i = L.findIndex(x => x.id === s.id);
   if (i >= 0) L[i] = s; else L.push(s);
   saveSe(L); D0 = JSON.stringify(D); $("sed").close(); renderSeances(); renderProg(); toast("Séance enregistrée ✅");
   const n = $("slist").querySelector(`[data-id="${s.id}"][data-s="edit"]`); if (n) n.focus();
+  if (i < 0 && !s.fait) montrerAnnonce(s);   // nouvelle séance : le message aux élèves, prêt à envoyer
 }
 function resume() {
-  const u = uOf(D.u[0]), cs = D.c.filter(i => D.k.some(id => id.startsWith(i + ".")));
+  const tu = titresU(D.u), cs = D.c.filter(i => D.k.some(id => id.startsWith(i + ".")));
   $("fres").innerHTML = !cs.length
-    ? `<p class="vide">${u ? "Aucune compétence retenue pour cette séance. Ouvre « Modifier la liste » pour en ajouter." : "Choisis l'étape du parcours ci-dessus : les compétences du programme officiel se remplissent toutes seules."}</p>`
-    : (u ? `<p class="auto">Remplies automatiquement d'après l'étape « ${esc(u.title)} ».</p>` : "")
+    ? `<p class="vide">${tu ? "Aucune ligne du programme officiel retenue pour cette séance. Ouvre « Modifier la liste » pour en ajouter." : "Choisis une étape du parcours ci-dessus : les lignes du programme officiel se remplissent toutes seules."}</p>`
+    : (tu ? `<p class="auto">Remplies automatiquement d'après ${D.u.length > 1 ? "les étapes" : "l'étape"} « ${esc(tu).replace(/ \+ /g, " », « ")} ».</p>` : "")
       + cs.map(i => `<div class="rc"><b>${esc(P[i].c)}</b><ul>${D.k.filter(id => id.startsWith(i + ".")).map(id => `<li>${esc(capTxt(id))}</li>`).join("")}</ul></div>`).join("");
 }
 function formCodes() {
@@ -268,10 +303,10 @@ function formCodes() {
 function formBo() {
   resume();
   $("fmod").ontoggle = () => modOuv = $("fmod").open;
-  const uid = D.u[0], th = uid && thOf(uid);
-  const ordre = P.map((x, i) => i).sort((a, b) => (uid ? (P[b].u.includes(uid) - P[a].u.includes(uid)) || ((P[b].th === (th && th.id)) - (P[a].th === (th && th.id))) : 0) || a - b);
-  const vis = i => tout || !uid || D.c.includes(i) || P[i].u.includes(uid), cache = ordre.filter(i => !vis(i)).length;
-  $("fbo").innerHTML = ordre.filter(vis).map(i => `<label><input type="checkbox" value="${i}"${D.c.includes(i) ? " checked" : ""}><span><b>${esc(P[i].c)}</b>${uid && P[i].u.includes(uid) ? ' <span class="et">dans cette étape</span>' : ""}</span></label>`
+  const uid = D.u.length, inU = i => D.u.some(id => P[i].u.includes(id)), ths = D.u.map(thOf).filter(Boolean).map(t => t.id);
+  const ordre = P.map((x, i) => i).sort((a, b) => (uid ? (inU(b) - inU(a)) || (ths.includes(P[b].th) - ths.includes(P[a].th)) : 0) || a - b);
+  const vis = i => tout || !uid || D.c.includes(i) || inU(i), cache = ordre.filter(i => !vis(i)).length;
+  $("fbo").innerHTML = ordre.filter(vis).map(i => `<label><input type="checkbox" value="${i}"${D.c.includes(i) ? " checked" : ""}><span><b>${esc(P[i].c)}</b>${uid && inU(i) ? ` <span class="et">${uid > 1 ? "dans ces étapes" : "dans cette étape"}</span>` : ""}</span></label>`
     + (D.c.includes(i) ? `<div class="caps" role="group" aria-label="Capacités attendues : ${esc(P[i].c)}">${(P[i].k || []).map((t, j) => `<label><input type="checkbox" data-cap="${i}.${j}"${D.k.includes(`${i}.${j}`) ? " checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>` : "")).join("")
     + (uid && (cache || tout) ? `<button type="button" class="sbtn plus" id="ftout" aria-expanded="${tout}">${tout ? "Masquer les autres contenus" : `+ Autres contenus du programme (${cache})`}</button>` : "");
   const bt = $("ftout"); if (bt) bt.onclick = () => { tout = !tout; formBo(); $("ftout").focus(); };
@@ -330,22 +365,50 @@ $("sedb").addEventListener("click", e => {
 });
 
 // ================= CAHIER DE TEXTES =================
+const sansIco = t => t.replace(/^[^\p{L}\d]+\s*/u, "");
+const ph = (s, k) => s.blocs.filter(b => b.k === k);
+// 📣 AVANT : ce qui sera fait au prochain cours et ce qu'il faut regarder avant (message aux élèves)
+function annonce(s) {
+  const L = trie(loadSe()).filter(x => x.id !== s.id && (x.date + x.h) < (s.date + s.h)), prec = L[L.length - 1];
+  const us = s.u.map(uOf).filter(Boolean), nn = notionsOrd(s), ev = ph(s, "eval"), pj = ph(s, "projet");
+  const l = [`📣 NSI · Prochain cours : ${jour(s.date).toLowerCase()}${s.h ? " à " + s.h : ""}`, s.titre || titresU(s.u) || "Séance", ""];
+  if (ev.length) l.push(`⚠️ Évaluation pendant ce cours${ev[0].t ? " : " + ev[0].t : ""}.`, "");
+  if (nn.length) l.push("Au programme :", ...nn.map(id => "- " + notTxt(id)), "");
+  else if (s.blocs.some(b => b.t)) l.push("Au programme :", ...s.blocs.filter(b => b.t).map(b => `- ${sansIco(BLOCS[b.k])} : ${b.t}`), "");
+  if (pj.length) l.push("🛠️ Temps de projet en binôme : venez avec votre projet à jour.", "");
+  const av = [];
+  us.forEach(u => {
+    const deja = L.some(x => x.u.includes(u.id));
+    if (ev.length || deja) av.push(`Fiche de révision « ${u.title} » : ${BASE}/fiches/#${u.id}`);
+    if (!deja && u.mission) av.push(`Animation « ${u.title} » (découverte, 10 min) : ${BASE}${u.mission}`);
+    av.push(`Carte mentale « ${u.title} » : ${BASE}/cartes/#${u.id}`);
+    if (ev.length) av.push(`Veille de DS « ${u.title} » (tes erreurs d'abord) : ${BASE}/parcours/?veille=${u.id}`);
+    else if (!deja) av.push(`Première leçon « ${u.lessons[0].title} » dans GOAT NSI : ${BASE}/parcours/?lecon=${u.id}-1`);
+  });
+  if (av.length) l.push("👀 À regarder avant le cours :", ...av.map(x => "- " + x), "");
+  if (prec && prec.afaire.trim()) l.push("✍️ À faire pour ce cours : " + prec.afaire.trim(), "");
+  l.push("Des questions ? Posez-les au début du cours.");
+  return l.join("\n");
+}
+// 📋 APRÈS : contenu de la séance du jour, pour Pronote (cahier de textes)
 function cdt(s, lien) {
-  const lignes = [`${jour(s.date)}${s.h ? " à " + s.h : ""} · ${hm(s.duree)} · NSI`, s.titre || "Séance", ""];
-  if (s.c.length) lignes.push("Programme : " + s.c.map(i => P[i].c).join(" ; ") + ".", "");
-  if (s.k.length) lignes.push("Capacités travaillées :", ...s.k.map(id => "- " + capTxt(id)), "");
-  lignes.push("Fait en classe :");
-  s.blocs.forEach(b => lignes.push(`- ${BLOCS[b.k].replace(/^[^\p{L}\d]+\s*/u, "")} (${b.m} min)${b.t ? " : " + b.t : ""}`));
+  const nn = notionsOrd(s), l = [`${jour(s.date)}${s.h ? " à " + s.h : ""} · NSI`, s.titre || titresU(s.u) || "Séance", ""];
+  if (s.blocs.length) l.push("Ce que nous avons fait :", ...s.blocs.map(b => `- ${sansIco(BLOCS[b.k])}${b.t ? " : " + b.t : ""}`), "");
+  if (nn.length) l.push("Notions vues :", ...nn.map(id => "- " + notTxt(id)), "");
   const liens = [...new Map(s.blocs.flatMap(b => b.r).map(r => [r[1], r])).values()];
-  if (liens.length) lignes.push("", "Ressources (GOAT NSI) :", ...liens.map(r => `- ${r[0]} : ${BASE}${r[1]}`));
-  if (s.afaire.trim()) lignes.push("", "Travail à faire : " + s.afaire.trim());
-  if (lien) lignes.push("", `Codes du cours (${codesOk(s).length} programme${codesOk(s).length > 1 ? "s" : ""} à relire et tester) : ${lien}`);
-  return lignes.join("\n");
+  s.u.map(uOf).filter(Boolean).forEach(u => { const f = [`Fiche de révision : ${u.title}`, `/fiches/#${u.id}`]; if (!liens.some(r => r[1] === f[1])) liens.push(f); });
+  if (liens.length) l.push("Pour revoir (GOAT NSI) :", ...liens.map(r => `- ${r[0]} : ${BASE}${r[1]}`), "");
+  if (lien) l.push(`Codes du cours (${codesOk(s).length} programme${codesOk(s).length > 1 ? "s" : ""} à relire et tester) : ${lien}`, "");
+  if (s.afaire.trim()) l.push("Travail à faire : " + s.afaire.trim(), "");
+  if (s.c.length) l.push("Programme officiel : " + s.c.map(i => P[i].c).join(" ; ") + ".");
+  return l.join("\n").trim();
 }
 const codesOk = s => (s.codes || []).filter(x => x[1].trim());
 // lien vers /codes/ qui contient lui-même les programmes de la séance (aucun serveur)
 async function lienCodes(s) { return BASE + "/codes/#s=" + await GOAT_CODES_LIEN.encode({ d: s.date, t: s.titre || "Séance", p: codesOk(s).map((x, i) => [x[0].trim() || `Programme ${i + 1}`, x[1]]) }); }
-async function montrerCdt(s) { $("cdtx").value = cdt(s, codesOk(s).length && window.GOAT_CODES_LIEN ? await lienCodes(s) : ""); $("cdtd").showModal(); }
+function montrerTexte(t, aide, v) { $("cdtt").textContent = t; $("cdta").textContent = aide; $("cdtx").value = v; $("cdtd").showModal(); }
+async function montrerCdt(s) { montrerTexte("📋 Pronote : contenu de la séance", "À coller dans Pronote, cahier de textes, contenu de la séance du jour. Modifie-le si besoin avant de copier.", cdt(s, codesOk(s).length && window.GOAT_CODES_LIEN ? await lienCodes(s) : "")); }
+function montrerAnnonce(s) { montrerTexte("📣 Message aux élèves", "À envoyer avant le cours (Pronote : travail à faire pour la séance, ou messagerie). Modifie-le si besoin avant de copier.", annonce(s)); }
 $("cdtx2").onclick = () => $("cdtd").close();
 $("cdtc").onclick = async () => { try { await navigator.clipboard.writeText($("cdtx").value); toast("Texte copié ✅"); } catch (e) { $("cdtx").select(); toast("Sélectionne le texte et copie-le."); } };
 
@@ -402,8 +465,9 @@ document.addEventListener("fullscreenchange", () => { if (T && !document.fullscr
 function imprimer(html) { $("printz").innerHTML = html; document.body.classList.add("pz"); print(); document.body.classList.remove("pz"); }
 const ident = () => Object.assign({ nom: "", etab: "", cl: "" }, lire(IKEY, {}));
 function ficheHtml(s) {
-  const I = ident(), u = uOf(s.u[0]);
-  return `<h1>${esc(s.titre || "Séance")}</h1><p class="meta">${esc([I.nom, I.etab, I.cl].filter(Boolean).join(" · "))}${I.nom || I.etab || I.cl ? "<br>" : ""}NSI Première · ${jour(s.date)}${s.h ? " à " + s.h : ""} · durée ${hm(s.duree)}${u ? ` · étape « ${esc(u.title)} »` : ""}</p>`
+  const I = ident(), tu = titresU(s.u), nn = notionsOrd(s);
+  return `<h1>${esc(s.titre || "Séance")}</h1><p class="meta">${esc([I.nom, I.etab, I.cl].filter(Boolean).join(" · "))}${I.nom || I.etab || I.cl ? "<br>" : ""}NSI Première · ${jour(s.date)}${s.h ? " à " + s.h : ""} · durée ${hm(s.duree)}${tu ? ` · étape${s.u.length > 1 ? "s" : ""} « ${esc(tu).replace(/ \+ /g, " », « ")} »` : ""}</p>`
+    + (nn.length ? `<h2>Notions travaillées</h2><ul>${nn.map(id => `<li>${esc(notTxt(id))}</li>`).join("")}</ul>` : "")
     + (s.c.length ? `<h2>Programme officiel</h2><table><thead><tr><th>Contenu</th><th>Capacités attendues travaillées</th></tr></thead><tbody>${s.c.map(i => `<tr><td>${esc(P[i].c)}</td><td>${s.k.filter(id => id.startsWith(i + ".")).map(id => esc(capTxt(id))).join("<br>") || "–"}</td></tr>`).join("")}</tbody></table>` : "")
     + `<h2>Déroulé</h2><table><thead><tr><th>Durée</th><th>Phase</th><th>Activité</th><th>Ressources</th></tr></thead><tbody>${s.blocs.map(b => `<tr><td>${b.m} min</td><td>${BLOCS[b.k].replace(/^[^\p{L}\d]+\s*/u, "")}</td><td>${esc(b.t)}</td><td>${b.r.map(r => `${esc(r[0])}<br><small>${esc(BASE + r[1])}</small>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`
     + (s.afaire.trim() ? `<h2>Travail à faire</h2><p>${esc(s.afaire)}</p>` : "")
